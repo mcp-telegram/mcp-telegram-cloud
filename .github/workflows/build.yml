@@ -181,6 +181,7 @@ jobs:
           build-args: |
             METRIKA_ID=${{ vars.METRIKA_ID }}
             GA4_ID=${{ vars.GA4_ID }}
+            MCP_BASE_URL=${{ vars.MCP_BASE_URL }}
 
   release:
     needs: [build, build-web]

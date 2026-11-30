@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { TbInfoCircle } from "react-icons/tb";
 import { CopyableUrl } from "@/components/docs/CopyableUrl";
 import { StepCard, Stepper } from "@/components/docs/StepCard";
 import { Troubleshooting } from "@/components/docs/Troubleshooting";
@@ -12,6 +13,9 @@ import s from "../../../doc.module.css";
 type PageProps = { params: Promise<{ locale: string }> };
 
 const PATH = "/docs/quickstart/chatgpt";
+// Real ChatGPT screenshots (English UI, shared by all locales).
+const IMG = "/docs/chatgpt";
+const STEPS = [1, 2, 3, 4, 5] as const;
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale } = await params;
@@ -48,8 +52,8 @@ function Body() {
     "@type": "HowTo",
     name: t("chatgptHeading"),
     description: t("chatgptIntro"),
-    totalTime: "PT45S",
-    step: [1, 2, 3].map((n) => ({
+    totalTime: "PT2M",
+    step: STEPS.map((n) => ({
       "@type": "HowToStep",
       position: n,
       name: t(`chatgptStep${n}Title` as "chatgptStep1Title"),
@@ -70,16 +74,62 @@ function Body() {
       <p className={s.lead}>{t("chatgptIntro")}</p>
 
       <Stepper>
-        <StepCard num={1} title={t("chatgptStep1Title")} description={t("chatgptStep1Desc")} />
-        <StepCard num={2} title={t("chatgptStep2Title")} description={t("chatgptStep2Desc")}>
+        <StepCard
+          num={1}
+          title={t("chatgptStep1Title")}
+          description={t("chatgptStep1Desc")}
+          image={`${IMG}/01-plugins-add.webp`}
+          imageWidth={445}
+          imageHeight={260}
+          imageAlt={t("chatgptStep1ImageAlt")}
+        />
+        <StepCard
+          num={2}
+          title={t("chatgptStep2Title")}
+          description={t("chatgptStep2Desc")}
+          image={`${IMG}/02-form.webp`}
+          imageWidth={450}
+          imageHeight={570}
+          imageAlt={t("chatgptStep2ImageAlt")}
+        >
           <CopyableUrl url={mcpUrl} label={t("urlLabel")} copyLabel={t("copyLabel")} copiedLabel={t("copiedLabel")} />
         </StepCard>
-        <StepCard num={3} title={t("chatgptStep3Title")} description={t("chatgptStep3Desc")} />
+        <StepCard
+          num={3}
+          title={t("chatgptStep3Title")}
+          description={t("chatgptStep3Desc")}
+          image={`${IMG}/03-connect.webp`}
+          imageWidth={280}
+          imageHeight={476}
+          imageAlt={t("chatgptStep3ImageAlt")}
+        />
+        <StepCard
+          num={4}
+          title={t("chatgptStep4Title")}
+          description={t("chatgptStep4Desc")}
+          image={`${IMG}/04-qr.webp`}
+          imageWidth={320}
+          imageHeight={353}
+          imageAlt={t("chatgptStep4ImageAlt")}
+        />
+        <StepCard num={5} title={t("chatgptStep5Title")} description={t("chatgptStep5Desc")} />
       </Stepper>
+
+      <div className={s.note}>
+        <TbInfoCircle size={19} color="var(--tg-link)" className={s.noteIcon} aria-hidden />
+        <span>
+          <span className={s.noteTitle}>{t("chatgptLegacyHeading")}</span>
+          {t("chatgptLegacyDesc")}
+        </span>
+      </div>
 
       <h2 className={s.h2}>{t("chatgptTroubleshootHeading")}</h2>
       <Troubleshooting
         items={[
+          {
+            title: t("chatgptTroubleshootWrongUrlTitle"),
+            body: t("chatgptTroubleshootWrongUrlDesc", { url: mcpUrl }),
+          },
           {
             title: t("chatgptTroubleshootDoubleQRTitle"),
             body: t("chatgptTroubleshootDoubleQRDesc"),
@@ -87,6 +137,10 @@ function Body() {
           {
             title: t("chatgptTroubleshootLinkNotFoundTitle"),
             body: t("chatgptTroubleshootLinkNotFoundDesc"),
+          },
+          {
+            title: t("chatgptTroubleshootAppTitle"),
+            body: t("chatgptTroubleshootAppDesc"),
           },
         ]}
       />
