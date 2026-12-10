@@ -16,6 +16,8 @@ const PATH = "/docs/quickstart/chatgpt";
 // Real ChatGPT screenshots (English UI, shared by all locales).
 const IMG = "/docs/chatgpt";
 const STEPS = [1, 2, 3, 4, 5] as const;
+// Desktop app path: verified in the ChatGPT app for Windows, no screenshots yet.
+const DESKTOP_STEPS = [1, 2, 3, 4, 5] as const;
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale } = await params;
@@ -52,12 +54,12 @@ function Body() {
     "@type": "HowTo",
     name: t("chatgptHeading"),
     description: t("chatgptIntro"),
-    totalTime: "PT2M",
+    totalTime: "PT1M",
     step: STEPS.map((n) => ({
       "@type": "HowToStep",
       position: n,
       name: t(`chatgptStep${n}Title` as "chatgptStep1Title"),
-      text: t(`chatgptStep${n}Desc` as "chatgptStep1Desc"),
+      text: t(`chatgptStep${n}Desc` as "chatgptStep2Desc", { url: mcpUrl }),
     })),
   }).replace(/</g, "\\u003c");
 
@@ -86,7 +88,7 @@ function Body() {
         <StepCard
           num={2}
           title={t("chatgptStep2Title")}
-          description={t("chatgptStep2Desc")}
+          description={t("chatgptStep2Desc", { url: mcpUrl })}
           image={`${IMG}/02-form.webp`}
           imageWidth={450}
           imageHeight={570}
@@ -113,6 +115,28 @@ function Body() {
           imageAlt={t("chatgptStep4ImageAlt")}
         />
         <StepCard num={5} title={t("chatgptStep5Title")} description={t("chatgptStep5Desc")} />
+      </Stepper>
+
+      <h2 className={s.h2}>{t("chatgptDesktopHeading")}</h2>
+      <p className={s.lead}>{t("chatgptDesktopIntro")}</p>
+      <Stepper>
+        {DESKTOP_STEPS.map((n) => (
+          <StepCard
+            key={n}
+            num={n}
+            title={t(`chatgptDesktopStep${n}Title` as "chatgptDesktopStep1Title")}
+            description={t(`chatgptDesktopStep${n}Desc` as "chatgptDesktopStep2Desc", { url: mcpUrl })}
+          >
+            {n === 2 && (
+              <CopyableUrl
+                url={mcpUrl}
+                label={t("urlLabel")}
+                copyLabel={t("copyLabel")}
+                copiedLabel={t("copiedLabel")}
+              />
+            )}
+          </StepCard>
+        ))}
       </Stepper>
 
       <div className={s.note}>

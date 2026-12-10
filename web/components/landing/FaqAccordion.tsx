@@ -37,11 +37,11 @@ export function FaqAccordion({ items }: { items: FaqEntry[] }) {
               {item.question}
               <TbChevronDown size={20} aria-hidden className={`${s.faqChevron} ${isOpen ? s.faqChevronOpen : ""}`} />
             </button>
-            {isOpen && (
-              <section id={panelId} aria-labelledby={buttonId} className={s.faqAnswer}>
-                {item.answer}
-              </section>
-            )}
+            {/* Always rendered, hidden when collapsed: answers stay in the server HTML
+                for search engines, text readers and copy-paste. */}
+            <section id={panelId} aria-labelledby={buttonId} className={s.faqAnswer} hidden={!isOpen}>
+              {item.answer}
+            </section>
           </div>
         );
       })}
