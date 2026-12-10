@@ -1,7 +1,9 @@
+import { resolveClientInfo } from "@overpod/mcp-telegram/service";
 import QRCode from "qrcode";
 import { TelegramClient } from "telegram";
 import { Logger, LogLevel } from "telegram/extensions/Logger.js";
 import { StringSession } from "telegram/sessions/index.js";
+import { CLOUD_CLIENT_INFO } from "./cloud-client-info.js";
 import { config } from "./config.js";
 
 /**
@@ -113,16 +115,23 @@ function resolveBaseLogger(): Logger {
   return new Logger(level);
 }
 
-const defaultClientFactory: QrClientFactory = () => {
+/** The GramJS client a QR login runs on. Exported so tests can check what it sends in InitConnection. */
+export function buildQrTelegramClient(): TelegramClient {
   const proxy = resolveProxy();
-  const client = new TelegramClient(new StringSession(""), config.telegramApiId, config.telegramApiHash, {
+  return new TelegramClient(new StringSession(""), config.telegramApiId, config.telegramApiHash, {
     connectionRetries: 5,
     useWSS: resolveUseWSS(proxy),
     // Cap gramJS's INFO-level reconnect logging so a flaky DC path can't flood
     // stdout during QR polling. Override via TELEGRAM_LOG_LEVEL when debugging.
     baseLogger: resolveBaseLogger(),
+    // The QR login creates the Telegram authorization, so this is the name users see first.
+    ...resolveClientInfo(CLOUD_CLIENT_INFO),
     ...(proxy && { proxy: proxy as never }),
   });
+}
+
+const defaultClientFactory: QrClientFactory = () => {
+  const client = buildQrTelegramClient();
   return {
     connect: () => client.connect(),
     signInUserWithQrCode: (creds, params) => client.signInUserWithQrCode(creds, params as never),
