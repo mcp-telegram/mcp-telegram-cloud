@@ -30,6 +30,7 @@
 import { getActiveSessionsByClient, getInFlightMcpRequests } from "./mcp-handler.js";
 import { CLIENT_CLASSES } from "./middleware/classify-client.js";
 import { DRAIN_OUTCOME, incr } from "./telemetry/metrics.js";
+import { getToolCallsInFlight } from "./tool-registry.js";
 
 let draining = false;
 
@@ -89,7 +90,9 @@ const defaultSleep = (ms: number): Promise<void> => new Promise((r) => setTimeou
  */
 export async function startDrain(opts: DrainOptions): Promise<{ outcome: "drained" | "timeout"; remaining: number }> {
   const sleep = opts.sleep ?? defaultSleep;
-  const readInFlight = opts.inFlightRequests ?? getInFlightMcpRequests;
+  // HTTP requests AND executing tool calls: an SSE answer leaves the HTTP count before the tool
+  // settles, and `stopHttpServer` force-closes whatever is left once this reports zero.
+  const readInFlight = opts.inFlightRequests ?? (() => getInFlightMcpRequests() + getToolCallsInFlight());
   const readSessions = opts.activeSessions ?? getActiveMcpSessionsTotal;
   const onProgress = opts.onProgress;
 
@@ -117,4 +120,22 @@ export async function startDrain(opts: DrainOptions): Promise<{ outcome: "draine
   onProgress?.("timeout", finalRemaining, readSessions());
   incr(DRAIN_OUTCOME, { outcome: "timeout" });
   return { outcome: "timeout", remaining: finalRemaining };
+}
+
+/** The slice of `Bun.Server` that shutdown needs; a plain interface keeps the helper testable. */
+interface StoppableServer {
+  stop(closeActiveConnections?: boolean): Promise<void>;
+}
+
+/**
+ * Stop the HTTP server after the drain, closing the connections that are still open.
+ *
+ * By this point the drain has waited out in-flight MCP requests and executing tool calls, so what
+ * remains are idle long-lived streams (MCP SSE `GET /mcp`). A plain `server.stop()` waits for those to end on
+ * their own and on Bun 1.4.5 never resolves while one is open, so the process outlived Swarm's
+ * `stop_grace_period` and every restart ended in SIGKILL (exit 137) after ~90 s of downtime
+ * (seen on all five unhealthy restarts 30.11-09.12.2026). Clients reconnect to the new task.
+ */
+export async function stopHttpServer(server: StoppableServer): Promise<void> {
+  await server.stop(true);
 }

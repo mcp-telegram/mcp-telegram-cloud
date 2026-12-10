@@ -186,6 +186,9 @@ export type LogFields = Partial<{
   maxRetries: number;
   /** Tier / route limit. */
   limit: number;
+  /** The numeric `limit` argument of a tool call (page size the client asked for). A number
+   *  from our own schemas, never user content; ties slow or heavy calls to their page size. */
+  argLimit: number;
   /** Boolean rendered as 0/1. */
   enabled: number;
   /** Retention window in days. */
