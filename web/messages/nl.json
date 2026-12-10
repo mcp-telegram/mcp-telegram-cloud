@@ -9,7 +9,7 @@
   },
   "metadata": {
     "siteTitle": "Chatroost — onofficiële Telegram-MCP-server",
-    "siteDescription": "Chatroost — onofficiële opensource-Telegram-MCP-server. Verbind uw Telegram met Claude AI of ChatGPT. Lees berichten, doorzoek chats, verstuur antwoorden en reageer — alles vanuit AI met één klik."
+    "siteDescription": "Chatroost is een onofficiële opensource Telegram MCP-server voor Claude AI en ChatGPT. Lees berichten, doorzoek chats, verstuur antwoorden en reageer op berichten. Gratis te gebruiken, koppelen met een QR-code."
   },
   "nav": {
     "features": "Functies",
@@ -27,8 +27,8 @@
     "titleClaude": "Claude AI",
     "titleAnd": "&",
     "titleChatGPT": "ChatGPT",
-    "subtitle": "Chatroost is een onofficiële Telegram-MCP-server. Lees berichten, doorzoek chats, verstuur antwoorden, reageer op berichten — allemaal vanuit Claude.ai of ChatGPT. Verbind in 30 seconden met een QR-code.",
-    "ctaQuickstart": "Begin in 30 seconden"
+    "subtitle": "Chatroost is een onofficiële Telegram MCP-server voor Claude.ai en ChatGPT: berichten lezen, chats doorzoeken, antwoorden versturen, op posts reageren. Gratis te gebruiken. Koppel in ongeveer een minuut met een QR-code.",
+    "ctaQuickstart": "Binnen een minuut aan de slag"
   },
   "features": {
     "heading": "Wat u kunt doen",
@@ -76,9 +76,9 @@
   },
   "howItWorks": {
     "heading": "Hoe het werkt",
-    "subheading": "Drie stappen, 30 seconden, geen API-sleutels nodig",
+    "subheading": "Drie stappen, ongeveer een minuut, geen API-sleutels nodig",
     "step1Title": "Connector toevoegen",
-    "step1Desc": "Klik op \"Connect\" in Claude.ai of voeg een eigen MCP-server toe in ChatGPT",
+    "step1Desc": "Voeg in Claude of ChatGPT een aangepaste connector toe met de URL {url}",
     "step2Title": "Scan de QR-code",
     "step2Desc": "Open Telegram → Instellingen → Apparaten → Desktopapparaat koppelen → Scannen",
     "step3Title": "Begin met vragen",
@@ -89,21 +89,23 @@
     "heading": "FAQ",
     "subheading": "Veelgestelde vragen over beveiliging en privacy",
     "safeQ": "Is het veilig om mijn Telegram te verbinden?",
-    "safeA": "Ja. Uw account wordt verbonden via een QR-code — dezelfde flow die Telegram Web en Desktop gebruiken, zodat u de controle behoudt. Alleen-lezen tools werken direct. Schrijftools (een antwoord versturen, reageren, een concept opslaan) zijn beschikbaar zodat de AI namens u kan handelen wanneer u dat vraagt. Onomkeerbare acties (verwijderen, bewerken, verwijderen van leden) staan standaard uit en vereisen een uitdrukkelijke opt-in in uw instellingen, met een dagelijks quotum en een auditlog. U kunt op elk moment de verbinding verbreken of de sessie intrekken via Telegram → Instellingen → Apparaten.",
+    "safeA": "Ja. Je account wordt gekoppeld via een QR-code, op dezelfde manier als je Telegram Desktop koppelt, dus jij houdt de controle. Tools die alleen lezen werken direct. Schrijftools (een antwoord versturen, reageren, een bericht bewerken dat je zelf hebt verzonden, een concept opslaan) zijn beschikbaar zodat de AI namens jou kan handelen als je daarom vraagt, en AI-clients vragen je om die acties te bevestigen. Onomkeerbare acties (berichten verwijderen, leden verbannen of verwijderen, groepen verlaten) staan standaard uit: je schakelt ze in via je <settings>accountinstellingen</settings> (aanmelden met een QR-scan), ze zijn beperkt tot 20 per dag en elke poging wordt vastgelegd in een <audit>auditlog</audit>. Je kunt de sessie op elk moment beëindigen via Telegram → Instellingen → Apparaten.",
     "readQ": "Kunt u mijn berichten op de server lezen?",
-    "readAStart": "Wij slaan uw berichten niet op. Elke toolaanroep haalt gegevens rechtstreeks op uit de API van Telegram en geeft die door aan de AI-assistent. Uw Telegram-sessiesleutel wordt op onze server bewaard zodat de connector tussen verzoeken door kan blijven werken, en wordt verwijderd zodra uw sessie eindigt (zie het volgende antwoord voor de exacte timing). Details over opslag en hardening vindt u in onze",
+    "readAStart": "We slaan je berichten niet op. Elke toolaanroep haalt de gegevens rechtstreeks op via de API van Telegram en geeft ze door aan de AI-assistent. Je Telegram-sessiesleutel wordt versleuteld op onze server opgeslagen, zodat de connector tussen verzoeken door kan blijven werken. De sleutel wordt verwijderd wanneer je de verbinding verbreekt (zie \"Wat gebeurt er als ik de verbinding verbreek?\" hieronder). Details over de opslag en adviezen voor extra beveiliging staan in ons",
     "readALinkLabel": "SECURITY.md",
     "readAEnd": ".",
     "protocolQ": "Hoe verbindt het zonder de Bot API?",
     "protocolA": "Het gebruikt MTProto — hetzelfde protocol dat de officiële Telegram-apps gebruiken. U authenticeert via een QR-code, net als wanneer u een nieuw apparaat koppelt. Vanuit Telegrams perspectief is het gewoon een andere ingelogde client.",
     "disconnectQ": "Wat gebeurt er als ik de verbinding verbreek?",
-    "disconnectA": "Als u de connector expliciet verwijdert in Claude.ai of ChatGPT, logt de server de Telegram-sessie uit en verwijdert de sessiesleutel onmiddellijk. Als u alleen de AI-app sluit zonder de toegang in te trekken, wordt de in-memory-client direct vrijgegeven en wordt de opgeslagen sessiesleutel kort bewaard zodat u naadloos kunt hervatten; als u binnen een korte inactiviteitsperiode (enkele minuten) niet opnieuw verbindt, logt de server automatisch uit en verwijdert de sleutel. U kunt ook op elk moment een volledige intrekking afdwingen via Telegram → Instellingen → Apparaten.",
+    "disconnectA": "Je verbinding blijft actief totdat je die beëindigt, ook als je haar lange tijd niet gebruikt. Het sluiten van de AI-app beëindigt de verbinding niet: het volgende verzoek gebruikt dezelfde sessie, zonder nieuwe QR-scan. Om de verbinding te verbreken, beëindig je de sessie via Telegram → Instellingen → Apparaten. De toegang stopt direct, en onze server verwijdert de opgeslagen sessiesleutel en tokens zodra hij de beëindigde sessie de volgende keer ziet. Verwijder je de connector in Claude of ChatGPT, dan worden ze meteen verwijderd als de client onze server op de hoogte brengt. Niet elke client doet dat, dus Telegram → Instellingen → Apparaten is de betrouwbare manier.",
     "chatgptQ": "Werkt het met ChatGPT?",
     "chatgptAStart": "Ja. Open in ChatGPT Plugins → Add → Add custom MCP server en voer de URL",
-    "chatgptAEnd": "in met OAuth-authenticatie. U hebt een betaald ChatGPT-abonnement nodig. In Snelstart staat een stapsgewijze handleiding met screenshots.",
+    "chatgptAEnd": "met OAuth-authenticatie. Op chatgpt.com kunnen aangepaste MCP-servers een betaald abonnement vereisen; de ChatGPT-desktopapp werkt ook met het Free-abonnement. In Snelstart staat voor beide een stapsgewijze handleiding.",
     "openSourceQ": "Is de broncode open?",
     "openSourceAStart": "Ja. De server is volledig open-source onder de MIT-licentie op",
     "openSourceAEnd": ".",
+    "freeQ": "Is het gratis?",
+    "freeA": "Ja. De gehoste dienst is gratis. Om het voor iedereen eerlijk te houden, kan elke gebruiker tot {calls, number} toolaanroepen per dag doen en tot {destructive} onomkeerbare acties per dag uitvoeren (zodra je ze inschakelt). De limieten worden om 00:00 UTC gereset. Heb je meer nodig, host dan zelf de opensourceserver en stel je eigen limieten in.",
     "multiAccountQ": "Kan ik meer dan één Telegram-account verbinden?",
     "multiAccountA": "Ja. Nadat u uw eerste account heeft verbonden, vraagt u de assistent om er nog een toe te voegen met de tool `telegram-accounts-add` — u ontvangt een eenmalige URL met een QR-code voor het tweede account. Gebruik `telegram-accounts-switch` om in te stellen welk account bij de volgende toolaanroep wordt gebruikt. Geen disconnect/reconnect nodig."
   },
@@ -117,10 +119,6 @@
   },
   "language": {
     "switcherLabel": "Taal"
-  },
-  "terms": {
-    "title": "Servicevoorwaarden",
-    "lastUpdated": "Laatst bijgewerkt"
   },
   "examplesPage": {
     "metaTitle": "Voorbeelden — Wat mensen Claude AI en ChatGPT vragen over Telegram",
@@ -213,45 +211,45 @@
   },
   "quickstart": {
     "metaTitle": "Snelstart — Verbind Telegram met Claude AI of ChatGPT",
-    "metaDescription": "Stap-voor-stapgids om uw Telegram-account in 30 seconden met Claude AI of ChatGPT te verbinden. Inloggen met QR-code, geen API-sleutels.",
+    "metaDescription": "Stapsgewijze handleiding om je Telegram-account in ongeveer een minuut aan Claude AI of ChatGPT te koppelen. Inloggen met een QR-code, geen API-sleutels.",
     "heading": "Snelstart",
     "subheading": "Verbind uw Telegram in minder dan een minuut. Kies hieronder uw AI-assistent.",
     "tabClaudeTitle": "Voor Claude AI",
-    "tabClaudeDesc": "Voeg de connector toe in claude.ai · 5 stappen · ~30 seconden",
+    "tabClaudeDesc": "Voeg een aangepaste connector toe in Claude · 5 stappen · ongeveer een minuut",
     "tabClaudeCta": "Open Claude-gids",
     "tabChatGPTTitle": "Voor ChatGPT",
-    "tabChatGPTDesc": "Eigen MCP-server toevoegen in ChatGPT · 5 stappen · betaald abonnement",
+    "tabChatGPTDesc": "Voeg een aangepaste MCP-server toe in ChatGPT · op het web of in de desktopapp",
     "tabChatGPTCta": "Open ChatGPT-gids",
     "needAccount": "U heeft een Telegram-account op uw telefoon nodig met een recente Telegram-client (zodat de QR-login-optie beschikbaar is).",
     "claudeMetaTitle": "Claude AI Snelstart — Telegram verbinden",
     "claudeMetaDescription": "Verbind Telegram in 5 stappen met Claude.ai via het Connectors-menu. Lees berichten, doorzoek chats, haal contacten op.",
     "claudeHeading": "Telegram met Claude AI verbinden",
-    "claudeIntro": "Vijf stappen. Ongeveer dertig seconden. Geen API-sleutels.",
-    "claudeStep1Title": "Open de Claude.ai-instellingen",
-    "claudeStep1Desc": "Log in op claude.ai en open Instellingen. De Free-, Pro-, Max- en Team-abonnementen ondersteunen allemaal connectors.",
+    "claudeIntro": "Vijf stappen. Ongeveer een minuut. Geen API-sleutels.",
+    "claudeStep1Title": "Meld je aan bij Claude",
+    "claudeStep1Desc": "Meld je aan op claude.ai. Aangepaste connectors werken met elk abonnement; met het Free-abonnement is één aangepaste connector toegestaan. Bij Team- en Enterprise-abonnementen voegt een eigenaar de connector eerst toe in Organization settings → Connectors, waarna elk lid hem koppelt in Customize → Connectors.",
     "claudeStep2Title": "Ga naar Connectors",
-    "claudeStep2Desc": "Zoek in Instellingen het Connectors-gedeelte en klik op \"Add custom connector\".",
+    "claudeStep2Desc": "Open Customize → Connectors, klik op + Add en daarna op Add custom connector.",
     "claudeStep3Title": "Plak de MCP-URL",
-    "claudeStep3Desc": "Voer de onderstaande URL in het connectorvenster in en klik op Connect.",
-    "claudeStep4Title": "OAuth goedkeuren + QR scannen",
-    "claudeStep4Desc": "Claude.ai stuurt u door naar ons OAuth-toestemmingsscherm. Klik op Approve en er verschijnt een QR-code. Open Telegram → Instellingen → Apparaten → Desktopapparaat koppelen → scan de QR.",
+    "claudeStep3Desc": "Voer de server-URL {url} in (kopieer hem hieronder), klik op Continue en daarna op Add.",
+    "claudeStep4Title": "Meld je aan met een QR-code",
+    "claudeStep4Desc": "Klik bij de nieuwe connector op Connect. Claude opent de aanmeldpagina van Chatroost met een QR-code. Daar staat ook waar de toegangscode naartoe wordt gestuurd: controleer dat er claude.ai staat. Open op je telefoon Telegram → Instellingen → Apparaten → Desktopapparaat koppelen en scan de QR-code. Gebruik je een cloudwachtwoord, voer het dan op de pagina in.",
     "claudeStep5Title": "Begin met vragen",
-    "claudeStep5Desc": "Claude.ai stuurt u terug; u ziet een groene \"Connected\"-status. Vraag het uw chats te lezen: \"Vat mijn ongelezen berichten samen\" is een goede eerste prompt.",
+    "claudeStep5Desc": "Claude brengt je terug en de connector wordt als gekoppeld weergegeven. Controleer in een chat of hij is ingeschakeld onder + → Connectors en vraag dan: \"Vat mijn ongelezen berichten samen\".",
     "claudeTroubleshootHeading": "Probleemoplossing",
     "claudeTroubleshootQRTitle": "QR-code verlopen of niet gescand",
-    "claudeTroubleshootQRDesc": "QR-codes zijn ongeveer 30 seconden geldig. Ververs het connectorvenster en probeer opnieuw. Zorg dat uw telefoon internettoegang heeft tijdens het scannen.",
+    "claudeTroubleshootQRDesc": "De QR-code op de aanmeldpagina wordt vanzelf vernieuwd. Zijn er 5 minuten verstreken zonder scan, laad de pagina dan opnieuw of koppel opnieuw. Zorg dat je telefoon tijdens het scannen online is.",
     "claudeTroubleshootDisconnectedTitle": "Connector toont \"disconnected\"",
-    "claudeTroubleshootDisconnectedDesc": "Open de connector in Claude.ai en klik op Reconnect — u krijgt een nieuwe QR. Sessies kunnen ook worden ingetrokken via Telegram → Instellingen → Apparaten.",
+    "claudeTroubleshootDisconnectedDesc": "Open de connector in Customize → Connectors en koppel hem opnieuw; je krijgt dan een nieuwe QR-code. Sessies kun je ook beëindigen via Telegram → Instellingen → Apparaten.",
     "claudeTroubleshootChatsTitle": "Lege chatlijst",
-    "claudeTroubleshootChatsDesc": "Als Claude zegt dat u geen chats heeft, moet uw Telegram-sessie waarschijnlijk opnieuw geactiveerd worden. Verbreek de verbinding en verbind opnieuw via claude.ai → Instellingen → Connectors.",
+    "claudeTroubleshootChatsDesc": "Zegt Claude dat je geen chats hebt, dan moet je Telegram-sessie waarschijnlijk opnieuw worden geactiveerd. Verbreek de verbinding en koppel opnieuw in Customize → Connectors.",
     "chatgptMetaTitle": "ChatGPT Snelstart — Telegram verbinden",
     "chatgptMetaDescription": "Verbind Telegram in 5 stappen met ChatGPT, met screenshots: voeg onder Plugins een eigen MCP-server toe en log in met een QR-code.",
     "chatgptHeading": "Telegram met ChatGPT verbinden",
-    "chatgptIntro": "Duurt ongeveer twee minuten en doet u één keer, in een browser op uw computer via chatgpt.com. U hebt een betaald ChatGPT-abonnement nodig. In Business- en Enterprise-werkruimten kunnen alleen beheerders servers toevoegen.",
+    "chatgptIntro": "Kost ongeveer een minuut en hoeft maar één keer. Voeg de server toe op chatgpt.com in de browser op je computer, of in de ChatGPT-desktopapp (stappen hieronder). Op chatgpt.com kunnen aangepaste MCP-servers een betaald abonnement vereisen; de desktopapp werkt ook met het Free-abonnement. In Business- en Enterprise-werkruimten kunnen alleen beheerders servers toevoegen.",
     "chatgptStep1Title": "Open Plugins",
     "chatgptStep1Desc": "Open chatgpt.com/plugins in de browser op uw computer en log in. Klik rechtsboven op Add en daarna op Add custom MCP server.",
     "chatgptStep2Title": "Vul het formulier in",
-    "chatgptStep2Desc": "Name: Telegram. Server URL: kopieer het adres hieronder precies zoals het is. Authentication: OAuth. Laat de overige velden zoals ze zijn. Vink I understand and want to continue aan en klik op Create as a plugin.",
+    "chatgptStep2Desc": "Name: Telegram. Server URL: {url} (kopieer hem hieronder precies zoals hij is). Authentication: OAuth. Laat de overige velden ongewijzigd. Vink I understand and want to continue aan en klik op Create as a plugin.",
     "chatgptStep3Title": "Verbinden",
     "chatgptStep3Desc": "ChatGPT toont een melding over de plug-in. Klik op Connect en de inlogpagina van Chatroost opent. Op de screenshot heet de plug-in telegram-alex; bij u staat de naam die u hebt ingevoerd.",
     "chatgptTroubleshootHeading": "Probleemoplossing",
@@ -273,12 +271,24 @@
     "chatgptStep4ImageAlt": "Inlogpagina van Chatroost met een QR-code (vervaagd op de screenshot)",
     "chatgptStep5Title": "Probeer het in een chat",
     "chatgptStep5Desc": "Start een nieuwe chat, typ @ en kies Telegram. Vraag dan bijvoorbeeld: “Toon mijn 10 meest recente Telegram-chats”.",
+    "chatgptDesktopHeading": "In de ChatGPT-desktopapp",
+    "chatgptDesktopIntro": "Getest in de ChatGPT-app voor Windows, ook met het Free-abonnement. De app houdt een eigen lijst met servers bij. Voeg de server dus hier toe, ook als je hem al op chatgpt.com hebt toegevoegd.",
+    "chatgptDesktopStep1Title": "Open Plugins",
+    "chatgptDesktopStep1Desc": "Open in de ChatGPT-app Settings → Plugins, klik op Add en daarna op Add MCP server.",
+    "chatgptDesktopStep2Title": "Vul het formulier in",
+    "chatgptDesktopStep2Desc": "Type: Streamable HTTP. URL: {url}. Klik op Save.",
+    "chatgptDesktopStep3Title": "Authenticeren",
+    "chatgptDesktopStep3Desc": "Open het tabblad MCPs, zoek de server en klik op Authenticate. Er opent een browserpagina met de aanmelding van Chatroost. Daar heet de app \"Codex\": dat is normaal, want de ChatGPT-desktopapp meldt zich onder die naam aan.",
+    "chatgptDesktopStep4Title": "Scan de QR-code",
+    "chatgptDesktopStep4Desc": "Open op je telefoon Telegram → Instellingen → Apparaten → Desktopapparaat koppelen en scan de QR-code. Gebruik je een cloudwachtwoord, voer het dan op de pagina in.",
+    "chatgptDesktopStep5Title": "Gebruik het in de Work-modus",
+    "chatgptDesktopStep5Desc": "Zet de app op Work en vraag bijvoorbeeld: \"Toon mijn 10 meest recente Telegram-chats\". In de Chat-modus zijn de Telegram-tools niet beschikbaar. De app kan melden dat de server een groot deel van de context inneemt: hij voegt alle Chatroost-tools tegelijk toe, en dat is normaal.",
     "chatgptLegacyHeading": "Geen sectie Plugins?",
     "chatgptLegacyDesc": "Sommige accounts hebben nog het oude menu: Settings → Apps (of Connectors) → Advanced settings, zet Developer mode aan en klik op Create. Voer dezelfde naam, hetzelfde adres en OAuth in, vink I trust this application aan en klik op Create.",
     "chatgptTroubleshootWrongUrlTitle": "Fout bij aanmaken of verbinden",
     "chatgptTroubleshootWrongUrlDesc": "Controleer het serveradres: het moet precies {url} zijn. Verwijder de plug-in met het verkeerde adres en voeg hem opnieuw toe.",
     "chatgptTroubleshootAppTitle": "Telegram verschijnt niet in de ChatGPT-app",
-    "chatgptTroubleshootAppDesc": "De installatie doet u op chatgpt.com in een browser. Verschijnt de plug-in daarna niet in de desktop- of mobiele app, gebruik hem dan op chatgpt.com, daar werkt alles."
+    "chatgptTroubleshootAppDesc": "Een server die je op chatgpt.com hebt toegevoegd, verschijnt mogelijk niet in de desktopapp. Voeg hem dan in de app zelf toe: Settings → Plugins → Add → Add MCP server (zie de stappen voor de desktopapp hierboven). In de app werken de Telegram-tools in de Work-modus, niet in Chat."
   },
   "oauthDocs": {
     "metaTitle": "OAuth-ontwikkelaarsreferentie",
@@ -328,12 +338,12 @@
     "pkceHeading": "PKCE is verplicht",
     "pkceDesc": "code_challenge_method=S256 is vereist bij elk authorize-verzoek. De methode Plain wordt geweigerd. Als je code_challenge volledig overslaat, faalt de /token-uitwisseling bij de validatie van code_verifier.",
     "tokenLifetimeHeading": "Token-levensduur",
-    "tokenLifetimeDesc": "De TTL van access_token is bewust lang (10 jaar) omdat sommige MCP-clients refresh_token niet betrouwbaar persistent opslaan. Er wordt nog steeds een refresh_token uitgegeven dat bij elke refresh rouleert (RFC 6819 §5.2.2.3). De gebruiker kan op elk moment alle tokens intrekken via /my/sessions of door uit te loggen bij Telegram. De gebruiker kan ook expliciet POSTen naar /oauth/revoke (RFC 7009) om een sessie te beëindigen.",
+    "tokenLifetimeDesc": "De TTL van access_token is bewust lang (10 jaar), omdat sommige MCP-clients refresh_token niet betrouwbaar bewaren. Er wordt wel een refresh_token uitgegeven, en die roteert bij elke refresh (RFC 6819 §5.2.2.3). De client kan een POST naar /oauth/revoke (RFC 7009) sturen om de sessie te beëindigen. De gebruiker kan de sessie op elk moment beëindigen via Telegram → Instellingen → Apparaten; de server verwijdert dan de sessie en maakt alle tokens van de gebruiker ongeldig.",
     "troubleshootHeading": "Veelvoorkomende fouten",
     "troubleshootInvalidRedirectTitle": "HTTP 400 \"Invalid redirect_uri\" op /oauth/authorize",
     "troubleshootInvalidRedirectDesc": "De query-parameter redirect_uri komt niet overeen met een URI die voor deze client_id is geregistreerd. Voor loopback-clients: controleer of scheme + host + path + query exact overeenkomen (alleen de poort is flexibel). Voor HTTPS-clients: volledige byte-gelijkheid is vereist — let op trailing slashes en verschillen in URL-encoding.",
     "troubleshootUnknownClientTitle": "HTTP 400 \"Unknown client\"",
-    "troubleshootUnknownClientDesc": "De client_id bestaat niet in onze database. Ofwel heb je de /oauth/register-stap overgeslagen, ofwel is de registratierespons verloren gegaan voordat je het client_id opsloeg, ofwel is de client door de gebruiker ingetrokken via /my/clients.",
+    "troubleshootUnknownClientDesc": "De client_id bestaat niet in onze database. Je hebt de stap /oauth/register overgeslagen, of het registratieantwoord is verloren gegaan voordat je de client_id had opgeslagen. Registreer de client opnieuw.",
     "troubleshootNeedsAuthTitle": "Client toont herhaaldelijk \"Needs Auth\"",
     "troubleshootNeedsAuthDesc": "Als je client wel access_token persistent opslaat maar geen refresh_token, zie je dit wanneer het access_token verloopt. Onze access tokens hebben juist een TTL van 10 jaar om dit te verzachten, maar als je client tokens aan clientzijde na een kortere periode laat verlopen, moet je ofwel refresh_token persistent opslaan ofwel op aanvraag /oauth/revoke + opnieuw authenticeren aanroepen.",
     "testedClientsHeading": "Geteste clients",
@@ -406,9 +416,9 @@
       "step2Title": "Zie wie uw story heeft bekeken",
       "step2Desc": "Zeg: \"Toon de kijkers van mijn laatste story.\" De AI roept telegram-get-story-views aan en geeft kijkers terug met hun reactie-emoji (indien aanwezig) en weergavedatum, plus totalen voor weergaves, doorsturen en reacties. Let op: niet-Premium-accounts krijgen mogelijk niet de volledige kijkerslijst, en zeer oude stories kunnen hun kijkersdata kwijt zijn.",
       "step3Title": "Plaats een nieuwe story",
-      "step3Desc": "Upload eerst een afbeelding of korte video (open mcp-telegram.com/my/upload, sleep het bestand erin, kopieer de uploadId) of geef een https://-URL door die de cloud kan ophalen. Zeg dan: \"Plaats een nieuwe story op mijn profiel vanuit deze uploadId.\" De AI roept telegram-send-story aan. Privacyregels (everyone / contacts / close friends) worden expliciet doorgegeven.",
+      "step3Desc": "Upload eerst een afbeelding of korte video (open {uploadsUrl}, meld je aan met een QR-scan, sleep het bestand erin, kopieer de uploadId) of geef een https://-URL op die de cloud kan ophalen. Zeg dan: \"Plaats met deze uploadId een nieuwe story op mijn profiel.\" De AI roept telegram-send-story aan. Privacyregels (iedereen / contacten / goede vrienden) worden expliciet meegegeven.",
       "step4Title": "Pin highlights of bewerk bijschriften",
-      "step4Desc": "Zeg: \"Pin story 12345 op mijn profiel.\" De AI roept telegram-toggle-story-pinned aan (maximaal 3 stories kunnen worden gepind). Om een bijschrift te bewerken: \"Verander het bijschrift van story 12345 in 'Nieuw bijschrift'\" — de AI roept telegram-edit-story aan. Het mediabestand vervangen wordt niet ondersteund in de cloud; plaats in plaats daarvan een nieuwe story.",
+      "step4Desc": "Zeg: \"Voeg story 12345 toe aan mijn profiel.\" De AI roept telegram-toggle-story-pinned aan. Wil je de story helemaal bovenaan je profiel tonen, zeg dan \"Zet story 12345 bovenaan vast\": de AI roept telegram-toggle-story-pinned-to-top aan (Telegram staat maximaal 3 stories bovenaan toe). Een bijschrift bewerken: \"Wijzig het bijschrift van story 12345 in 'Nieuw bijschrift'\", waarna de AI telegram-edit-story aanroept. Het mediabestand vervangen wordt in de cloud niet ondersteund; plaats in plaats daarvan een nieuwe story.",
       "promptsHeading": "Probeer deze prompts",
       "prompt1": "Toon actieve stories van contacten en lees ze daarna hardop voor",
       "prompt2": "Wie heeft mijn laatste story bekeken? Groepeer kijkers op reactie-emoji.",
@@ -426,11 +436,11 @@
       "heading": "Bestanden en spraakberichten naar Telegram sturen",
       "intro": "Documenten, foto's, spraakberichten, video-notities, albums, zelfs stories en een nieuwe profielfoto — alles met bytes eraan. De AI verstuurt namens u, vanuit een bestand dat u één keer heeft geüpload of direct vanuit een publieke https://-URL.",
       "step1Title": "Kies hoe de bytes binnenkomen",
-      "step1Desc": "Twee paden: (1) upload één keer een bestand op mcp-telegram.com/my/upload, kopieer de teruggegeven uploadId en verwijs ernaar in uw prompts; of (2) geef de AI een https://-URL die naar het bestand wijst — de cloud haalt het op (met SSRF-beveiliging, dus lokale/interne adressen worden geblokkeerd). De maximale bestandsgrootte is ongeveer 50 MB.",
+      "step1Desc": "Er zijn twee manieren: (1) upload een bestand in je browser op {uploadsUrl} (aanmelden met een QR-scan), kopieer de uploadId en verwijs ernaar in je prompts; of (2) geef de AI een https://-URL die naar het bestand verwijst. De cloud haalt het bestand op met SSRF-bescherming, dus lokale en interne adressen worden geblokkeerd. Uploads via de browser mogen maximaal 50 MB zijn. Een bestand via een URL mag maximaal 2000 MB zijn als de server de bestandsgrootte doorgeeft, anders ongeveer 50 MB. Agents die shellopdrachten kunnen uitvoeren, kunnen ook een eenmalige uploadlink aanvragen (telegram-create-upload-link) voor bestanden tot 2000 MB.",
       "step2Title": "Verstuur een enkel bestand of spraakbericht",
       "step2Desc": "Zeg: \"Stuur deze PDF naar @friend\" met de uploadId of URL. De AI roept telegram-send-file aan. Voor spraakberichten (OGG/Opus heeft voorkeur, M4A/MP3 werken ook) gebruik telegram-send-voice. Voor ronde video-notities gebruik telegram-send-video-note.",
-      "step3Title": "Verstuur een album van 1-10 foto's of video's",
-      "step3Desc": "Zeg: \"Stuur deze 5 foto's naar mijn familiechat als album, met bijschriften.\" De AI roept telegram-send-album aan. Elk item krijgt zijn eigen uploadId-of-URL en optioneel bijschrift. Het bijschrift van het eerste item verschijnt als albumbijschrift in Telegram.",
+      "step3Title": "Verstuur een album van 2-10 bestanden",
+      "step3Desc": "Zeg: \"Stuur deze 5 foto's als album naar mijn familiechat, met bijschriften.\" De AI roept telegram-send-album aan. Elk item krijgt een eigen uploadId of URL en een optioneel bijschrift, en komt aan als bestand in plaats van als gecomprimeerde foto. Het bijschrift van het eerste item verschijnt in Telegram als bijschrift van het album.",
       "step4Title": "Stel een nieuwe profielfoto in",
       "step4Desc": "Zeg: \"Stel dit in als mijn Telegram-profielfoto\" met een uploadId of URL. De AI roept telegram-set-profile-photo aan. Zowel afbeeldingen als korte MP4's werken. Gebruik fallback:true als u wilt dat de foto getoond wordt wanneer uw account privé is.",
       "promptsHeading": "Probeer deze prompts",
@@ -439,11 +449,11 @@
       "prompt3": "Stel mijn nieuwe profielfoto in vanuit uploadId abc123",
       "troubleshootHeading": "Probleemoplossing",
       "troubleshoot1Title": "URL ophalen mislukte met \"address not allowed\"",
-      "troubleshoot1Desc": "De SSRF-bescherming blokkeert URL's die naar privé-, link-local-, loopback- of metadata-IP-adressen resolven. Gebruik een publieke https://-URL, of upload het bestand eerst via /my/upload en verwijs naar de uploadId.",
+      "troubleshoot1Desc": "De SSRF-beveiliging blokkeert URL's die verwijzen naar private, link-local, loopback- of metadata-IP-adressen. Gebruik een openbare https://-URL, of upload het bestand eerst op {uploadsUrl} en verwijs naar de uploadId.",
       "troubleshoot2Title": "Bestand te groot",
-      "troubleshoot2Desc": "Cloud-uploads zijn beperkt tot ongeveer 50 MB. Voor grotere bestanden, host ze op een publieke server en geef de https://-URL door — Telegram zelf ondersteunt tot 2 GB, de cloud-limiet geldt alleen voor de upload-stap.",
+      "troubleshoot2Desc": "Uploads via de browser zijn beperkt tot 50 MB. Geef voor grotere bestanden een openbare https://-URL op waarvan de server de bestandsgrootte doorgeeft, of vraag een eenmalige uploadlink aan (telegram-create-upload-link): beide gaan tot 2000 MB, wat ook de limiet van Telegram zelf is.",
       "troubleshoot3Title": "uploadId verlopen of niet gevonden",
-      "troubleshoot3Desc": "Lopende uploads worden kort bewaard na /my/upload. Als u te lang heeft gewacht met gebruik, upload opnieuw en gebruik de nieuwe uploadId."
+      "troubleshoot3Desc": "Een geüpload bestand wordt 15 minuten bewaard, totdat een tool het verzendt. Is het verlopen, upload het bestand dan opnieuw en gebruik de nieuwe uploadId."
     }
   },
   "consent": {
@@ -457,7 +467,7 @@
     "title": "Privacybeleid",
     "metaDescription": "Privacybeleid voor de gehoste Telegram MCP-connector van {brand}.",
     "lastUpdated": "Laatst bijgewerkt: {date}",
-    "updatedDate": "7 september 2026",
+    "updatedDate": "10 december 2026",
     "overview": {
       "heading": "Overzicht",
       "body": "{brand} (<host>{hostLabel}</host>) is een gehoste connector waarmee AI-assistenten (Claude, ChatGPT) via het MCP-protocol toegang krijgen tot je Telegram-account. Je privacy is belangrijk voor ons. Dit beleid legt uit wat de connector kan bereiken, wat we opslaan en welke rechten je hebt."
@@ -506,6 +516,10 @@
         "3": {
           "term": "Audit van onomkeerbare acties",
           "desc": "Als je onomkeerbare acties inschakelt, wordt elke poging vastgelegd: de naam van de tool, het resultaat en een korte samenvatting van de argumenten van maximaal 200 tekens, die een chat-identificatie en de eerste tekens van een bericht kan bevatten. Het volledige overzicht is voor jou zichtbaar in je account en wordt na 90 dagen verwijderd."
+        },
+        "4": {
+          "term": "Bestanden die je uploadt om te verzenden",
+          "desc": "Een bestand dat je in de browser of via een eenmalige uploadlink uploadt, wordt rechtstreeks naar Telegram gestreamd als upload van je eigen account en wordt nooit naar onze schijf geschreven. Onze server bewaart alleen de verwijzing van Telegram naar het bestand, in het geheugen, gedurende maximaal 15 minuten, totdat een tool het verzendt."
         }
       }
     },
@@ -545,7 +559,7 @@
       "items": {
         "0": {
           "term": "Sessietokens",
-          "desc": "Verwijderd wanneer je de verbinding verbreekt of na inactiviteit."
+          "desc": "Bewaard zolang je verbonden blijft, zonder time-out bij inactiviteit. Verwijderd wanneer je de verbinding verbreekt (zie Je rechten)."
         },
         "1": {
           "term": "Gebruikslogboeken",
@@ -574,15 +588,15 @@
       "items": {
         "0": {
           "term": "Altijd de verbinding verbreken",
-          "desc": "Verwijder de connector in de instellingen van Claude/ChatGPT. Je sessie wordt onmiddellijk verwijderd."
+          "desc": "Beëindig de sessie via Telegram → Instellingen → Apparaten: de toegang stopt direct, en onze server verwijdert de opgeslagen sessie en de bijbehorende tokens zodra hij de beëindigde sessie de volgende keer ziet. Verwijder je de connector in Claude of ChatGPT, dan worden ze meteen verwijderd als de client onze server op de hoogte brengt, wat niet elke client doet."
         },
         "1": {
           "term": "Gegevensverwijdering",
-          "desc": "Neem contact met ons op om volledige verwijdering van alle opgeslagen gegevens aan te vragen."
+          "desc": "Stuur ons een privébericht (zie Contact hieronder) om volledige verwijdering van opgeslagen gegevens aan te vragen. Zet geen persoonlijke gegevens in openbare GitHub-issues."
         },
         "2": {
           "term": "Self-hostingoptie",
-          "desc": "Gebruik de <repo>opensourceversie</repo> om alles op je eigen machine te draaien, zonder dat er gegevens je apparaat verlaten."
+          "desc": "Gebruik de <repo>opensourceversie</repo> om de server op je eigen computer te draaien, zodat er geen server van een derde partij tussen Telegram en je AI-client zit. Je gegevens gaan nog steeds naar Telegram en naar de aanbieder van je AI-client."
         }
       }
     },
@@ -602,7 +616,7 @@
     "metaDescription": "{brand} is een onofficiële client voor Telegram: iedereen logt via de openbare API van Telegram in op zijn eigen account. Wat het toevoegt bovenop de API en hoe het de regels van Telegram voor apps van derden volgt.",
     "title": "Hoe {brand} toegang krijgt tot Telegram",
     "lastUpdated": "Laatst bijgewerkt: {date}",
-    "updatedDate": "30 september 2026",
+    "updatedDate": "10 december 2026",
     "intro": "{brand} is een onofficiële client voor Telegram. Het is geen bot en het scrapet Telegram niet: iedereen logt in op zijn eigen Telegram-account, en de assistent die diegene koppelt, werkt alleen met dat account. Op deze pagina lees je hoe de toegang werkt, wat {brand} toevoegt bovenop de API van Telegram en hoe het de regels van Telegram voor apps van derden volgt.",
     "access": {
       "heading": "Hoe de toegang werkt",
@@ -634,11 +648,11 @@
         },
         "1": {
           "term": "Onomkeerbare acties standaard uit",
-          "desc": "Berichten verwijderen, groepen verlaten, leden verbannen en vergelijkbare acties blijven uitgeschakeld totdat je ze in je instellingen inschakelt. Ook dan zijn ze beperkt tot 20 per dag, en elke poging wordt vastgelegd in een logboek dat je kunt inzien."
+          "desc": "Berichten verwijderen, groepen verlaten, leden verbannen en vergelijkbare acties blijven uitgeschakeld totdat je ze inschakelt in je <settings>accountinstellingen</settings> (aanmelden met een QR-scan). Ook dan zijn ze beperkt tot 20 per dag en wordt elke poging vastgelegd in een <audit>logboek</audit> dat je kunt inzien."
         },
         "2": {
           "term": "Bevestiging vóór verzending",
-          "desc": "De {brand}-skills voor Claude en ChatGPT geven de assistent de instructie om je de exacte tekst en de ontvanger te tonen en op je goedkeuring te wachten voordat hij een bericht verstuurt."
+          "desc": "AI-clients vragen je om bevestiging voordat een tool die iets wijzigt wordt uitgevoerd. Is {brand} geïnstalleerd vanuit de pluginmap van ChatGPT, dan geven de skills ervan de assistent ook de opdracht om je de exacte tekst en de ontvanger te tonen en op je goedkeuring te wachten voordat er iets wordt verzonden. Voeg je de server toe via een URL, dan geldt de eigen bevestiging van je AI-client."
         },
         "3": {
           "term": "Limieten die je account beschermen",
@@ -687,5 +701,60 @@
     "title": "Pagina niet gevonden",
     "desc": "Het lijkt erop dat hij is weggevlogen met het papieren vliegtuigje. Controleer de URL of begin op de startpagina.",
     "home": "Naar de startpagina"
+  },
+  "termsPage": {
+    "title": "Servicevoorwaarden",
+    "metaDescription": "Servicevoorwaarden voor de gehoste Telegram MCP-connector {brand}.",
+    "lastUpdated": "Laatst bijgewerkt: {date}",
+    "updatedDate": "10 december 2026",
+    "translationNote": "Dit is een vertaling. Als deze afwijkt van de <en>Engelse versie</en>, geldt de Engelse versie.",
+    "s1": {
+      "heading": "1. Beschrijving van de dienst",
+      "body": "{brand} (<host>{hostLabel}</host>) is een gratis gehoste connector waarmee AI-assistenten (Claude, ChatGPT en andere MCP-clients) via het MCP-protocol met je Telegram-account kunnen werken. Op jouw verzoek kan de assistent je berichten, chats en contacten lezen en doorzoeken, en handelingen in je account uitvoeren: berichten en bestanden verzenden, reageren, berichten bewerken die je zelf hebt verzonden en chats beheren. Onomkeerbare acties (berichten verwijderen, leden verbannen, groepen verlaten en dergelijke) blijven uitgeschakeld totdat je ze inschakelt in je accountinstellingen."
+    },
+    "s2": {
+      "heading": "2. Aanvaarding",
+      "body": "Door je Telegram-account aan {brand} te koppelen, ga je akkoord met deze voorwaarden. Ga je niet akkoord, verbreek dan onmiddellijk de verbinding met de dienst."
+    },
+    "s3": {
+      "heading": "3. Je account",
+      "items": {
+        "0": "Je hebt een geldig Telegram-account nodig om de dienst te gebruiken.",
+        "1": "Je bent zelf verantwoordelijk voor de beveiliging van je Telegram-account.",
+        "2": "Je verbinding blijft actief totdat je die beëindigt. Je kunt de verbinding op elk moment verbreken via Telegram → Instellingen → Apparaten."
+      }
+    },
+    "s4": {
+      "heading": "4. Toegestaan gebruik",
+      "body": "Je mag {brand} gebruiken voor persoonlijke, rechtmatige doeleinden: je eigen chats lezen en doorzoeken, je contacten raadplegen, en via AI-assistenten berichten verzenden en andere handelingen in je account uitvoeren. Je bent verantwoordelijk voor wat de assistent namens jou verzendt of doet. Controleer daarom elke actie voordat je die bevestigt. Je mag de dienst niet gebruiken om spam te verzenden, de Servicevoorwaarden van Telegram te schenden, anderen lastig te vallen of toegang te krijgen tot accounts die niet van jou zijn."
+    },
+    "s5": {
+      "heading": "5. Gebruikslimieten",
+      "body": "De gehoste dienst is gratis, met limieten voor redelijk gebruik: tot {calls, number} toolaanroepen per gebruiker per dag en tot {destructive} onomkeerbare acties per dag. De limieten worden om 00:00 UTC gereset. We kunnen deze limieten wijzigen om de dienst voor iedereen beschikbaar te houden. Een zelf gehoste server gebruikt de limieten die je zelf instelt."
+    },
+    "s6": {
+      "heading": "6. Gegevens en privacy",
+      "body": "Je gegevens worden verwerkt zoals beschreven in ons <privacy>Privacybeleid</privacy>. Berichtinhoud gaat via onze server, maar wordt niet opgeslagen of gelogd, met uitzondering van de korte samenvatting van de argumenten die wordt bewaard in het auditlog van onomkeerbare acties. Sessietokens worden versleuteld en verwijderd wanneer je de verbinding verbreekt."
+    },
+    "s7": {
+      "heading": "7. Beschikbaarheid van de dienst",
+      "body": "{brand} wordt geleverd \"zoals het is\", zonder enige garantie. De gehoste instantie draait op basis van best effort en wordt in de vrije tijd onderhouden door één ontwikkelaar: er is geen SLA en geen garantie op ononderbroken dienstverlening. We kunnen de gehoste dienst op elk moment wijzigen, opschorten of beëindigen, met een redelijke kennisgeving. Heb je sterkere garanties nodig, host dan zelf de opensourcecode."
+    },
+    "s8": {
+      "heading": "8. Beperking van aansprakelijkheid",
+      "body": "Voor zover maximaal toegestaan door de wet zijn {brand} en de beheerder ervan niet aansprakelijk voor indirecte schade, incidentele schade of gevolgschade die voortvloeit uit je gebruik van de dienst, met inbegrip van berichten of handelingen die een AI-assistent in je account uitvoert."
+    },
+    "s9": {
+      "heading": "9. Open source",
+      "body": "De server is open source onder de MIT-licentie en staat op <repo>{repoLabel}</repo>. Je kunt de server zelf hosten voor volledige controle over je gegevens."
+    },
+    "s10": {
+      "heading": "10. Wijzigingen",
+      "body": "We kunnen deze voorwaarden van tijd tot tijd bijwerken. Blijf je de dienst na wijzigingen gebruiken, dan geldt dat als aanvaarding. Wezenlijke wijzigingen maken we bekend via de website."
+    },
+    "s11": {
+      "heading": "11. Contact",
+      "body": "Vragen over deze voorwaarden? Neem contact op via <issues>{issuesLabel}</issues>"
+    }
   }
 }

@@ -36,11 +36,11 @@ export function Troubleshooting({ items }: { items: readonly TroubleItem[] }) {
               {item.title}
               <TbChevronDown size={19} aria-hidden className={`${s.chevron} ${isOpen ? s.chevronOpen : ""}`} />
             </button>
-            {isOpen && (
-              <section id={panelId} aria-labelledby={buttonId} className={s.answer}>
-                {item.body}
-              </section>
-            )}
+            {/* Always rendered, hidden when collapsed: answers stay in the server HTML
+                for search engines, text readers and copy-paste. */}
+            <section id={panelId} aria-labelledby={buttonId} className={s.answer} hidden={!isOpen}>
+              {item.body}
+            </section>
           </div>
         );
       })}

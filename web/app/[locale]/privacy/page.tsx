@@ -84,7 +84,7 @@ export default async function PrivacyPage({ params }: PageProps) {
         <ul className={s.ul}>{li("access.items", 5)}</ul>
 
         <h2 className={s.h2}>{t("collect.heading")}</h2>
-        <ul className={s.ul}>{li("collect.items", 4)}</ul>
+        <ul className={s.ul}>{li("collect.items", 5)}</ul>
 
         <h2 className={s.h2}>{t("analytics.heading")}</h2>
         <p className={s.p}>
