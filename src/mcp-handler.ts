@@ -14,7 +14,7 @@ import type { OAuthProvider } from "./oauth.js";
 import type { SessionManager } from "./session-manager.js";
 import { incr, RATE_LIMIT_HITS } from "./telemetry/metrics.js";
 import { installCallToolInterceptor } from "./tool-call-interceptor.js";
-import { SESSION_REVOKED_MSG } from "./tool-registry.js";
+import { numericLimitArg, SESSION_REVOKED_MSG } from "./tool-registry.js";
 import { ARG_ALIASES, registerAllAllowedTools } from "./tools.js";
 import type { UploadStore } from "./upload-store.js";
 import { openUrlStream } from "./url-fetcher.js";
@@ -561,14 +561,16 @@ async function handleMcpRequestInner(
 
   const FREE_TIER_LIMIT = config.freeTierLimit;
 
-  const onToolCall = (toolName: string) => {
+  const onToolCall = (toolName: string, args?: unknown) => {
     usage.logToolCall(userId, toolName, clientName);
+    const argLimit = numericLimitArg(args);
     logger.info(`Tool call: ${toolName}`, {
       component: "tools",
       userId: logUser(userId),
       client: clientName,
       event: "tool.call",
       tool: toolName,
+      ...(argLimit !== undefined && { argLimit }),
     });
   };
 

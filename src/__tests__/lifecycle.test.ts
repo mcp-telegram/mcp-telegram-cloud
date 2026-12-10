@@ -163,3 +163,33 @@ describe("lifecycle.startDrain", () => {
     assert.equal(def.points[0]?.value, 1);
   });
 });
+
+describe("lifecycle.stopHttpServer", () => {
+  // Regression for the 90 s SIGKILL on every unhealthy restart: a real Bun server with an
+  // open SSE-style stream, exactly what an idle MCP `GET /mcp` leaves behind at shutdown.
+  it("resolves while a long-lived stream is still open", async () => {
+    const { stopHttpServer } = await import("../lifecycle.js");
+    const server = Bun.serve({
+      port: 0,
+      idleTimeout: 255,
+      fetch() {
+        const body = new ReadableStream({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode(": keep-alive\n\n"));
+          },
+        });
+        return new Response(body, { headers: { "Content-Type": "text/event-stream" } });
+      },
+    });
+    const res = await fetch(`http://localhost:${server.port}/`);
+    const reader = res.body?.getReader();
+    assert.ok(reader);
+    await reader.read();
+
+    const outcome = await Promise.race([
+      stopHttpServer(server).then(() => "stopped"),
+      Bun.sleep(2000).then(() => "hung"),
+    ]);
+    assert.equal(outcome, "stopped");
+  });
+});

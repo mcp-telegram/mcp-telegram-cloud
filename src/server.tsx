@@ -6,7 +6,7 @@ import { config, SENTINEL_LOG_HASH_SALT } from "./config.js";
 import { DestructiveGuard } from "./destructive-guard.js";
 import { HTTP_IDLE_TIMEOUT_S } from "./http-timeouts.js";
 import { purgeLegacyUploads } from "./legacy-uploads.js";
-import { startDrain } from "./lifecycle.js";
+import { startDrain, stopHttpServer } from "./lifecycle.js";
 import { logger, logUser } from "./logger.js";
 import {
   createDeadSessionHandler,
@@ -33,6 +33,7 @@ import { createStaticRoutes } from "./routes/static.js";
 import { createTransferRoutes, MAX_REQUEST_BODY_BYTES, requestBodyLimit } from "./routes/transfer.js";
 import { SessionManager } from "./session-manager.js";
 import { flushMetrics, registerGauge, startMetricsFlush, stopMetricsFlush } from "./telemetry/metrics.js";
+import { startProcessHealth, stopProcessHealth } from "./telemetry/process-health.js";
 import { flushTraces, runDetached, stopTraceFlush } from "./telemetry/tracer.js";
 import { UploadStore } from "./upload-store.js";
 import { UsageTracker } from "./usage.js";
@@ -309,6 +310,8 @@ registerGauge(
   "By",
 );
 
+// Process memory and event-loop lag (cause of the unhealthy restarts, see process-health.ts).
+startProcessHealth();
 startMetricsFlush();
 startIdleReaper(sessions);
 
@@ -361,11 +364,11 @@ for (const sig of ["SIGTERM", "SIGINT"] as const) {
     stopMetricsFlush();
     stopTraceFlush();
     stopIdleReaper();
-    // Drain in-flight HTTP first so any spans started by requests still
-    // resolving land in `exportQueue` BEFORE we await the final flush.
-    // Without this, the SIGTERM tick can race with `accessLog`'s `await
-    // next()` resolution and ship the trace minus its tail spans.
-    await httpServer.stop();
+    stopProcessHealth();
+    // Stop HTTP before the final flush so spans of requests still resolving land in
+    // `exportQueue` first (the SIGTERM tick can race `accessLog`'s `await next()`).
+    // Idle SSE streams are closed here, not awaited: see `stopHttpServer`.
+    await stopHttpServer(httpServer);
     // Final drain of accumulated counters/histograms/gauges + finished spans
     // before the process exits — without this, ~5–15s of post-last-tick data
     // is lost on every graceful restart / deploy. No-op when telemetryMode != "on".

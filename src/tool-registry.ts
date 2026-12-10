@@ -32,7 +32,33 @@ export type OnSessionRevoked = (client?: TelegramService) => Promise<void>;
  */
 export type OnToolTimeout = (toolName: string, client?: TelegramService) => void;
 export type RateLimitCheck = (toolName: string) => string | null;
-export type OnToolCall = (toolName: string) => void;
+export type OnToolCall = (toolName: string, args?: unknown) => void;
+
+/**
+ * Tool calls currently executing, counted from the SDK callback entry to its settle.
+ *
+ * Shutdown waits for this as well as for HTTP requests: the SDK answers a call over an SSE
+ * `Response` that is returned before the tool finishes, so the HTTP in-flight counter drops to
+ * zero while the handler is still running. Force-closing connections at that point would cut a
+ * write off after it reached Telegram but before its result reached the client.
+ */
+let toolCallsInFlight = 0;
+
+export function getToolCallsInFlight(): number {
+  return toolCallsInFlight;
+}
+
+/**
+ * The `limit` a client asked for, when it is a finite number. Logged with `tool.call` so slow
+ * or memory-heavy calls can be tied to the page size requested (several tools take an
+ * unbounded `limit`). A number only: never any other argument value.
+ */
+export function numericLimitArg(args: unknown): number | undefined {
+  if (!args || typeof args !== "object") return undefined;
+  const limit = (args as { limit?: unknown }).limit;
+  return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
+}
+
 /** Phase 2.1 hook for tools whose annotation has `destructiveHint=true`. Returns
  * a human-readable error to short-circuit, or null to proceed. The hook is
  * responsible for writing its own audit row on deny — the registry only relays. */
@@ -367,8 +393,8 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
     // host's confirmation prompt but must not require the destructive opt-in.
     const isDestructive = isGuardedDestructive(tool.annotations);
 
-    server.registerTool(tool.name, config, async (rawArgs: unknown) => {
-      opts.onToolCall?.(tool.name);
+    const invoke = async (rawArgs: unknown): Promise<CallToolResult> => {
+      opts.onToolCall?.(tool.name, rawArgs);
       const limitErr = opts.checkRateLimit?.(tool.name);
       if (limitErr) return { content: [{ type: "text", text: limitErr }] };
 
@@ -520,6 +546,15 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
           }
         },
       );
+    };
+
+    server.registerTool(tool.name, config, async (rawArgs: unknown) => {
+      toolCallsInFlight++;
+      try {
+        return await invoke(rawArgs);
+      } finally {
+        toolCallsInFlight--;
+      }
     });
   }
 }
