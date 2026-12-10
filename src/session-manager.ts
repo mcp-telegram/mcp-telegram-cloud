@@ -2,6 +2,7 @@ import { Database } from "bun:sqlite";
 import { createHash, randomBytes } from "node:crypto";
 import { TelegramService } from "@overpod/mcp-telegram/service";
 import { isAuthErrorMessage } from "./auth-errors.js";
+import { CLOUD_CLIENT_INFO } from "./cloud-client-info.js";
 import { config } from "./config.js";
 import { decryptSecret, encryptionEnabled, encryptSecret, hashToken, isEncrypted, isHashedToken } from "./crypto.js";
 import { isDeadlineError, withDeadline } from "./deadline.js";
@@ -90,7 +91,7 @@ export class SessionManager {
      * GramJS internals — this is the ONLY supported way to substitute the Telegram client.
      */
     private readonly telegramFactory: (apiId: number, apiHash: string) => TelegramService = (apiId, apiHash) =>
-      new TelegramService(apiId, apiHash),
+      new TelegramService(apiId, apiHash, { clientInfo: CLOUD_CLIENT_INFO }),
   ) {
     this.db = new Database(dbPath);
     this.db.exec("PRAGMA journal_mode = WAL");

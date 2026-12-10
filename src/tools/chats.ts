@@ -456,6 +456,12 @@ export const CHATS_TOOLS: ToolDefinition[] = [
         `Created ${result.type}: ${result.title}`,
         `ID: ${result.id}`,
         ...(result.inviteLink ? [`Invite link: ${result.inviteLink}`] : []),
+        // The group exists even when some invites failed (core #102): say who is missing and why.
+        ...(result.notInvited?.length
+          ? [
+              `Not invited (${result.notInvited.length}): ${result.notInvited.map((n) => `${n.user} (${n.reason})`).join(", ")}`,
+            ]
+          : []),
       ];
       return textResult(lines.join("\n"));
     },
