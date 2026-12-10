@@ -1,6 +1,6 @@
 {
   "name": "mcp-telegram-cloud",
-  "version": "2.68.3",
+  "version": "2.68.4",
   "private": true,
   "license": "MIT",
   "type": "module",
