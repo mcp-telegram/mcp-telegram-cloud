@@ -30,6 +30,7 @@ export const zhCN: Messages = {
     description: "此账号受 Telegram 云端密码保护。请输入以完成登录。",
     passwordLabel: "云端密码",
     submit: "确认",
+    wrongPassword: "云端密码错误，请重试。",
   },
   settings: {
     title: "设置",

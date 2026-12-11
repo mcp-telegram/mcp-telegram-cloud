@@ -18,13 +18,13 @@ type Send = (event: string, data: unknown) => void;
  * Wire the GramJS QR+2FA login to an SSE `send`. The cloud-password step is
  * bridged over a side channel: we emit `password_needed` with an unguessable
  * `loginId` and await the matching POST to `/qr/password` (see
- * qr-password-channel.ts). Status strings are English, surfaced verbatim like
- * the other SSE `status` events.
+ * qr-password-channel.ts). Status events carry the English `message` plus a
+ * stable `code` (QrStatusCode) that the page island localizes.
  */
-function sseQrHooks(send: Send, loginId: string): QrLoginHooks {
+export function sseQrHooks(send: Send, loginId: string): QrLoginHooks {
   return {
     onQr: (dataUrl) => send("qr", { dataUrl }),
-    onStatus: (message) => send("status", { message }),
+    onStatus: (message, code) => send("status", code ? { message, code } : { message }),
     // `signal` is the attempt-scoped signal from runQrLogin — it already fires on
     // SSE abort AND on the 5-minute deadline, so the password wait unwinds with
     // the rest of the attempt instead of lingering until its own 2-min timeout.
@@ -32,7 +32,8 @@ function sseQrHooks(send: Send, loginId: string): QrLoginHooks {
       send("password_needed", { loginId, hint: hint ?? "" });
       return awaitPassword(loginId, signal, PASSWORD_ENTRY_TIMEOUT_MS);
     },
-    onPasswordRejected: () => send("status", { message: "Incorrect cloud password — please try again" }),
+    onPasswordRejected: () =>
+      send("status", { message: "Incorrect cloud password — please try again", code: "password_rejected" }),
   };
 }
 
@@ -102,7 +103,7 @@ export async function handleQrLogin(
         // No "already connected" shortcut: this page also signs the browser in to
         // /my/*, and `requestedUserId` is whatever the visitor typed. Only a scan
         // proves who they are, so every visit scans.
-        send("status", { message: "Starting QR login..." });
+        send("status", { message: "Starting QR login...", code: "starting" });
 
         const loginId = newLoginId();
         const outcome = await runQrLogin(sseQrHooks(send, loginId), signal);
@@ -279,7 +280,7 @@ export async function handleOAuthQrLogin(
         });
         installHeartbeat();
 
-        send("status", { message: "Scan the QR code with Telegram" });
+        send("status", { message: "Scan the QR code with Telegram", code: "scan" });
 
         const loginId = newLoginId();
         const outcome = await runQrLogin(sseQrHooks(send, loginId), signal);
@@ -407,7 +408,7 @@ export async function handleAddAccountQr(
 
       try {
         installHeartbeat();
-        send("status", { message: "Scan the QR code with the Telegram account you want to add" });
+        send("status", { message: "Scan the QR code with the Telegram account you want to add", code: "scan" });
 
         const loginId = newLoginId();
         const outcome = await runQrLogin(sseQrHooks(send, loginId), signal);

@@ -66,17 +66,25 @@ function fakeFactory(opts: FakeOpts): QrClientFactory {
 function collectingHooks(passwords: string[]): QrLoginHooks & {
   qrCount: number;
   statuses: string[];
+  codes: (string | undefined)[];
   rejected: number;
   requested: number;
 } {
-  const state = { qrCount: 0, statuses: [] as string[], rejected: 0, requested: 0 };
+  const state = {
+    qrCount: 0,
+    statuses: [] as string[],
+    codes: [] as (string | undefined)[],
+    rejected: 0,
+    requested: 0,
+  };
   return {
     ...state,
     onQr() {
       this.qrCount += 1;
     },
-    onStatus(m: string) {
+    onStatus(m: string, code?: string) {
       this.statuses.push(m);
+      this.codes.push(code);
     },
     onPasswordRejected() {
       this.rejected += 1;
@@ -86,7 +94,13 @@ function collectingHooks(passwords: string[]): QrLoginHooks & {
       this.requested += 1;
       return next;
     },
-  } as QrLoginHooks & { qrCount: number; statuses: string[]; rejected: number; requested: number };
+  } as QrLoginHooks & {
+    qrCount: number;
+    statuses: string[];
+    codes: (string | undefined)[];
+    rejected: number;
+    requested: number;
+  };
 }
 
 describe("qr-login-core", () => {
@@ -112,8 +126,12 @@ describe("qr-login-core", () => {
     assert.equal(outcome.sessionString, VALID_SESSION);
     assert.equal(hooks.requested, 1);
     assert.equal(hooks.rejected, 0);
-    // The 2FA status line was surfaced.
+    // The 2FA status line was surfaced, with stable codes the page localizes.
     assert.ok(hooks.statuses.some((s) => /two-factor/i.test(s)));
+    assert.ok(hooks.codes.includes("scan"));
+    assert.ok(hooks.codes.includes("password_required"));
+    // Every status carries a code: an uncoded one would stay English on every locale.
+    assert.ok(hooks.codes.every((c) => typeof c === "string"));
   });
 
   it("retries after a wrong password and then succeeds", async () => {

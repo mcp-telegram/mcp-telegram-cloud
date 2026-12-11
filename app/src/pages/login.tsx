@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { LanguageSwitcher } from "../components/LanguageSwitcher.js";
 import { Layout } from "../components/Layout.js";
-import { QrSection, qrCss } from "../components/QrSection.js";
+import { QrSection, qrCss, qrStatusAttrs } from "../components/QrSection.js";
 import { createTranslator, getMessages } from "../i18n/index.js";
 import { baseCss } from "../theme.js";
 
@@ -12,7 +12,8 @@ export type LoginProps = {
 
 function LoginPage(props: LoginProps) {
   const { locale } = props;
-  const t = createTranslator(getMessages(locale));
+  const messages = getMessages(locale);
+  const t = createTranslator(messages);
 
   return (
     <Layout
@@ -32,6 +33,7 @@ function LoginPage(props: LoginProps) {
         data-msg-connected={t("login.connected")}
         data-msg-saved={t("login.sessionSaved")}
         data-msg-lost={t("login.connectionLost")}
+        {...qrStatusAttrs(messages, t, "login.step2")}
       >
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
           <LanguageSwitcher current={locale} label={t("common.languageLabel")} />

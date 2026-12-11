@@ -30,6 +30,7 @@ export const id: Messages = {
     description: "Akun ini dilindungi oleh kata sandi cloud Telegram. Masukkan untuk menyelesaikan proses masuk.",
     passwordLabel: "Kata sandi cloud",
     submit: "Konfirmasi",
+    wrongPassword: "Kata sandi cloud salah. Silakan coba lagi.",
   },
   settings: {
     title: "Pengaturan",

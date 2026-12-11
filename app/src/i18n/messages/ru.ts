@@ -30,6 +30,7 @@ export const ru: Messages = {
     description: "Этот аккаунт защищён облачным паролем Telegram. Введите его, чтобы завершить вход.",
     passwordLabel: "Облачный пароль",
     submit: "Подтвердить",
+    wrongPassword: "Неверный облачный пароль. Попробуйте ещё раз.",
   },
   settings: {
     title: "Настройки",

@@ -30,6 +30,7 @@ export const ptBR: Messages = {
     description: "Esta conta está protegida por uma senha na nuvem do Telegram. Digite-a para concluir o login.",
     passwordLabel: "Senha na nuvem",
     submit: "Confirmar",
+    wrongPassword: "Senha na nuvem incorreta. Tente novamente.",
   },
   settings: {
     title: "Configurações",

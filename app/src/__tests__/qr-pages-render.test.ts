@@ -1,4 +1,6 @@
 import { describe, expect, it } from "bun:test";
+import { ja } from "../i18n/messages/ja.js";
+import { ru } from "../i18n/messages/ru.js";
 import { render as renderAddAccount } from "../pages/add-account.js";
 import { render as renderAuthorize } from "../pages/authorize.js";
 import { render as renderLogin } from "../pages/login.js";
@@ -91,5 +93,43 @@ describe("authorize page render (SSR) — critical OAuth path", () => {
       "\u041a\u043e\u0434 \u0434\u043e\u0441\u0442\u0443\u043f\u0430 \u0431\u0443\u0434\u0435\u0442 \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d \u043d\u0430:",
     );
     expect(html).toContain("claude.ai");
+  });
+});
+
+describe("QR status texts are localized on every QR page", () => {
+  const authorize = {
+    clientId: "claude",
+    clientName: "Claude",
+    redirectUri: "https://claude.ai/cb",
+    state: "xyz",
+    codeChallenge: "chal123",
+    codeChallengeMethod: "S256",
+  };
+
+  it("login (ru) passes the Russian texts for every status code", () => {
+    const html = renderLogin({ locale: "ru" });
+    expect(html).toContain(`data-msg-status-starting="${ru.common.qrLoading}"`);
+    expect(html).toContain(`data-msg-status-scan="${ru.login.step2}"`);
+    expect(html).toContain('data-msg-status-password=""');
+    expect(html).toContain(`data-msg-status-password-rejected="${ru.twoFactor.wrongPassword}"`);
+  });
+
+  it("authorize (ja) - the OAuth page reviewers see - localizes the same way", () => {
+    const html = renderAuthorize({ ...authorize, locale: "ja" });
+    expect(html).toContain(`data-msg-status-scan="${ja.login.step2}"`);
+    expect(html).toContain(`data-msg-status-password-rejected="${ja.twoFactor.wrongPassword}"`);
+  });
+
+  it("English pages pass no status texts: the reviewers' OAuth page shows the server's English lines as before", () => {
+    for (const locale of ["en", "xx-unknown"]) {
+      expect(renderAuthorize({ ...authorize, locale })).not.toContain("data-msg-status-");
+      expect(renderLogin({ locale })).not.toContain("data-msg-status-");
+      expect(renderAddAccount({ locale, token: "t", label: null })).not.toContain("data-msg-status-");
+    }
+  });
+
+  it("add-account uses its own scan prompt", () => {
+    const html = renderAddAccount({ locale: "ru", token: "t", label: null });
+    expect(html).toContain(`data-msg-status-scan="${ru.addAccount.scanPrompt}"`);
   });
 });

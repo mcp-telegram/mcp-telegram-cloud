@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { LanguageSwitcher } from "../components/LanguageSwitcher.js";
 import { Layout } from "../components/Layout.js";
-import { QrSection, qrCss } from "../components/QrSection.js";
+import { QrSection, qrCss, qrStatusAttrs } from "../components/QrSection.js";
 import { createTranslator, getMessages } from "../i18n/index.js";
 import { baseCss } from "../theme.js";
 
@@ -35,7 +35,8 @@ function destinationOf(redirectUri: string): string {
 
 function AuthorizePage(props: AuthorizeProps) {
   const { locale, clientName } = props;
-  const t = createTranslator(getMessages(locale));
+  const messages = getMessages(locale);
+  const t = createTranslator(messages);
   const destination = props.redirectOriginKey ?? destinationOf(props.redirectUri);
 
   // Build the SSE URL server-side so the island stays a plain data consumer.
@@ -66,6 +67,7 @@ function AuthorizePage(props: AuthorizeProps) {
         data-msg-connected={t("login.connected")}
         data-msg-redirecting={t("common.redirecting")}
         data-msg-lost={t("login.connectionLost")}
+        {...qrStatusAttrs(messages, t, "login.step2")}
       >
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
           <LanguageSwitcher current={locale} label={t("common.languageLabel")} />

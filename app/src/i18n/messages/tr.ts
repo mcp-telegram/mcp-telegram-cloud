@@ -30,6 +30,7 @@ export const tr: Messages = {
     description: "Bu hesap bir Telegram bulut parolasıyla korunuyor. Girişi tamamlamak için parolanı gir.",
     passwordLabel: "Bulut parolası",
     submit: "Onayla",
+    wrongPassword: "Bulut parolası yanlış. Tekrar dene.",
   },
   settings: {
     title: "Ayarlar",

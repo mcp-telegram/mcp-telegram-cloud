@@ -30,6 +30,7 @@ export const hi: Messages = {
     description: "यह खाता Telegram क्लाउड पासवर्ड से सुरक्षित है। साइन इन पूरा करने के लिए इसे दर्ज करें।",
     passwordLabel: "क्लाउड पासवर्ड",
     submit: "पुष्टि करें",
+    wrongPassword: "क्लाउड पासवर्ड गलत है। कृपया फिर से प्रयास करें।",
   },
   settings: {
     title: "सेटिंग्स",
