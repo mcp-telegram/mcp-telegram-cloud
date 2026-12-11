@@ -52,6 +52,7 @@ export const ru: Messages = {
     disabled: "Выключены",
     turnedOn: "Необратимые действия включены.",
     turnedOff: "Необратимые действия выключены.",
+    turnOff: "Выключить",
   },
   uploads: {
     title: "Загрузки",

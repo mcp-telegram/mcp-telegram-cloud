@@ -53,6 +53,7 @@ export const ja: Messages = {
     disabled: "無効",
     turnedOn: "取り消しできない操作を有効にしました。",
     turnedOff: "取り消しできない操作を無効にしました。",
+    turnOff: "無効にする",
   },
   uploads: {
     title: "アップロード",

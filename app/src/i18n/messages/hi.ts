@@ -52,6 +52,7 @@ export const hi: Messages = {
     disabled: "अक्षम",
     turnedOn: "अपरिवर्तनीय कार्य सक्षम किए गए।",
     turnedOff: "अपरिवर्तनीय कार्य अक्षम किए गए।",
+    turnOff: "बंद करें",
   },
   uploads: {
     title: "अपलोड",

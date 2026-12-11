@@ -52,6 +52,7 @@ export const zhTW: Messages = {
     disabled: "已停用",
     turnedOn: "已啟用不可逆操作。",
     turnedOff: "已停用不可逆操作。",
+    turnOff: "停用",
   },
   uploads: {
     title: "上傳",

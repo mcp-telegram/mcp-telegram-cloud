@@ -53,6 +53,7 @@ export const es: Messages = {
     disabled: "Desactivadas",
     turnedOn: "Acciones irreversibles activadas.",
     turnedOff: "Acciones irreversibles desactivadas.",
+    turnOff: "Desactivar",
   },
   uploads: {
     title: "Archivos",

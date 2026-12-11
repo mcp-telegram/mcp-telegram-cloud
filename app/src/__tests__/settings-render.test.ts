@@ -59,4 +59,11 @@ describe("settings page render (SSR)", () => {
     expect(render({ ...base, locale: "ru", notice: "off" })).toContain(ru.settings.turnedOff);
     expect(render({ ...base, locale: "en", flash: "Saved elsewhere" })).toContain("Saved elsewhere");
   });
+
+  it("the switch-off button says what it does (not Disconnect), localized", () => {
+    const en = render({ ...base, locale: "en", enabled: true });
+    expect(en).toContain("Turn off");
+    expect(en).not.toContain("Disconnect");
+    expect(render({ ...base, locale: "ru", enabled: true })).toContain(ru.settings.turnOff);
+  });
 });

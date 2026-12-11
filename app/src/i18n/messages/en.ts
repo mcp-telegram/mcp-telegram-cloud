@@ -63,6 +63,7 @@ export const en = {
     disabled: "Disabled",
     turnedOn: "Destructive tools enabled.",
     turnedOff: "Destructive tools disabled.",
+    turnOff: "Turn off",
   },
   uploads: {
     title: "Uploads",

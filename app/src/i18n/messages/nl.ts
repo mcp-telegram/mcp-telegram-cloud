@@ -52,6 +52,7 @@ export const nl: Messages = {
     disabled: "Uitgeschakeld",
     turnedOn: "Onomkeerbare acties ingeschakeld.",
     turnedOff: "Onomkeerbare acties uitgeschakeld.",
+    turnOff: "Uitschakelen",
   },
   uploads: {
     title: "Bestanden",

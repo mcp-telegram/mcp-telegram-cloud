@@ -52,6 +52,7 @@ export const zhCN: Messages = {
     disabled: "已停用",
     turnedOn: "已启用不可撤销操作。",
     turnedOff: "已停用不可撤销操作。",
+    turnOff: "停用",
   },
   uploads: {
     title: "上传",

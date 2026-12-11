@@ -52,6 +52,7 @@ export const pl: Messages = {
     disabled: "Wyłączone",
     turnedOn: "Działania nieodwracalne włączone.",
     turnedOff: "Działania nieodwracalne wyłączone.",
+    turnOff: "Wyłącz",
   },
   uploads: {
     title: "Pliki",

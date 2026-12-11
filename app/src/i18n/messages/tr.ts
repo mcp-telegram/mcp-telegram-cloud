@@ -52,6 +52,7 @@ export const tr: Messages = {
     disabled: "Kapalı",
     turnedOn: "Geri alınamaz eylemler açıldı.",
     turnedOff: "Geri alınamaz eylemler kapatıldı.",
+    turnOff: "Kapat",
   },
   uploads: {
     title: "Dosyalar",

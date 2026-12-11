@@ -52,6 +52,7 @@ export const ar: Messages = {
     disabled: "معطّلة",
     turnedOn: "تم تفعيل الإجراءات غير القابلة للتراجع.",
     turnedOff: "تم تعطيل الإجراءات غير القابلة للتراجع.",
+    turnOff: "إيقاف",
   },
   uploads: {
     title: "الملفات المرفوعة",
