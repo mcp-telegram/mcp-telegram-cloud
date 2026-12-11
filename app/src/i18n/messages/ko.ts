@@ -32,6 +32,13 @@ export const ko: Messages = {
     submit: "확인",
     wrongPassword: "클라우드 비밀번호가 올바르지 않습니다. 다시 시도하세요.",
   },
+  qrError: {
+    busy: "지금 진행 중인 로그인이 너무 많습니다. 1분 후에 다시 시도하세요.",
+    timedOut: "로그인 시간이 초과되었습니다. 새 QR 코드를 받으려면 페이지를 새로고침하세요.",
+    passwordAttempts: "잘못된 비밀번호 입력 횟수가 너무 많습니다. 처음부터 다시 하려면 페이지를 새로고침하세요.",
+    accountCheck: "지금은 어떤 Telegram 계정인지 확인할 수 없습니다. 1분 후에 다시 시도하세요.",
+    alreadyPrimary: "이미 기본 계정입니다({account}). 다른 Telegram 계정으로 스캔하세요.",
+  },
   settings: {
     title: "설정",
     subtitle: "연결 관리",
@@ -40,6 +47,13 @@ export const ko: Messages = {
     saved: "저장됨",
     disconnect: "연결 해제",
     disconnectConfirm: "이 서버에서 Telegram 로그아웃됩니다. 계속하시겠습니까?",
+    destructiveTools: "되돌릴 수 없는 작업",
+    enabled: "켜짐",
+    disabled: "꺼짐",
+    turnedOn: "되돌릴 수 없는 작업을 켰습니다.",
+    turnedOff: "되돌릴 수 없는 작업을 껐습니다.",
+    turnOff: "끄기",
+    turnOn: "켜기",
   },
   uploads: {
     title: "업로드",

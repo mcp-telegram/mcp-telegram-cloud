@@ -32,6 +32,13 @@ export const nl: Messages = {
     submit: "Bevestigen",
     wrongPassword: "Onjuist cloudwachtwoord. Probeer het opnieuw.",
   },
+  qrError: {
+    busy: "Er lopen nu te veel aanmeldingen. Probeer het over een minuut opnieuw.",
+    timedOut: "De aanmelding is verlopen. Vernieuw de pagina voor een nieuwe QR-code.",
+    passwordAttempts: "Te veel pogingen met een onjuist wachtwoord. Vernieuw de pagina om opnieuw te beginnen.",
+    accountCheck: "We konden nu niet vaststellen welk Telegram-account dit is. Probeer het over een minuut opnieuw.",
+    alreadyPrimary: "Dit is al je hoofdaccount ({account}). Scan met een ander Telegram-account.",
+  },
   settings: {
     title: "Instellingen",
     subtitle: "Beheer je verbinding",
@@ -40,6 +47,13 @@ export const nl: Messages = {
     saved: "Opgeslagen",
     disconnect: "Verbinding verbreken",
     disconnectConfirm: "Hiermee word je op deze server uitgelogd bij Telegram. Doorgaan?",
+    destructiveTools: "Onomkeerbare acties",
+    enabled: "Ingeschakeld",
+    disabled: "Uitgeschakeld",
+    turnedOn: "Onomkeerbare acties ingeschakeld.",
+    turnedOff: "Onomkeerbare acties uitgeschakeld.",
+    turnOff: "Uitschakelen",
+    turnOn: "Inschakelen",
   },
   uploads: {
     title: "Bestanden",

@@ -32,6 +32,13 @@ export const zhCN: Messages = {
     submit: "确认",
     wrongPassword: "云端密码错误，请重试。",
   },
+  qrError: {
+    busy: "当前登录请求过多，请一分钟后重试。",
+    timedOut: "登录已超时，请刷新页面获取新的二维码。",
+    passwordAttempts: "密码错误次数过多，请刷新页面重新开始。",
+    accountCheck: "暂时无法确认这是哪个 Telegram 账号，请一分钟后重试。",
+    alreadyPrimary: "这已经是你的主账号（{account}）。请用其他 Telegram 账号扫描。",
+  },
   settings: {
     title: "设置",
     subtitle: "管理你的连接",
@@ -40,6 +47,13 @@ export const zhCN: Messages = {
     saved: "已保存",
     disconnect: "断开连接",
     disconnectConfirm: "这将使你在此服务器上退出 Telegram。是否继续？",
+    destructiveTools: "不可撤销操作",
+    enabled: "已启用",
+    disabled: "已停用",
+    turnedOn: "已启用不可撤销操作。",
+    turnedOff: "已停用不可撤销操作。",
+    turnOff: "停用",
+    turnOn: "启用",
   },
   uploads: {
     title: "上传",

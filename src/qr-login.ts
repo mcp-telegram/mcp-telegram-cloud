@@ -1,6 +1,6 @@
 import { logger, logUser } from "./logger.js";
 import type { OAuthProvider } from "./oauth.js";
-import { type QrLoginHooks, runQrLogin } from "./qr-login-core.js";
+import { type QrErrorCode, type QrLoginHooks, type QrLoginOutcome, runQrLogin } from "./qr-login-core.js";
 import { awaitPassword, newLoginId } from "./qr-password-channel.js";
 import type { SessionManager } from "./session-manager.js";
 
@@ -51,6 +51,17 @@ async function connectFromSession(sessions: SessionManager, sessionString: strin
 
 /** Shown when an existing row for this username could not be checked (Telegram unreachable). */
 const ACCOUNT_CHECK_RETRY = "Could not confirm which Telegram account this is right now. Please try again in a minute.";
+
+/**
+ * SSE `error_msg` for a failed QR login: the English `message` as before plus the
+ * stable `code` of a known failure (QrErrorCode, `account_check`, `already_primary`),
+ * which the page island shows in the visitor's language. Unknown failures keep
+ * only the English message.
+ */
+export function errorPayload(outcome: QrLoginOutcome): { message: string; code?: QrErrorCode } {
+  const message = outcome.message ?? "QR login failed";
+  return outcome.code ? { message, code: outcome.code } : { message };
+}
 
 /**
  * Handle QR login via SSE stream.
@@ -121,7 +132,7 @@ export async function handleQrLogin(
             // Nothing was stored: end the authorization this scan created instead of leaving
             // an orphan device in the user's Telegram settings.
             await fresh.logOut().catch(() => {});
-            send("error_msg", { message: ACCOUNT_CHECK_RETRY });
+            send("error_msg", { message: ACCOUNT_CHECK_RETRY, code: "account_check" });
             controller.close();
             return;
           }
@@ -158,7 +169,7 @@ export async function handleQrLogin(
             handoff: oauth.createBrowserHandoff(userId),
           });
         } else {
-          send("error_msg", { message: outcome.message ?? "QR login failed" });
+          send("error_msg", errorPayload(outcome));
         }
       } catch (err) {
         send("error_msg", { message: (err as Error).message });
@@ -295,7 +306,7 @@ export async function handleOAuthQrLogin(
             // Nothing was stored: end the authorization this scan created instead of leaving
             // an orphan device in the user's Telegram settings.
             await telegram.logOut().catch(() => {});
-            send("error_msg", { message: ACCOUNT_CHECK_RETRY });
+            send("error_msg", { message: ACCOUNT_CHECK_RETRY, code: "account_check" });
             controller.close();
             return;
           }
@@ -339,7 +350,7 @@ export async function handleOAuthQrLogin(
           // Adopt the live client into the session pool — avoids a duplicate Telegram session.
           await sessions.adoptSession(userId, telegram);
         } else {
-          send("error_msg", { message: outcome.message ?? "QR login failed" });
+          send("error_msg", errorPayload(outcome));
         }
       } catch (err) {
         logger.error(`QR login error: ${(err as Error).message}`, { component: "oauth-qr", event: "user.login.error" });
@@ -414,7 +425,7 @@ export async function handleAddAccountQr(
         const outcome = await runQrLogin(sseQrHooks(send, loginId), signal);
 
         if (!outcome.ok || !outcome.sessionString) {
-          send("error_msg", { message: outcome.message ?? "QR login failed" });
+          send("error_msg", errorPayload(outcome));
           return;
         }
 
@@ -429,6 +440,8 @@ export async function handleAddAccountQr(
         if (telegramUserId === ownerUserId || sessions.getPrimaryTelegramId(ownerUserId) === String(me.id)) {
           send("error_msg", {
             message: `This is already your primary account (@${telegramUserId}). Scan a DIFFERENT Telegram account.`,
+            code: "already_primary",
+            account: `@${telegramUserId}`,
           });
           // Best-effort: tear down the temp telegram so it doesn't linger.
           telegram.disconnect().catch(() => {});

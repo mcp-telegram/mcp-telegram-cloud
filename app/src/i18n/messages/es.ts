@@ -33,6 +33,13 @@ export const es: Messages = {
     submit: "Confirmar",
     wrongPassword: "Contraseña en la nube incorrecta. Inténtalo de nuevo.",
   },
+  qrError: {
+    busy: "Hay demasiados inicios de sesión en curso. Inténtalo de nuevo en un minuto.",
+    timedOut: "El inicio de sesión ha caducado. Actualiza la página para obtener un código QR nuevo.",
+    passwordAttempts: "Demasiados intentos con una contraseña incorrecta. Actualiza la página para empezar de nuevo.",
+    accountCheck: "No se pudo confirmar de qué cuenta de Telegram se trata. Inténtalo de nuevo en un minuto.",
+    alreadyPrimary: "Esta ya es tu cuenta principal ({account}). Escanea con otra cuenta de Telegram.",
+  },
   settings: {
     title: "Ajustes",
     subtitle: "Gestiona tu conexión",
@@ -41,6 +48,13 @@ export const es: Messages = {
     saved: "Guardado",
     disconnect: "Desconectar",
     disconnectConfirm: "Esto cierra tu sesión de Telegram en este servidor. ¿Continuar?",
+    destructiveTools: "Acciones irreversibles",
+    enabled: "Activadas",
+    disabled: "Desactivadas",
+    turnedOn: "Acciones irreversibles activadas.",
+    turnedOff: "Acciones irreversibles desactivadas.",
+    turnOff: "Desactivar",
+    turnOn: "Activar",
   },
   uploads: {
     title: "Archivos",

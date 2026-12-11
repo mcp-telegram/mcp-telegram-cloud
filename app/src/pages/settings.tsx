@@ -12,12 +12,14 @@ export type SettingsProps = {
   dailyLimit: number;
   /** Optional flash message rendered above the form (e.g. after a POST). */
   flash?: string;
+  /** Result of the last toggle; shown localized and preferred over `flash`. */
+  notice?: "on" | "off";
   /** Hashed island bundle URLs from the Vite client manifest. */
   scripts?: readonly string[];
 };
 
 function SettingsPage(props: SettingsProps) {
-  const { locale, username, enabled, todayCount, dailyLimit, flash } = props;
+  const { locale, username, enabled, todayCount, dailyLimit, flash, notice } = props;
   const t = createTranslator(getMessages(locale));
   const limitDisplay = dailyLimit > 0 ? `${todayCount} / ${dailyLimit}` : `${todayCount} / ∞`;
 
@@ -38,21 +40,25 @@ function SettingsPage(props: SettingsProps) {
           <LanguageSwitcher current={locale} label={t("common.languageLabel")} />
         </header>
 
-        {flash ? <div className="flash">{flash}</div> : null}
+        {notice || flash ? (
+          <div className="flash">
+            {notice === "on" ? t("settings.turnedOn") : notice === "off" ? t("settings.turnedOff") : flash}
+          </div>
+        ) : null}
 
         <section style={{ marginTop: 24 }}>
           <h2>{t("settings.accountSection")}</h2>
           <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0" }}>
-            <span>Destructive tools</span>
+            <span>{t("settings.destructiveTools")}</span>
             <span className="muted" style={{ fontVariantNumeric: "tabular-nums" }}>
-              {enabled ? "Enabled" : "Disabled"} · {limitDisplay}
+              {enabled ? t("settings.enabled") : t("settings.disabled")} · {limitDisplay}
             </span>
           </div>
 
           <form method="post" action="/my/settings">
             <input type="hidden" name="enabled" value={enabled ? "0" : "1"} />
             <button type="submit" className={enabled ? "destructive" : undefined}>
-              {enabled ? t("settings.disconnect") : t("settings.save")}
+              {enabled ? t("settings.turnOff") : t("settings.turnOn")}
             </button>
           </form>
         </section>

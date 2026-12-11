@@ -61,20 +61,25 @@ export function QrSection({ loadingText, twoFactor }: QrSectionProps) {
 }
 
 /**
- * data-msg-status-* attributes for the qr-flow island (see islands/qr-status.ts):
- * localized texts for the SSE status codes. English pages (and unknown locales,
+ * data-msg-status-* and data-msg-error-* attributes for the qr-flow island
+ * (see islands/qr-status.ts): localized texts for the SSE status and error codes. English pages (and unknown locales,
  * which resolve to the English catalog) get NONE, so the island keeps showing the
  * server's English `message` verbatim - the OAuth page directory reviewers use
  * stays exactly as before. The 2FA line is empty on purpose: the password section
  * below already shows its title and description.
  */
-export function qrStatusAttrs(messages: Messages, t: Translate, scanKey: MessageKey): Record<string, string> {
+export function qrIslandAttrs(messages: Messages, t: Translate, scanKey: MessageKey): Record<string, string> {
   if (messages === en) return {};
   return {
     "data-msg-status-starting": t("common.qrLoading"),
     "data-msg-status-scan": t(scanKey),
     "data-msg-status-password": "",
     "data-msg-status-password-rejected": t("twoFactor.wrongPassword"),
+    "data-msg-error-busy": t("qrError.busy"),
+    "data-msg-error-timed-out": t("qrError.timedOut"),
+    "data-msg-error-password-attempts": t("qrError.passwordAttempts"),
+    "data-msg-error-account-check": t("qrError.accountCheck"),
+    "data-msg-error-already-primary": t("qrError.alreadyPrimary"),
   };
 }
 

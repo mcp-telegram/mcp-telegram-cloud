@@ -153,6 +153,7 @@ describe("qr-login-core", () => {
     const outcome = await runQrLogin(hooks, ac.signal, fakeFactory({ needs2fa: true, correctPassword: "never" }));
     assert.equal(outcome.ok, false);
     assert.match(outcome.message ?? "", /too many/i);
+    assert.equal(outcome.code, "password_attempts");
     // Capped at MAX_PASSWORD_ATTEMPTS (3) prompts.
     assert.equal(hooks.requested, 3);
   });
@@ -181,6 +182,7 @@ describe("qr-login-core", () => {
     const outcome = await runQrLogin(hooks, ac.signal, fakeFactory({ needs2fa: true, correctPassword: "x" }));
     assert.equal(outcome.ok, false);
     assert.match(outcome.message ?? "", /abort/i);
+    assert.equal(outcome.code, undefined);
     // The hook actually received an attempt-scoped signal (not undefined).
     assert.ok(sawSignal instanceof AbortSignal);
   });
@@ -193,6 +195,7 @@ describe("qr-login-core", () => {
     const outcome = await runQrLogin(hooks, ac.signal, fakeFactory({ created }));
     assert.equal(outcome.ok, false);
     assert.match(outcome.message ?? "", /abort/i);
+    assert.equal(outcome.code, undefined);
     assert.equal(created.count, 0);
   });
 });

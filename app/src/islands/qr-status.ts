@@ -41,3 +41,29 @@ export function statusText(
   if (data.code === "password_required" && prevCode === "password_rejected") return null;
   return localized;
 }
+
+/** Known QR-login failures (SSE `error_msg` code -> data-msg-error-* attribute). */
+const ERROR_ATTR = new Map<string, string>([
+  ["busy", "msgErrorBusy"],
+  ["timed_out", "msgErrorTimedOut"],
+  ["password_attempts", "msgErrorPasswordAttempts"],
+  ["account_check", "msgErrorAccountCheck"],
+  ["already_primary", "msgErrorAlreadyPrimary"],
+]);
+
+/**
+ * Text for an SSE `error_msg`: the page's localized text for a known `code`
+ * (with `{account}` filled from the event), else the server's English message.
+ * Plain text: the caller escapes it before it reaches innerHTML.
+ */
+export function errorText(
+  data: { message?: unknown; code?: unknown; account?: unknown },
+  dataset: DOMStringMap,
+): string {
+  const message = typeof data.message === "string" ? data.message : "Error";
+  const attr = typeof data.code === "string" ? ERROR_ATTR.get(data.code) : undefined;
+  const localized = attr === undefined ? undefined : dataset[attr];
+  if (typeof localized !== "string" || localized === "") return message;
+  const account = typeof data.account === "string" ? data.account : "";
+  return localized.split("{account}").join(account);
+}

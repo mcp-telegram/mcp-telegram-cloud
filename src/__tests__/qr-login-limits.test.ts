@@ -77,7 +77,11 @@ describe("global ceiling on concurrent QR sign-ins", () => {
     const running = aborts.map((a) => start(a.signal));
     await Promise.all(running.map((r) => r.shown));
 
-    assert.deepEqual(await start(new AbortController().signal).done, { ok: false, message: QR_LOGIN_BUSY });
+    assert.deepEqual(await start(new AbortController().signal).done, {
+      ok: false,
+      message: QR_LOGIN_BUSY,
+      code: "busy",
+    });
 
     aborts[0].abort();
     await running[0].done;

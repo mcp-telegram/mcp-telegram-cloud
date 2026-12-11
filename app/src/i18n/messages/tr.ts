@@ -32,6 +32,13 @@ export const tr: Messages = {
     submit: "Onayla",
     wrongPassword: "Bulut parolası yanlış. Tekrar dene.",
   },
+  qrError: {
+    busy: "Şu anda çok fazla giriş işlemi sürüyor. Bir dakika sonra tekrar dene.",
+    timedOut: "Giriş süresi doldu. Yeni bir QR kodu almak için sayfayı yenile.",
+    passwordAttempts: "Çok fazla hatalı parola denemesi. Baştan başlamak için sayfayı yenile.",
+    accountCheck: "Bunun hangi Telegram hesabı olduğu şu anda doğrulanamadı. Bir dakika sonra tekrar dene.",
+    alreadyPrimary: "Bu zaten ana hesabın ({account}). Başka bir Telegram hesabıyla tara.",
+  },
   settings: {
     title: "Ayarlar",
     subtitle: "Bağlantınızı yönetin",
@@ -40,6 +47,13 @@ export const tr: Messages = {
     saved: "Kaydedildi",
     disconnect: "Bağlantıyı kes",
     disconnectConfirm: "Bu, sizi bu sunucuda Telegram'dan çıkış yaptırır. Devam edilsin mi?",
+    destructiveTools: "Geri alınamaz eylemler",
+    enabled: "Açık",
+    disabled: "Kapalı",
+    turnedOn: "Geri alınamaz eylemler açıldı.",
+    turnedOff: "Geri alınamaz eylemler kapatıldı.",
+    turnOff: "Kapat",
+    turnOn: "Aç",
   },
   uploads: {
     title: "Dosyalar",

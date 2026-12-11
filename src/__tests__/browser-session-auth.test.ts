@@ -27,8 +27,9 @@ import { Hono } from "hono";
 const { Database } = await import("bun:sqlite");
 const { OAuthProvider } = await import("../oauth.js");
 const { createOAuthRoutes } = await import("../routes/oauth.js");
-const { createMyRoutes } = await import("../routes/my.js");
+const { createMyRoutes, settingsReactProps } = await import("../routes/my.js");
 const { config } = await import("../config.js");
+const { reactPagesAvailable } = await import("../react-pages.js");
 
 const ISSUER = config.issuer;
 const CHALLENGE = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM";
@@ -171,6 +172,36 @@ describe("a real session (QR handoff) still works", () => {
     });
     assert.equal(res.status, 303);
     assert.deepEqual(toggles, [[VICTIM, true]]);
+  });
+
+  it("/my/settings?ok=on|off shows the toggle result in the visitor's language", async () => {
+    const { app, oauth } = setup();
+    const cookie = await signIn(app, oauth);
+    const page = async (ok: string) =>
+      (await app.request(`/my/settings?ok=${ok}`, { headers: { cookie, "accept-language": "ru" } })).text();
+    // Which page renders depends on the build state (React bundle present or the
+    // hono fallback), so pin each path rather than whichever happens to be enabled.
+    if (reactPagesAvailable()) {
+      assert.match(await page("on"), /Необратимые действия включены\./);
+      assert.match(await page("off"), /Необратимые действия выключены\./);
+    } else {
+      assert.match(await page("on"), /Destructive tools enabled\./);
+      assert.match(await page("off"), /Destructive tools disabled\./);
+    }
+  });
+
+  it("settingsReactProps passes the toggle result to the React page (CI has no bundle)", () => {
+    const base = { username: "u", enabled: true, todayCount: 0, dailyLimit: 20, flash: "Destructive tools enabled." };
+    assert.deepEqual(settingsReactProps(base, "on", "ru", ["/a.js"]), {
+      ...base,
+      notice: "on",
+      locale: "ru",
+      scripts: ["/a.js"],
+    });
+    assert.equal(settingsReactProps(base, "off", "ru", []).notice, "off");
+    for (const ok of [undefined, "", "yes", "__proto__"]) {
+      assert.equal("notice" in settingsReactProps(base, ok, "ru", []), false);
+    }
   });
 
   it("the session keeps the silent 302 for a granted destination", async () => {
