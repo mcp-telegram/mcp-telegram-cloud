@@ -136,6 +136,23 @@ async function readFormGuarded(req: Request, guard: ThroughputGuard, signal: Abo
   }
 }
 
+/**
+ * Props for the React settings page. `notice` carries the toggle result
+ * (`?ok=on|off`) so the page shows it in the visitor's language; the English
+ * `flash` stays in `base` for the hono fallback page. Pure, so it is tested
+ * directly: CI runs the tests before `app:build`, when the React route branch
+ * is not reachable.
+ */
+export function settingsReactProps<T extends object>(
+  base: T,
+  ok: string | undefined,
+  locale: string,
+  scripts: readonly string[],
+): T & { notice?: "on" | "off"; locale: string; scripts: readonly string[] } {
+  const notice = ok === "on" || ok === "off" ? ok : undefined;
+  return { ...base, ...(notice ? { notice } : {}), locale, scripts };
+}
+
 export function createMyRoutes(deps: MyRoutesDeps): Hono {
   const { destructive, uploads } = deps;
   const app = new Hono({ strict: false });
@@ -413,8 +430,10 @@ export function createMyRoutes(deps: MyRoutesDeps): Hono {
     // legacy hono page otherwise (e.g. dev without `bun app:build`). The
     // switch is per-request and transparent.
     if (reactPagesAvailable()) {
-      const locale = detectRequestLocale(c);
-      const html = await renderReactPage("settings", { ...props, locale, scripts: islandScripts("language-switcher") });
+      const html = await renderReactPage(
+        "settings",
+        settingsReactProps(props, ok, detectRequestLocale(c), islandScripts("language-switcher")),
+      );
       return c.html(html);
     }
     return c.html(<SettingsPage {...props} />);

@@ -15,6 +15,8 @@
  *   - data-msg-redirecting / data-msg-lost / data-msg-saved
  *   - data-msg-status-{starting,scan,password,password-rejected} : localized
  *     texts for SSE `status` codes (see qr-status.ts); empty hides the line
+ *   - data-msg-error-{busy,timed-out,password-attempts,account-check,already-primary}
+ *     : localized texts for SSE `error_msg` codes; {account} is filled from the event
  *
  * SSE events handled: `qr`, `status`, `connected` (login), `added` (add-account),
  * `redirect` (authorize → sets cookie then navigates), `password_needed` (2FA
@@ -24,7 +26,7 @@
  * #intro/#login-form, #result, #password-section/#tfa-password/#tfa-submit.
  */
 
-import { statusText } from "./qr-status.js";
+import { errorText, statusText } from "./qr-status.js";
 
 type Dict = Record<string, string>;
 
@@ -197,7 +199,8 @@ if (root) {
     es.addEventListener("error_msg", (e) => {
       const data = jsonData(e);
       es?.close();
-      showResult(fail(data.message ?? "Error"));
+      // Escaped: the text can carry server/Telegram strings and the account name
+      showResult(fail(esc(errorText(data, d))));
     });
     es.onerror = () => {
       if (statusEl) statusEl.textContent = d.msgLost ?? "Connection lost. Refresh to retry.";

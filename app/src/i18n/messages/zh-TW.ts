@@ -32,6 +32,13 @@ export const zhTW: Messages = {
     submit: "確認",
     wrongPassword: "雲端密碼錯誤，請重試。",
   },
+  qrError: {
+    busy: "目前登入請求過多，請一分鐘後重試。",
+    timedOut: "登入已逾時，請重新整理頁面以取得新的 QR 碼。",
+    passwordAttempts: "密碼錯誤次數過多，請重新整理頁面重新開始。",
+    accountCheck: "暫時無法確認這是哪個 Telegram 帳號，請一分鐘後重試。",
+    alreadyPrimary: "這已經是你的主帳號（{account}）。請用其他 Telegram 帳號掃描。",
+  },
   settings: {
     title: "設定",
     subtitle: "管理你的連線",
@@ -40,6 +47,11 @@ export const zhTW: Messages = {
     saved: "已儲存",
     disconnect: "中斷連線",
     disconnectConfirm: "這將使你在此伺服器上登出 Telegram。是否繼續？",
+    destructiveTools: "不可逆操作",
+    enabled: "已啟用",
+    disabled: "已停用",
+    turnedOn: "已啟用不可逆操作。",
+    turnedOff: "已停用不可逆操作。",
   },
   uploads: {
     title: "上傳",

@@ -11,7 +11,7 @@ process.env.ISSUER ??= "https://test.example.com";
 process.env.TELEGRAM_API_ID ??= "12345";
 process.env.TELEGRAM_API_HASH ??= "test-hash";
 
-const { sseQrHooks } = await import("../qr-login.js");
+const { errorPayload, sseQrHooks } = await import("../qr-login.js");
 
 function capture() {
   const events: { event: string; data: unknown }[] = [];
@@ -43,5 +43,22 @@ describe("sseQrHooks status events", () => {
         data: { message: "Incorrect cloud password — please try again", code: "password_rejected" },
       },
     ]);
+  });
+});
+
+describe("errorPayload (SSE error_msg)", () => {
+  it("adds the code of a known failure next to the unchanged English message", () => {
+    assert.deepEqual(
+      errorPayload({ ok: false, message: "Too many incorrect password attempts", code: "password_attempts" }),
+      {
+        message: "Too many incorrect password attempts",
+        code: "password_attempts",
+      },
+    );
+  });
+
+  it("keeps the old shape for an unknown failure", () => {
+    assert.deepEqual(errorPayload({ ok: false, message: "FLOOD_WAIT_42" }), { message: "FLOOD_WAIT_42" });
+    assert.deepEqual(errorPayload({ ok: false }), { message: "QR login failed" });
   });
 });

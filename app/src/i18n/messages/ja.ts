@@ -33,6 +33,13 @@ export const ja: Messages = {
     submit: "確認",
     wrongPassword: "クラウドパスワードが正しくありません。もう一度お試しください。",
   },
+  qrError: {
+    busy: "現在ログイン処理が混み合っています。1分後にもう一度お試しください。",
+    timedOut: "ログインの有効期限が切れました。新しい QR コードを表示するにはページを更新してください。",
+    passwordAttempts: "パスワードの誤入力が多すぎます。最初からやり直すにはページを更新してください。",
+    accountCheck: "どの Telegram アカウントかを現在確認できません。1分後にもう一度お試しください。",
+    alreadyPrimary: "これはすでにメインのアカウントです（{account}）。別の Telegram アカウントでスキャンしてください。",
+  },
   settings: {
     title: "設定",
     subtitle: "接続を管理",
@@ -41,6 +48,11 @@ export const ja: Messages = {
     saved: "保存しました",
     disconnect: "切断",
     disconnectConfirm: "このサーバーで Telegram からログアウトします。続行しますか？",
+    destructiveTools: "取り消しできない操作",
+    enabled: "有効",
+    disabled: "無効",
+    turnedOn: "取り消しできない操作を有効にしました。",
+    turnedOff: "取り消しできない操作を無効にしました。",
   },
   uploads: {
     title: "アップロード",

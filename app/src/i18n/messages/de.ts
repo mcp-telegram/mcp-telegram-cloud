@@ -33,6 +33,14 @@ export const de: Messages = {
     submit: "Bestätigen",
     wrongPassword: "Falsches Cloud-Passwort. Versuche es noch einmal.",
   },
+  qrError: {
+    busy: "Gerade laufen zu viele Anmeldungen. Versuche es in einer Minute erneut.",
+    timedOut: "Die Anmeldung ist abgelaufen. Aktualisiere die Seite, um einen neuen QR-Code zu erhalten.",
+    passwordAttempts: "Zu viele falsche Passworteingaben. Aktualisiere die Seite, um neu zu beginnen.",
+    accountCheck:
+      "Wir konnten gerade nicht feststellen, um welches Telegram-Konto es sich handelt. Versuche es in einer Minute erneut.",
+    alreadyPrimary: "Das ist bereits dein Hauptkonto ({account}). Scanne mit einem anderen Telegram-Konto.",
+  },
   settings: {
     title: "Einstellungen",
     subtitle: "Verwalte deine Verbindung",
@@ -41,6 +49,11 @@ export const de: Messages = {
     saved: "Gespeichert",
     disconnect: "Trennen",
     disconnectConfirm: "Dadurch wirst du auf diesem Server von Telegram abgemeldet. Fortfahren?",
+    destructiveTools: "Unumkehrbare Aktionen",
+    enabled: "Aktiviert",
+    disabled: "Deaktiviert",
+    turnedOn: "Unumkehrbare Aktionen aktiviert.",
+    turnedOff: "Unumkehrbare Aktionen deaktiviert.",
   },
   uploads: {
     title: "Uploads",

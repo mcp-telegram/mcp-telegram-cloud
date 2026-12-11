@@ -32,6 +32,13 @@ export const pl: Messages = {
     submit: "Potwierdź",
     wrongPassword: "Nieprawidłowe hasło w chmurze. Spróbuj ponownie.",
   },
+  qrError: {
+    busy: "Trwa zbyt wiele logowań. Spróbuj ponownie za minutę.",
+    timedOut: "Czas na logowanie minął. Odśwież stronę, aby otrzymać nowy kod QR.",
+    passwordAttempts: "Zbyt wiele prób z nieprawidłowym hasłem. Odśwież stronę, aby zacząć od nowa.",
+    accountCheck: "Nie udało się teraz ustalić, które to konto Telegram. Spróbuj ponownie za minutę.",
+    alreadyPrimary: "To już jest Twoje konto główne ({account}). Zeskanuj innym kontem Telegram.",
+  },
   settings: {
     title: "Ustawienia",
     subtitle: "Zarządzaj połączeniem",
@@ -40,6 +47,11 @@ export const pl: Messages = {
     saved: "Zapisano",
     disconnect: "Rozłącz",
     disconnectConfirm: "Spowoduje to wylogowanie z Telegrama na tym serwerze. Kontynuować?",
+    destructiveTools: "Działania nieodwracalne",
+    enabled: "Włączone",
+    disabled: "Wyłączone",
+    turnedOn: "Działania nieodwracalne włączone.",
+    turnedOff: "Działania nieodwracalne wyłączone.",
   },
   uploads: {
     title: "Pliki",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { statusText } from "../islands/qr-status.js";
+import { errorText, statusText } from "../islands/qr-status.js";
 
 const STARTING = "Загрузка QR-кода…";
 const SCAN = "Отсканируйте QR-код в Telegram";
@@ -70,5 +70,44 @@ describe("statusText (QR status localization)", () => {
     } finally {
       Object.hasOwn = saved;
     }
+  });
+});
+
+describe("errorText (QR error localization)", () => {
+  const ru = {
+    msgErrorBusy: "Сейчас выполняется слишком много входов.",
+    msgErrorAlreadyPrimary: "Это уже ваш основной аккаунт ({account}).",
+    msgErrorTimedOut: "",
+  } as DOMStringMap;
+
+  it("shows the localized text for a known code and fills {account}", () => {
+    expect(errorText({ message: "Too many sign-ins", code: "busy" }, ru)).toBe(
+      "Сейчас выполняется слишком много входов.",
+    );
+    expect(errorText({ message: "This is already…", code: "already_primary", account: "@alice" }, ru)).toBe(
+      "Это уже ваш основной аккаунт (@alice).",
+    );
+  });
+
+  it("keeps the English message for unknown codes, missing or empty attributes (English pages)", () => {
+    expect(errorText({ message: "FLOOD_WAIT_42" }, ru)).toBe("FLOOD_WAIT_42");
+    expect(errorText({ message: "QR login timed out", code: "timed_out" }, ru)).toBe("QR login timed out");
+    expect(errorText({ message: "Could not confirm", code: "account_check" }, ru)).toBe("Could not confirm");
+    expect(errorText({ message: "Too many sign-ins", code: "busy" }, {} as DOMStringMap)).toBe("Too many sign-ins");
+  });
+
+  it("falls back to 'Error' without a message, as before", () => {
+    expect(errorText({}, ru)).toBe("Error");
+  });
+
+  it("never lets a network code pick prototype or arbitrary keys", () => {
+    const ds = { ...ru, msgOther: "secret" } as DOMStringMap;
+    for (const code of ["__proto__", "constructor", "toString", "msgOther", "msgErrorBusy"]) {
+      expect(errorText({ message: "fallback", code }, ds)).toBe("fallback");
+    }
+  });
+
+  it("does not inject a missing account as text", () => {
+    expect(errorText({ message: "x", code: "already_primary" }, ru)).toBe("Это уже ваш основной аккаунт ().");
   });
 });

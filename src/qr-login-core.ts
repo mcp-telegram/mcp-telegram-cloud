@@ -41,6 +41,10 @@ const QR_LOGIN_DEADLINE_MS = 5 * 60 * 1000;
  */
 export type QrStatusCode = "starting" | "scan" | "password_required" | "password_rejected";
 
+/** Stable code for the failures the page can explain in the user's language;
+ * other failures carry only the English `message`. Additive, like QrStatusCode. */
+export type QrErrorCode = "busy" | "timed_out" | "password_attempts";
+
 export interface QrLoginHooks {
   /** Emit a fresh QR image (data URL) for the user to scan. */
   onQr: (dataUrl: string) => void;
@@ -64,6 +68,8 @@ export interface QrLoginOutcome {
   sessionString?: string;
   /** Failure/abort reason — present iff `!ok`. */
   message?: string;
+  /** Stable code of a known failure, for the localized page text. */
+  code?: QrErrorCode;
 }
 
 /**
@@ -183,7 +189,7 @@ export async function runQrLogin(
   gate: QrLoginGate = defaultQrLoginGate,
 ): Promise<QrLoginOutcome> {
   if (signal.aborted) return { ok: false, message: "QR login aborted" };
-  if (!gate.tryEnter()) return { ok: false, message: QR_LOGIN_BUSY };
+  if (!gate.tryEnter()) return { ok: false, message: QR_LOGIN_BUSY, code: "busy" };
   try {
     return await runQrLoginAttempt(hooks, signal, clientFactory);
   } finally {
@@ -203,6 +209,9 @@ async function runQrLoginAttempt(
   // non-retryable cases, so we surface a precise message instead of GramJS's
   // generic AUTH_USER_CANCEL / opaque disconnect error.
   let captured: string | undefined;
+  // Code of the failure we set ourselves (deadline, password attempts); a reason
+  // captured from Telegram has none.
+  let capturedCode: QrErrorCode | undefined;
   let attempts = 0;
   let lastQrUrl = "";
 
@@ -221,8 +230,13 @@ async function runQrLoginAttempt(
   signal.addEventListener("abort", onAbort, { once: true });
   const deadline = setTimeout(() => {
     captured = "QR login timed out";
+    capturedCode = "timed_out";
     onAbort();
   }, QR_LOGIN_DEADLINE_MS);
+
+  // The code travels only with the exact text we set; any other reason stays uncoded.
+  const failure = (message: string): QrLoginOutcome =>
+    capturedCode && message === captured ? { ok: false, message, code: capturedCode } : { ok: false, message };
 
   const cleanup = () => {
     clearTimeout(deadline);
@@ -251,6 +265,7 @@ async function runQrLoginAttempt(
         attempts += 1;
         if (attempts > MAX_PASSWORD_ATTEMPTS) {
           captured = "Too many incorrect password attempts";
+          capturedCode = "password_attempts";
           throw new Error(captured);
         }
         hooks.onStatus?.("Two-factor authentication enabled — enter your cloud password", "password_required");
@@ -273,7 +288,7 @@ async function runQrLoginAttempt(
     cleanup();
     await client.destroy().catch(() => {});
     if (signal.aborted) return { ok: false, message: "QR login aborted" };
-    if (!sessionString) return { ok: false, message: captured ?? "QR login produced no session" };
+    if (!sessionString) return failure(captured ?? "QR login produced no session");
     return { ok: true, sessionString };
   } catch (err) {
     cleanup();
@@ -283,6 +298,6 @@ async function runQrLoginAttempt(
       captured ?? (err as { errorMessage?: string }).errorMessage ?? (err as Error).message ?? "QR login failed";
     // GramJS's generic cancel marker is meaningless to the user — map it.
     const message = raw === "AUTH_USER_CANCEL" ? (captured ?? "QR login cancelled") : raw;
-    return { ok: false, message };
+    return failure(message);
   }
 }

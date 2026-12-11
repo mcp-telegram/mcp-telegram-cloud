@@ -32,6 +32,13 @@ export const id: Messages = {
     submit: "Konfirmasi",
     wrongPassword: "Kata sandi cloud salah. Silakan coba lagi.",
   },
+  qrError: {
+    busy: "Terlalu banyak proses masuk yang sedang berjalan. Silakan coba lagi dalam satu menit.",
+    timedOut: "Waktu masuk habis. Segarkan halaman untuk mendapatkan kode QR baru.",
+    passwordAttempts: "Terlalu banyak percobaan kata sandi yang salah. Segarkan halaman untuk memulai lagi.",
+    accountCheck: "Saat ini tidak dapat memastikan akun Telegram mana ini. Silakan coba lagi dalam satu menit.",
+    alreadyPrimary: "Ini sudah akun utama Anda ({account}). Pindai dengan akun Telegram lain.",
+  },
   settings: {
     title: "Pengaturan",
     subtitle: "Kelola koneksi Anda",
@@ -40,6 +47,11 @@ export const id: Messages = {
     saved: "Tersimpan",
     disconnect: "Putuskan",
     disconnectConfirm: "Ini akan mengeluarkan Anda dari Telegram di server ini. Lanjutkan?",
+    destructiveTools: "Tindakan yang tidak dapat dibatalkan",
+    enabled: "Aktif",
+    disabled: "Nonaktif",
+    turnedOn: "Tindakan yang tidak dapat dibatalkan diaktifkan.",
+    turnedOff: "Tindakan yang tidak dapat dibatalkan dinonaktifkan.",
   },
   uploads: {
     title: "Unggahan",

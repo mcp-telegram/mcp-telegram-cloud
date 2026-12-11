@@ -32,6 +32,13 @@ export const ptBR: Messages = {
     submit: "Confirmar",
     wrongPassword: "Senha na nuvem incorreta. Tente novamente.",
   },
+  qrError: {
+    busy: "Há muitos logins em andamento agora. Tente novamente em um minuto.",
+    timedOut: "O login expirou. Atualize a página para obter um novo código QR.",
+    passwordAttempts: "Muitas tentativas com senha incorreta. Atualize a página para recomeçar.",
+    accountCheck: "Não foi possível confirmar qual é esta conta do Telegram agora. Tente novamente em um minuto.",
+    alreadyPrimary: "Esta já é sua conta principal ({account}). Escaneie com outra conta do Telegram.",
+  },
   settings: {
     title: "Configurações",
     subtitle: "Gerencie sua conexão",
@@ -40,6 +47,11 @@ export const ptBR: Messages = {
     saved: "Salvo",
     disconnect: "Desconectar",
     disconnectConfirm: "Isso desconecta você do Telegram neste servidor. Continuar?",
+    destructiveTools: "Ações irreversíveis",
+    enabled: "Ativadas",
+    disabled: "Desativadas",
+    turnedOn: "Ações irreversíveis ativadas.",
+    turnedOff: "Ações irreversíveis desativadas.",
   },
   uploads: {
     title: "Arquivos",

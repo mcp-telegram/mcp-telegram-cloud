@@ -43,6 +43,13 @@ export const en = {
     submit: "Confirm",
     wrongPassword: "Incorrect cloud password. Please try again.",
   },
+  qrError: {
+    busy: "Too many sign-ins are in progress right now. Please try again in a minute.",
+    timedOut: "The sign-in timed out. Refresh the page to get a new QR code.",
+    passwordAttempts: "Too many incorrect password attempts. Refresh the page to start over.",
+    accountCheck: "Could not confirm which Telegram account this is right now. Please try again in a minute.",
+    alreadyPrimary: "This is already your primary account ({account}). Scan a different Telegram account.",
+  },
   settings: {
     title: "Settings",
     subtitle: "Manage your connection",
@@ -51,6 +58,11 @@ export const en = {
     saved: "Saved",
     disconnect: "Disconnect",
     disconnectConfirm: "This logs you out of Telegram on this server. Continue?",
+    destructiveTools: "Destructive tools",
+    enabled: "Enabled",
+    disabled: "Disabled",
+    turnedOn: "Destructive tools enabled.",
+    turnedOff: "Destructive tools disabled.",
   },
   uploads: {
     title: "Uploads",

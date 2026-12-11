@@ -32,6 +32,13 @@ export const it: Messages = {
     submit: "Conferma",
     wrongPassword: "Password cloud errata. Riprova.",
   },
+  qrError: {
+    busy: "Ci sono troppi accessi in corso. Riprova tra un minuto.",
+    timedOut: "L'accesso è scaduto. Aggiorna la pagina per ottenere un nuovo codice QR.",
+    passwordAttempts: "Troppi tentativi con una password errata. Aggiorna la pagina per ricominciare.",
+    accountCheck: "Non è stato possibile confermare di quale account Telegram si tratti. Riprova tra un minuto.",
+    alreadyPrimary: "Questo è già il tuo account principale ({account}). Scansiona con un altro account Telegram.",
+  },
   settings: {
     title: "Impostazioni",
     subtitle: "Gestisci la tua connessione",
@@ -40,6 +47,11 @@ export const it: Messages = {
     saved: "Salvato",
     disconnect: "Disconnetti",
     disconnectConfirm: "Questo ti disconnette da Telegram su questo server. Continuare?",
+    destructiveTools: "Azioni irreversibili",
+    enabled: "Attive",
+    disabled: "Disattivate",
+    turnedOn: "Azioni irreversibili attivate.",
+    turnedOff: "Azioni irreversibili disattivate.",
   },
   uploads: {
     title: "File",

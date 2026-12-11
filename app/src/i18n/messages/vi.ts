@@ -32,6 +32,13 @@ export const vi: Messages = {
     submit: "Xác nhận",
     wrongPassword: "Mật khẩu đám mây không đúng. Vui lòng thử lại.",
   },
+  qrError: {
+    busy: "Hiện có quá nhiều lượt đăng nhập đang diễn ra. Vui lòng thử lại sau một phút.",
+    timedOut: "Đăng nhập đã hết thời gian. Làm mới trang để nhận mã QR mới.",
+    passwordAttempts: "Nhập sai mật khẩu quá nhiều lần. Làm mới trang để bắt đầu lại.",
+    accountCheck: "Hiện không thể xác nhận đây là tài khoản Telegram nào. Vui lòng thử lại sau một phút.",
+    alreadyPrimary: "Đây đã là tài khoản chính của bạn ({account}). Hãy quét bằng một tài khoản Telegram khác.",
+  },
   settings: {
     title: "Cài đặt",
     subtitle: "Quản lý kết nối của bạn",
@@ -40,6 +47,11 @@ export const vi: Messages = {
     saved: "Đã lưu",
     disconnect: "Ngắt kết nối",
     disconnectConfirm: "Thao tác này sẽ đăng xuất bạn khỏi Telegram trên máy chủ này. Tiếp tục?",
+    destructiveTools: "Các hành động không thể hoàn tác",
+    enabled: "Đang bật",
+    disabled: "Đang tắt",
+    turnedOn: "Đã bật các hành động không thể hoàn tác.",
+    turnedOff: "Đã tắt các hành động không thể hoàn tác.",
   },
   uploads: {
     title: "Tệp tải lên",

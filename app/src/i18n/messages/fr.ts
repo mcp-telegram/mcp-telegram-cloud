@@ -32,6 +32,14 @@ export const fr: Messages = {
     submit: "Confirmer",
     wrongPassword: "Mot de passe cloud incorrect. Veuillez réessayer.",
   },
+  qrError: {
+    busy: "Trop de connexions sont en cours. Veuillez réessayer dans une minute.",
+    timedOut: "La connexion a expiré. Actualisez la page pour obtenir un nouveau code QR.",
+    passwordAttempts: "Trop de tentatives avec un mot de passe incorrect. Actualisez la page pour recommencer.",
+    accountCheck:
+      "Impossible de confirmer de quel compte Telegram il s'agit pour le moment. Veuillez réessayer dans une minute.",
+    alreadyPrimary: "C'est déjà votre compte principal ({account}). Scannez avec un autre compte Telegram.",
+  },
   settings: {
     title: "Paramètres",
     subtitle: "Gérez votre connexion",
@@ -40,6 +48,11 @@ export const fr: Messages = {
     saved: "Enregistré",
     disconnect: "Déconnecter",
     disconnectConfirm: "Cela vous déconnecte de Telegram sur ce serveur. Continuer ?",
+    destructiveTools: "Actions irréversibles",
+    enabled: "Activées",
+    disabled: "Désactivées",
+    turnedOn: "Actions irréversibles activées.",
+    turnedOff: "Actions irréversibles désactivées.",
   },
   uploads: {
     title: "Fichiers",

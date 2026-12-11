@@ -112,6 +112,11 @@ describe("QR status texts are localized on every QR page", () => {
     expect(html).toContain(`data-msg-status-scan="${ru.login.step2}"`);
     expect(html).toContain('data-msg-status-password=""');
     expect(html).toContain(`data-msg-status-password-rejected="${ru.twoFactor.wrongPassword}"`);
+    expect(html).toContain(`data-msg-error-busy="${ru.qrError.busy}"`);
+    expect(html).toContain(`data-msg-error-timed-out="${ru.qrError.timedOut}"`);
+    expect(html).toContain(`data-msg-error-password-attempts="${ru.qrError.passwordAttempts}"`);
+    expect(html).toContain(`data-msg-error-account-check="${ru.qrError.accountCheck}"`);
+    expect(html).toContain(`data-msg-error-already-primary="${ru.qrError.alreadyPrimary}"`);
   });
 
   it("authorize (ja) - the OAuth page reviewers see - localizes the same way", () => {
@@ -123,6 +128,7 @@ describe("QR status texts are localized on every QR page", () => {
   it("English pages pass no status texts: the reviewers' OAuth page shows the server's English lines as before", () => {
     for (const locale of ["en", "xx-unknown"]) {
       expect(renderAuthorize({ ...authorize, locale })).not.toContain("data-msg-status-");
+      expect(renderAuthorize({ ...authorize, locale })).not.toContain("data-msg-error-");
       expect(renderLogin({ locale })).not.toContain("data-msg-status-");
       expect(renderAddAccount({ locale, token: "t", label: null })).not.toContain("data-msg-status-");
     }
