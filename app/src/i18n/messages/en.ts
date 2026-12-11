@@ -41,6 +41,7 @@ export const en = {
     description: "This account is protected by a Telegram cloud password. Enter it to finish signing in.",
     passwordLabel: "Cloud password",
     submit: "Confirm",
+    wrongPassword: "Incorrect cloud password. Please try again.",
   },
   settings: {
     title: "Settings",

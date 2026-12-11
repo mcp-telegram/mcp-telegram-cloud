@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { LanguageSwitcher } from "../components/LanguageSwitcher.js";
 import { Layout } from "../components/Layout.js";
-import { QrSection, qrCss } from "../components/QrSection.js";
+import { QrSection, qrCss, qrStatusAttrs } from "../components/QrSection.js";
 import { createTranslator, getMessages } from "../i18n/index.js";
 import { baseCss } from "../theme.js";
 
@@ -14,7 +14,8 @@ export type AddAccountProps = {
 
 function AddAccountPage(props: AddAccountProps) {
   const { locale, token, label } = props;
-  const t = createTranslator(getMessages(locale));
+  const messages = getMessages(locale);
+  const t = createTranslator(messages);
 
   return (
     <Layout
@@ -33,6 +34,7 @@ function AddAccountPage(props: AddAccountProps) {
         data-msg-added={t("addAccount.added")}
         data-msg-saved={t("addAccount.accountActive")}
         data-msg-lost={t("common.connectionLost")}
+        {...qrStatusAttrs(messages, t, "addAccount.scanPrompt")}
       >
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
           <LanguageSwitcher current={locale} label={t("common.languageLabel")} />

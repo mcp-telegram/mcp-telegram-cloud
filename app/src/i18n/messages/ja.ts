@@ -31,6 +31,7 @@ export const ja: Messages = {
       "このアカウントは Telegram のクラウドパスワードで保護されています。ログインを完了するには入力してください。",
     passwordLabel: "クラウドパスワード",
     submit: "確認",
+    wrongPassword: "クラウドパスワードが正しくありません。もう一度お試しください。",
   },
   settings: {
     title: "設定",

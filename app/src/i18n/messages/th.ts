@@ -30,6 +30,7 @@ export const th: Messages = {
     description: "บัญชีนี้ได้รับการป้องกันด้วยรหัสผ่านคลาวด์ของ Telegram กรอกรหัสผ่านเพื่อเข้าสู่ระบบให้เสร็จสิ้น",
     passwordLabel: "รหัสผ่านคลาวด์",
     submit: "ยืนยัน",
+    wrongPassword: "รหัสผ่านคลาวด์ไม่ถูกต้อง โปรดลองอีกครั้ง",
   },
   settings: {
     title: "การตั้งค่า",

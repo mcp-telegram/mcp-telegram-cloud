@@ -13,6 +13,8 @@
  *   - data-msg-connected : localized success heading
  *   - data-msg-added     : localized "account added" heading
  *   - data-msg-redirecting / data-msg-lost / data-msg-saved
+ *   - data-msg-status-{starting,scan,password,password-rejected} : localized
+ *     texts for SSE `status` codes (see qr-status.ts); empty hides the line
  *
  * SSE events handled: `qr`, `status`, `connected` (login), `added` (add-account),
  * `redirect` (authorize → sets cookie then navigates), `password_needed` (2FA
@@ -21,6 +23,9 @@
  * The DOM contract matches the SSR markup: #qr-container, #status, #qr-section,
  * #intro/#login-form, #result, #password-section/#tfa-password/#tfa-submit.
  */
+
+import { statusText } from "./qr-status.js";
+
 type Dict = Record<string, string>;
 
 function jsonData(e: Event): Dict {
@@ -58,6 +63,7 @@ if (root) {
   const passwordSubmit = $("tfa-submit");
   let es: EventSource | null = null;
   let loginId = "";
+  let lastStatusCode: string | undefined;
 
   const hide = (el: HTMLElement | null) => {
     if (el) el.style.display = "none";
@@ -127,7 +133,9 @@ if (root) {
     });
     es.addEventListener("status", (e) => {
       const data = jsonData(e);
-      if (statusEl) statusEl.textContent = data.message ?? "";
+      const text = statusText(data, d, lastStatusCode);
+      lastStatusCode = data.code;
+      if (statusEl && text !== null) statusEl.textContent = text;
     });
     es.addEventListener("password_needed", (e) => {
       const data = jsonData(e);
@@ -212,5 +220,3 @@ if (root) {
     });
   }
 }
-
-export {}; // island module scope — keeps top-level names out of the shared global compile scope

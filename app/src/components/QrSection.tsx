@@ -1,3 +1,6 @@
+import type { MessageKey, Messages, Translate } from "../i18n/index.js";
+import { en } from "../i18n/messages/en.js";
+
 export type QrSectionProps = {
   /** Localized "Loading QR code…" status text. */
   loadingText: string;
@@ -55,6 +58,24 @@ export function QrSection({ loadingText, twoFactor }: QrSectionProps) {
       <div id="result" style={{ display: "none" }} />
     </>
   );
+}
+
+/**
+ * data-msg-status-* attributes for the qr-flow island (see islands/qr-status.ts):
+ * localized texts for the SSE status codes. English pages (and unknown locales,
+ * which resolve to the English catalog) get NONE, so the island keeps showing the
+ * server's English `message` verbatim - the OAuth page directory reviewers use
+ * stays exactly as before. The 2FA line is empty on purpose: the password section
+ * below already shows its title and description.
+ */
+export function qrStatusAttrs(messages: Messages, t: Translate, scanKey: MessageKey): Record<string, string> {
+  if (messages === en) return {};
+  return {
+    "data-msg-status-starting": t("common.qrLoading"),
+    "data-msg-status-scan": t(scanKey),
+    "data-msg-status-password": "",
+    "data-msg-status-password-rejected": t("twoFactor.wrongPassword"),
+  };
 }
 
 /** Spinner keyframes + class — append to a page's CSS. */

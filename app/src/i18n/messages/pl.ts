@@ -30,6 +30,7 @@ export const pl: Messages = {
     description: "To konto jest chronione hasłem w chmurze Telegrama. Wpisz je, aby dokończyć logowanie.",
     passwordLabel: "Hasło w chmurze",
     submit: "Potwierdź",
+    wrongPassword: "Nieprawidłowe hasło w chmurze. Spróbuj ponownie.",
   },
   settings: {
     title: "Ustawienia",

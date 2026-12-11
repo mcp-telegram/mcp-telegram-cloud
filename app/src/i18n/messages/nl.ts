@@ -30,6 +30,7 @@ export const nl: Messages = {
     description: "Dit account is beveiligd met een Telegram-cloudwachtwoord. Voer het in om het inloggen te voltooien.",
     passwordLabel: "Cloudwachtwoord",
     submit: "Bevestigen",
+    wrongPassword: "Onjuist cloudwachtwoord. Probeer het opnieuw.",
   },
   settings: {
     title: "Instellingen",

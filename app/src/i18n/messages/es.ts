@@ -31,6 +31,7 @@ export const es: Messages = {
       "Esta cuenta está protegida con una contraseña en la nube de Telegram. Introdúcela para completar el inicio de sesión.",
     passwordLabel: "Contraseña en la nube",
     submit: "Confirmar",
+    wrongPassword: "Contraseña en la nube incorrecta. Inténtalo de nuevo.",
   },
   settings: {
     title: "Ajustes",

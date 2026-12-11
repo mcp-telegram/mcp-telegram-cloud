@@ -30,6 +30,7 @@ export const uk: Messages = {
     description: "Цей акаунт захищено хмарним паролем Telegram. Введіть його, щоб завершити вхід.",
     passwordLabel: "Хмарний пароль",
     submit: "Підтвердити",
+    wrongPassword: "Неправильний хмарний пароль. Спробуйте ще раз.",
   },
   settings: {
     title: "Налаштування",

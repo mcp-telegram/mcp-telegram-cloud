@@ -30,6 +30,7 @@ export const ar: Messages = {
     description: "هذا الحساب محمي بكلمة مرور سحابية من تيليجرام. أدخلها لإكمال تسجيل الدخول.",
     passwordLabel: "كلمة المرور السحابية",
     submit: "تأكيد",
+    wrongPassword: "كلمة المرور السحابية غير صحيحة. حاول مرة أخرى.",
   },
   settings: {
     title: "الإعدادات",

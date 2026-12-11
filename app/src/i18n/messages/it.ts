@@ -30,6 +30,7 @@ export const it: Messages = {
     description: "Questo account è protetto da una password cloud di Telegram. Inseriscila per completare l’accesso.",
     passwordLabel: "Password cloud",
     submit: "Conferma",
+    wrongPassword: "Password cloud errata. Riprova.",
   },
   settings: {
     title: "Impostazioni",

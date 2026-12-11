@@ -30,6 +30,7 @@ export const vi: Messages = {
     description: "Tài khoản này được bảo vệ bằng mật khẩu đám mây Telegram. Nhập mật khẩu để hoàn tất đăng nhập.",
     passwordLabel: "Mật khẩu đám mây",
     submit: "Xác nhận",
+    wrongPassword: "Mật khẩu đám mây không đúng. Vui lòng thử lại.",
   },
   settings: {
     title: "Cài đặt",

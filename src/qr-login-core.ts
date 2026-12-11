@@ -33,12 +33,20 @@ const MAX_PASSWORD_ATTEMPTS = 3;
  *  upstream manual implementation used. */
 const QR_LOGIN_DEADLINE_MS = 5 * 60 * 1000;
 
+/**
+ * Stable machine code for a QR-login progress line. The English `message`
+ * stays as before; the browser island maps the code to the page locale's text
+ * (data-msg-status-* attributes) and falls back to `message` for unknown codes.
+ * Additive only: older clients keep reading `message`.
+ */
+export type QrStatusCode = "starting" | "scan" | "password_required" | "password_rejected";
+
 export interface QrLoginHooks {
   /** Emit a fresh QR image (data URL) for the user to scan. */
   onQr: (dataUrl: string) => void;
-  /** Optional human-readable progress line (English; surfaced verbatim to the
-   *  browser like the rest of the SSE `status` events). */
-  onStatus?: (message: string) => void;
+  /** Optional human-readable progress line (English) plus its stable `code`;
+   *  the browser shows the localized text for the code, else the message. */
+  onStatus?: (message: string, code?: QrStatusCode) => void;
   /** Telegram requires the 2FA cloud password. Resolve with the password the
    *  user supplied. Reject/throw to abort the login (e.g. on timeout/cancel).
    *  `signal` fires when the overall QR-login attempt is torn down (external
@@ -237,7 +245,7 @@ async function runQrLoginAttempt(
         lastQrUrl = url;
         const dataUrl = await QRCode.toDataURL(url, { width: 256, margin: 2 });
         hooks.onQr(dataUrl);
-        hooks.onStatus?.("Scan the QR code in Telegram app");
+        hooks.onStatus?.("Scan the QR code in Telegram app", "scan");
       },
       password: async (hint) => {
         attempts += 1;
@@ -245,7 +253,7 @@ async function runQrLoginAttempt(
           captured = "Too many incorrect password attempts";
           throw new Error(captured);
         }
-        hooks.onStatus?.("Two-factor authentication enabled — enter your cloud password");
+        hooks.onStatus?.("Two-factor authentication enabled — enter your cloud password", "password_required");
         return hooks.requestPassword(hint, attempt.signal);
       },
       onError: async (err) => {

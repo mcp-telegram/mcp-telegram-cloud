@@ -30,6 +30,7 @@ export const zhTW: Messages = {
     description: "此帳號受 Telegram 雲端密碼保護。請輸入以完成登入。",
     passwordLabel: "雲端密碼",
     submit: "確認",
+    wrongPassword: "雲端密碼錯誤，請重試。",
   },
   settings: {
     title: "設定",

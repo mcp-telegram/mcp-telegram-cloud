@@ -30,6 +30,7 @@ export const ko: Messages = {
     description: "이 계정은 Telegram 클라우드 비밀번호로 보호되어 있습니다. 로그인을 완료하려면 입력하세요.",
     passwordLabel: "클라우드 비밀번호",
     submit: "확인",
+    wrongPassword: "클라우드 비밀번호가 올바르지 않습니다. 다시 시도하세요.",
   },
   settings: {
     title: "설정",
