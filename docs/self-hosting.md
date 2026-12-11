@@ -19,12 +19,16 @@ If you only want to try the hosted service, skip this — go to
 
 ## Threat model — read this first
 
-The SQLite database stores **live Telegram MTProto session strings in
-plain text**. Anyone with read access to the database file can clone each
-user's Telegram account without their knowledge. There is **no
-application-level encryption** of sessions at rest.
+The SQLite database stores **live Telegram MTProto session strings**.
+Set `SESSION_ENCRYPTION_KEY` (32 bytes, 64 hex chars or 44-char base64) to
+encrypt them at rest with AES-256-GCM: a copied disk, volume snapshot or
+backup is then useless without the key. **Without the key they are stored
+in plain text**, and anyone with read access to the database file can clone
+each user's Telegram account without their knowledge. Keep the key out of
+the database host's disk (inject it as an environment secret). A process
+with root on the live host can still read the key and decrypt.
 
-Mitigations must live outside the application:
+Mitigations outside the application still apply:
 
 - Full-disk encryption on the host (LUKS, FileVault, APFS encrypted
   volume).

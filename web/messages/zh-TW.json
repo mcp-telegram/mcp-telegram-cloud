@@ -9,7 +9,7 @@
   },
   "metadata": {
     "siteTitle": "Chatroost — 非官方 Telegram MCP 伺服器",
-    "siteDescription": "Chatroost — 非官方開源 Telegram MCP 伺服器。將您的 Telegram 連接到 Claude AI 或 ChatGPT。讀取訊息、搜尋聊天、傳送回覆並送出反應 — 全都由 AI 一鍵完成。"
+    "siteDescription": "Chatroost 是一款非官方、開放原始碼的 Telegram MCP 伺服器，適用於 Claude AI 和 ChatGPT。可讀取訊息、搜尋聊天、傳送回覆並加上反應。免費使用，以 QR 碼連接。"
   },
   "nav": {
     "features": "功能",
@@ -27,8 +27,8 @@
     "titleClaude": "Claude AI",
     "titleAnd": "與",
     "titleChatGPT": "ChatGPT",
-    "subtitle": "Chatroost 是非官方的 Telegram MCP 伺服器。讀取訊息、搜尋聊天、傳送回覆、對貼文送出反應 — 全都在 Claude.ai 或 ChatGPT 內完成。透過 QR 碼,30 秒即可連接。",
-    "ctaQuickstart": "30 秒內開始使用"
+    "subtitle": "Chatroost 是適用於 Claude.ai 和 ChatGPT 的非官方 Telegram MCP 伺服器：讀取訊息、搜尋聊天、傳送回覆、對貼文加上反應。免費使用。使用 QR 碼約一分鐘即可完成連接。",
+    "ctaQuickstart": "一分鐘快速開始"
   },
   "features": {
     "heading": "您可以做什麼",
@@ -76,9 +76,9 @@
   },
   "howItWorks": {
     "heading": "運作方式",
-    "subheading": "三個步驟,30 秒完成,無需 API 金鑰",
+    "subheading": "三個步驟，約一分鐘，無需 API 金鑰",
     "step1Title": "新增連接器",
-    "step1Desc": "在 Claude.ai 中點選「Connect」,或在 ChatGPT 中新增為應用程式",
+    "step1Desc": "在 Claude 或 ChatGPT 中新增自訂連接器，URL 為 {url}",
     "step2Title": "掃描 QR 碼",
     "step2Desc": "開啟 Telegram → 設定 → 已連線的裝置 → 連結桌面裝置 → 掃描",
     "step3Title": "開始提問",
@@ -89,21 +89,23 @@
     "heading": "常見問題",
     "subheading": "關於安全與隱私的常見問題",
     "safeQ": "連接我的 Telegram 安全嗎?",
-    "safeA": "是的。您的帳號透過 QR 碼連接 — 與 Telegram Web 和 Desktop 使用的流程相同,因此主控權仍在您手中。唯讀工具開箱即用。寫入工具(傳送回覆、送出反應、儲存草稿)也可使用,讓 AI 能在您要求時代表您操作。無法復原的操作(刪除、編輯、踢出)預設為關閉,需要在設定中明確啟用,並附帶每日配額與稽核日誌。您可以隨時在 Telegram → 設定 → 已連線的裝置中中斷連線或撤銷工作階段。",
+    "safeA": "是的。您的帳號透過 QR 碼連接，方式與連結 Telegram Desktop 相同，因此主控權始終在您手中。唯讀工具可直接使用。寫入工具（傳送回覆、加上反應、編輯您傳送的訊息、儲存草稿）可讓 AI 在您要求時代表您執行操作，AI 用戶端會請您確認。不可逆操作（刪除訊息、封鎖或移除成員、離開群組）預設為關閉：您需在<settings>帳號設定</settings>中開啟（以掃描 QR 碼登入），每天最多 20 次，且每次嘗試都會記錄在<audit>稽核記錄</audit>中。您可以隨時在 Telegram → 設定 → 已連線的裝置 中結束工作階段。",
     "readQ": "您會在伺服器上讀取我的訊息嗎?",
-    "readAStart": "我們不儲存您的訊息。每次工具呼叫都直接從 Telegram API 取得資料並回傳給 AI 助理。您的 Telegram 工作階段金鑰儲存在我們的伺服器上,以便連接器能在請求之間持續運作,並在工作階段結束時刪除(精確時機請參考下一個答案)。儲存細節與強化指南請見我們的",
+    "readAStart": "我們不會儲存您的訊息。每次工具呼叫都會直接從 Telegram 的 API 取得資料，並將其傳回給 AI 助理。您的 Telegram 工作階段金鑰會以加密方式儲存在我們的伺服器上，讓連接器能在請求之間持續運作，並會在您中斷連線時刪除（請參閱下方的「中斷連線後會發生什麼事？」）。儲存方式的詳細資訊和強化安全性的建議，請參閱我們的",
     "readALinkLabel": "SECURITY.md",
     "readAEnd": "。",
     "protocolQ": "不使用 Bot API 是如何連接的?",
     "protocolA": "它使用 MTProto — 與 Telegram 官方應用程式相同的協定。您透過 QR 碼進行驗證,就像連結新裝置一樣。從 Telegram 的角度來看,這只是另一個已登入的用戶端。",
     "disconnectQ": "中斷連接時會發生什麼?",
-    "disconnectA": "如果您在 Claude.ai 或 ChatGPT 中明確移除連接器,伺服器會立即登出 Telegram 工作階段並刪除金鑰。如果您只是關閉 AI 應用程式而未撤銷授權,記憶體中的用戶端會立即釋放,而儲存的工作階段金鑰會短暫保留以便您無縫繼續使用;若在短暫的閒置時間(數分鐘內)未重新連接,伺服器會自動登出並刪除金鑰。您也可以隨時從 Telegram → 設定 → 已連線的裝置強制完整撤銷。",
+    "disconnectA": "您的連線會持續有效，直到您將其結束為止，即使您長時間未使用也一樣。關閉 AI 應用程式並不會結束連線：下一次請求會沿用同一個工作階段，無需重新掃描 QR 碼。如要中斷連線，請在 Telegram → 設定 → 已連線的裝置 中結束工作階段。存取會立即停止，我們的伺服器會在下次偵測到該工作階段已結束時，刪除所儲存的工作階段金鑰和權杖。在 Claude 或 ChatGPT 中移除連接器時，如果用戶端有通知我們的伺服器，這些資料會立即刪除，但並非所有用戶端都會通知，因此透過 Telegram → 設定 → 已連線的裝置 才是可靠的方式。",
     "chatgptQ": "可以與 ChatGPT 搭配使用嗎?",
-    "chatgptAStart": "可以。在 ChatGPT 設定 → Apps(開發者模式)中將它新增為應用程式。使用以下 URL",
-    "chatgptAEnd": "並透過 OAuth 驗證。可在 Plus、Pro、Team 和 Enterprise 方案上使用。",
+    "chatgptAStart": "可以。在 ChatGPT 中開啟 Plugins → Add → Add custom MCP server，並輸入以下 URL",
+    "chatgptAEnd": "，並使用 OAuth 驗證。在 chatgpt.com 上，自訂 MCP 伺服器可能需要付費方案；ChatGPT 桌面應用程式在 Free 方案中也能使用。快速入門提供這兩種方式的逐步指南。",
     "openSourceQ": "原始碼是開放的嗎?",
     "openSourceAStart": "是的。伺服器是完全開源的,以 MIT 授權釋出,位於",
     "openSourceAEnd": "。",
+    "freeQ": "是免費的嗎？",
+    "freeA": "是的。託管服務免費提供。為了對所有人公平，每位使用者每天最多可進行 {calls, number} 次工具呼叫，以及最多 {destructive} 次不可逆操作（需先由您開啟）。限額於 UTC 時間 00:00 重設。如需更多額度，請自行架設開源伺服器並設定您自己的限額。",
     "multiAccountQ": "我可以連接多個 Telegram 帳號嗎?",
     "multiAccountA": "可以。連接第一個帳號之後,請助理使用 `telegram-accounts-add` 工具加入另一個帳號 — 您會取得一個包含 QR 碼的一次性 URL,用於第二個帳號。使用 `telegram-accounts-switch` 即可變更下一次工具呼叫所使用的帳號。無需中斷重連。"
   },
@@ -117,10 +119,6 @@
   },
   "language": {
     "switcherLabel": "語言"
-  },
-  "terms": {
-    "title": "服務條款",
-    "lastUpdated": "最後更新"
   },
   "examplesPage": {
     "metaTitle": "範例 — 大家如何在 Claude AI 與 ChatGPT 中詢問 Telegram",
@@ -213,58 +211,84 @@
   },
   "quickstart": {
     "metaTitle": "快速入門 — 將 Telegram 連接至 Claude AI 或 ChatGPT",
-    "metaDescription": "在 30 秒內將您的 Telegram 帳號連接到 Claude AI 或 ChatGPT 的逐步指南。QR 碼登入,無需 API 金鑰。",
+    "metaDescription": "逐步指南：約一分鐘即可將您的 Telegram 帳號連接至 Claude AI 或 ChatGPT。以 QR 碼登入，無需 API 金鑰。",
     "heading": "快速入門",
     "subheading": "不到一分鐘即可連接您的 Telegram。請在下方選擇您的 AI 助理。",
     "tabClaudeTitle": "適用於 Claude AI",
-    "tabClaudeDesc": "在 claude.ai 中新增連接器 · 5 個步驟 · 約 30 秒",
+    "tabClaudeDesc": "在 Claude 中新增自訂連接器 · 5 個步驟 · 約一分鐘",
     "tabClaudeCta": "開啟 Claude 指南",
     "tabChatGPTTitle": "適用於 ChatGPT",
-    "tabChatGPTDesc": "在 ChatGPT 中新增為應用程式 · 3 個步驟 · Plus、Pro、Team、Enterprise",
+    "tabChatGPTDesc": "在 ChatGPT 中新增自訂 MCP 伺服器 · 網頁版或桌面應用程式",
     "tabChatGPTCta": "開啟 ChatGPT 指南",
     "needAccount": "您需要在手機上擁有 Telegram 帳號,並使用較新的 Telegram 用戶端(這樣才能使用 QR 登入功能)。",
     "claudeMetaTitle": "Claude AI 快速入門 — 連接 Telegram",
     "claudeMetaDescription": "透過 Connectors 選單,以 5 個步驟將 Telegram 連接到 Claude.ai。讀取訊息、搜尋聊天、取得聯絡人。",
     "claudeHeading": "將 Telegram 連接到 Claude AI",
-    "claudeIntro": "五個步驟。約三十秒。無需 API 金鑰。",
-    "claudeStep1Title": "開啟 Claude.ai 設定",
-    "claudeStep1Desc": "登入 claude.ai 並開啟 Settings。Free、Pro、Max 和 Team 方案都支援連接器。",
+    "claudeIntro": "五個步驟。約一分鐘。無需 API 金鑰。",
+    "claudeStep1Title": "登入 Claude",
+    "claudeStep1Desc": "登入 claude.ai。所有方案都支援自訂連接器；Free 方案可使用一個自訂連接器。在 Team 和 Enterprise 方案中，需先由擁有者在 Organization settings → Connectors 中新增連接器，然後每位成員再到 Customize → Connectors 中連接。",
     "claudeStep2Title": "前往 Connectors",
-    "claudeStep2Desc": "在 Settings 中找到 Connectors 區段,並點選「Add custom connector」。",
+    "claudeStep2Desc": "開啟 Customize → Connectors，點選 + Add，然後點選 Add custom connector。",
     "claudeStep3Title": "貼上 MCP URL",
-    "claudeStep3Desc": "在連接器對話框中輸入下方 URL,然後點選 Connect。",
-    "claudeStep4Title": "核准 OAuth + 掃描 QR",
-    "claudeStep4Desc": "Claude.ai 會重新導向至我們的 OAuth 同意畫面。點選 Approve,接著會出現 QR 碼。開啟 Telegram → 設定 → 已連線的裝置 → 連結桌面裝置 → 掃描 QR。",
+    "claudeStep3Desc": "輸入伺服器 URL {url}（可從下方複製），點選 Continue，然後點選 Add。",
+    "claudeStep4Title": "以 QR 碼登入",
+    "claudeStep4Desc": "在新的連接器上點選 Connect。Claude 會開啟附有 QR 碼的 Chatroost 登入頁面；頁面也會顯示存取代碼將傳送至何處，請確認顯示的是 claude.ai。在手機上開啟 Telegram → 設定 → 已連線的裝置 → 連結桌面裝置，然後掃描 QR 碼。如果您設有雲端密碼，請在頁面上輸入。",
     "claudeStep5Title": "開始提問",
-    "claudeStep5Desc": "Claude.ai 會將您導回;您會看到綠色的「Connected」狀態。請它讀取您的聊天:「彙整我的未讀訊息」是不錯的第一個提示詞。",
+    "claudeStep5Desc": "Claude 會將您帶回，連接器會顯示為已連接。在聊天中，請確認已在 + → Connectors 中將其開啟，然後提問：「摘要我的未讀訊息」。",
     "claudeTroubleshootHeading": "疑難排解",
     "claudeTroubleshootQRTitle": "QR 碼已過期或未掃描成功",
-    "claudeTroubleshootQRDesc": "QR 碼有效時間約 30 秒。請重新整理連接器對話框並再試一次。掃描時請確保手機有網路連線。",
+    "claudeTroubleshootQRDesc": "登入頁面上的 QR 碼會自動更新。如果 5 分鐘內未掃描，請重新載入頁面或重新連接。掃描時請確認您的手機已連上網路。",
     "claudeTroubleshootDisconnectedTitle": "連接器顯示「disconnected」",
-    "claudeTroubleshootDisconnectedDesc": "在 Claude.ai 中開啟連接器並點選 Reconnect — 您將取得新的 QR。也可以從 Telegram → 設定 → 已連線的裝置中撤銷工作階段。",
+    "claudeTroubleshootDisconnectedDesc": "在 Customize → Connectors 中開啟連接器並重新連接；您會取得新的 QR 碼。也可以在 Telegram → 設定 → 已連線的裝置 中結束工作階段。",
     "claudeTroubleshootChatsTitle": "聊天清單是空的",
-    "claudeTroubleshootChatsDesc": "如果 Claude 說您沒有聊天,可能是您的 Telegram 工作階段需要重新啟用。請在 claude.ai → Settings → Connectors 中中斷連線並重新連接。",
+    "claudeTroubleshootChatsDesc": "如果 Claude 表示您沒有任何聊天，您的 Telegram 工作階段可能需要重新啟用。請在 Customize → Connectors 中中斷連線後再重新連接。",
     "chatgptMetaTitle": "ChatGPT 快速入門 — 連接 Telegram",
-    "chatgptMetaDescription": "透過 Apps Directory,以 3 個步驟將 Telegram 連接到 ChatGPT。支援 Plus、Pro、Team 和 Enterprise 方案。",
+    "chatgptMetaDescription": "透過 5 個步驟（附截圖）將 Telegram 連接至 ChatGPT：在 Plugins 中新增自訂 MCP 伺服器，並以 QR 碼登入。",
     "chatgptHeading": "將 Telegram 連接到 ChatGPT",
-    "chatgptIntro": "三個步驟。需要 ChatGPT Plus、Pro、Team 或 Enterprise(Apps 功能)。",
-    "chatgptStep1Title": "啟用開發者模式",
-    "chatgptStep1Desc": "在 ChatGPT 設定 → Connectors → Advanced 中,開啟開發者模式。這可讓您新增自訂的 MCP 應用程式。",
-    "chatgptStep2Title": "新增應用程式 URL",
-    "chatgptStep2Desc": "在 Settings → Connectors → Create 中,選擇 I trust this application,貼上下方 URL,然後點選 Create。",
-    "chatgptStep3Title": "OAuth + QR 掃描",
-    "chatgptStep3Desc": "ChatGPT 會重新導向至我們的 OAuth 畫面。核准後,使用 Telegram → 設定 → 已連線的裝置 → 連結桌面裝置 掃描 QR。ChatGPT 會將您導回,應用程式即可使用。",
+    "chatgptIntro": "約需一分鐘，只需設定一次。請在電腦的瀏覽器中於 chatgpt.com 新增伺服器，或在 ChatGPT 桌面應用程式中新增（步驟如下）。在 chatgpt.com 上，自訂 MCP 伺服器可能需要付費方案；桌面應用程式在 Free 方案中也能使用。在 Business 和 Enterprise 工作區中，只有管理員可以新增伺服器。",
+    "chatgptStep1Title": "開啟 Plugins",
+    "chatgptStep1Desc": "在電腦瀏覽器中開啟 chatgpt.com/plugins 並登入。點選右上角的 Add，再點選 Add custom MCP server。",
+    "chatgptStep2Title": "填寫表單",
+    "chatgptStep2Desc": "Name：Telegram。Server URL：{url}（請從下方原樣複製）。Authentication：OAuth。其他欄位保持不變。勾選 I understand and want to continue，然後點選 Create as a plugin。",
+    "chatgptStep3Title": "連接",
+    "chatgptStep3Desc": "ChatGPT 會顯示關於外掛程式的提示。點選 Connect，就會開啟 Chatroost 登入頁面。截圖中的外掛程式名為 telegram-alex，您這裡會顯示您輸入的名稱。",
     "chatgptTroubleshootHeading": "疑難排解",
     "chatgptTroubleshootDoubleQRTitle": "出現了兩個 QR 碼",
-    "chatgptTroubleshootDoubleQRDesc": "ChatGPT 有時會在初次連接時開啟兩個並行的 OAuth 流程。掃描其中任一 QR — 第二個流程會自動重新導向到第一個工作階段。關閉重複的分頁沒有問題。",
-    "chatgptTroubleshootLinkNotFoundTitle": "重啟後出現「Link not found」",
-    "chatgptTroubleshootLinkNotFoundDesc": "ChatGPT 在伺服器重啟後不會自動重新連接。請在 ChatGPT 設定 → Apps 中中斷並重新連接應用程式,以重新建立 SSE 串流。",
+    "chatgptTroubleshootDoubleQRDesc": "首次連接時，ChatGPT 有時會開啟兩個登入分頁。掃描任一 QR 碼，並關閉另一個分頁。",
+    "chatgptTroubleshootLinkNotFoundTitle": "之後出現「Link not found」",
+    "chatgptTroubleshootLinkNotFoundDesc": "我們的伺服器重新啟動後，ChatGPT 不一定會重新連接。請開啟 chatgpt.com/plugins，中斷 Telegram 的連線後再重新連接。",
     "urlLabel": "連接器 URL",
     "copyLabel": "複製",
     "copiedLabel": "已複製!",
     "backToOverview": "回到快速入門",
     "oauthDocsHint": "正在建構自己的 MCP 用戶端？",
-    "oauthDocsLink": "查看開發者 OAuth 參考文件 →"
+    "oauthDocsLink": "查看開發者 OAuth 參考文件 →",
+    "chatgptStep1ImageAlt": "ChatGPT 的 Plugins 頁面，已開啟 Add 選單並顯示 Add custom MCP server 項目",
+    "chatgptStep2ImageAlt": "已填寫的 Add custom MCP server 表單：名稱 Telegram、伺服器 URL、OAuth 驗證",
+    "chatgptStep3ImageAlt": "含有 Connect 按鈕的 ChatGPT 提示",
+    "chatgptStep4Title": "以 QR 碼登入",
+    "chatgptStep4Desc": "在手機上開啟 Telegram → 設定 → 已連線的裝置 → 連結桌面裝置，掃描頁面上的 QR 碼。如果您使用雲端密碼（兩步驟驗證），請在頁面上輸入。之後 ChatGPT 會將您導回。",
+    "chatgptStep4ImageAlt": "含有 QR 碼的 Chatroost 登入頁面（截圖中已模糊處理）",
+    "chatgptStep5Title": "在聊天中試用",
+    "chatgptStep5Desc": "開始新的聊天，輸入 @ 並選擇 Telegram。接著提問，例如：「顯示我最近的 10 個 Telegram 聊天」。",
+    "chatgptDesktopHeading": "在 ChatGPT 桌面應用程式中",
+    "chatgptDesktopIntro": "已在 Windows 版 ChatGPT 應用程式中驗證，包括 Free 方案。此應用程式有自己的伺服器清單，因此即使您已在 chatgpt.com 新增過此伺服器，仍需在這裡新增。",
+    "chatgptDesktopStep1Title": "開啟 Plugins",
+    "chatgptDesktopStep1Desc": "在 ChatGPT 應用程式中開啟 Settings → Plugins，點選 Add，然後點選 Add MCP server。",
+    "chatgptDesktopStep2Title": "填寫表單",
+    "chatgptDesktopStep2Desc": "Type：Streamable HTTP。URL：{url}。點選 Save。",
+    "chatgptDesktopStep3Title": "進行驗證",
+    "chatgptDesktopStep3Desc": "開啟 MCPs 分頁，找到此伺服器並點選 Authenticate。瀏覽器會開啟 Chatroost 登入頁面。頁面上的應用程式名稱會顯示為「Codex」：這是正常的，ChatGPT 桌面應用程式會以此名稱登入。",
+    "chatgptDesktopStep4Title": "掃描 QR 碼",
+    "chatgptDesktopStep4Desc": "在手機上開啟 Telegram → 設定 → 已連線的裝置 → 連結桌面裝置，然後掃描 QR 碼。如果您設有雲端密碼，請在頁面上輸入。",
+    "chatgptDesktopStep5Title": "在 Work 模式中使用",
+    "chatgptDesktopStep5Desc": "將應用程式切換到 Work，然後提問，例如：「顯示我最近的 10 個 Telegram 聊天」。在 Chat 模式中無法使用 Telegram 工具。應用程式可能會顯示此伺服器佔用了大量上下文：這是因為它會一次加入所有 Chatroost 工具，屬於正常現象。",
+    "chatgptLegacyHeading": "沒有 Plugins 區段？",
+    "chatgptLegacyDesc": "部分帳號仍是舊版選單：Settings → Apps（或 Connectors）→ Advanced settings，開啟 Developer mode，然後點選 Create。輸入相同的名稱、地址和 OAuth，勾選 I trust this application 並點選 Create。",
+    "chatgptTroubleshootWrongUrlTitle": "建立或連接時發生錯誤",
+    "chatgptTroubleshootWrongUrlDesc": "請檢查伺服器地址：必須完全是 {url}。刪除地址錯誤的外掛程式，然後重新新增。",
+    "chatgptTroubleshootAppTitle": "ChatGPT 應用程式中沒有出現 Telegram",
+    "chatgptTroubleshootAppDesc": "在 chatgpt.com 上新增的伺服器可能不會出現在桌面應用程式中。請直接在應用程式中新增：Settings → Plugins → Add → Add MCP server（請參閱上方的桌面應用程式步驟）。在應用程式中，Telegram 工具可在 Work 模式中使用，Chat 模式中則無法使用。"
   },
   "oauthDocs": {
     "metaTitle": "OAuth 開發者參考",
@@ -314,12 +338,12 @@
     "pkceHeading": "PKCE 為強制要求",
     "pkceDesc": "每個 authorize 請求都必須帶上 code_challenge_method=S256。Plain 方法會被拒絕。如果完全省略 code_challenge，/token 交換會在 code_verifier 驗證時失敗。",
     "tokenLifetimeHeading": "Token 生命週期",
-    "tokenLifetimeDesc": "access_token 的 TTL 刻意設得很長（10 年），因為部分 MCP 用戶端無法可靠地保存 refresh_token。我們仍然會發出 refresh_token，並在每次刷新時輪換 (RFC 6819 §5.2.2.3)。使用者可以隨時在 /my/sessions 或登出 Telegram 來撤銷所有 token。也可以明確 POST 到 /oauth/revoke (RFC 7009) 來結束 session。",
+    "tokenLifetimeDesc": "access_token 的 TTL 刻意設得很長（10 年），因為部分 MCP 用戶端無法可靠地保存 refresh_token。伺服器仍會核發 refresh_token，且每次更新時都會輪替（RFC 6819 §5.2.2.3）。用戶端可以對 /oauth/revoke 發送 POST 請求（RFC 7009）以結束工作階段。使用者可以隨時在 Telegram → 設定 → 已連線的裝置 中將其結束；伺服器隨後會刪除該工作階段，並使該使用者的所有權杖失效。",
     "troubleshootHeading": "常見錯誤",
     "troubleshootInvalidRedirectTitle": "在 /oauth/authorize 出現 HTTP 400 「Invalid redirect_uri」",
     "troubleshootInvalidRedirectDesc": "redirect_uri 查詢參數不符合此 client_id 已註冊的任何 URI。Loopback 用戶端：檢查 scheme + host + path + query 是否完全相符（只有連接埠有彈性）。HTTPS 用戶端：需要完整逐位元組相等——注意尾端斜線與 URL 編碼的差異。",
     "troubleshootUnknownClientTitle": "HTTP 400 「Unknown client」",
-    "troubleshootUnknownClientDesc": "我們的資料庫中找不到此 client_id。可能你跳過了 /oauth/register 步驟、註冊回應在你保存 client_id 之前就遺失，或者使用者透過 /my/clients 撤銷了該用戶端。",
+    "troubleshootUnknownClientDesc": "我們的資料庫中不存在此 client_id。可能是您略過了 /oauth/register 步驟，或是在儲存 client_id 之前遺失了註冊回應。請重新註冊用戶端。",
     "troubleshootNeedsAuthTitle": "用戶端反覆顯示「Needs Auth」",
     "troubleshootNeedsAuthDesc": "如果你的用戶端保存了 access_token 但沒有保存 refresh_token，當 access_token 到期時就會看到這個錯誤。我們的 access token TTL 設為 10 年正是為了緩解此問題，但如果你的用戶端在較短的時間後自行讓 token 過期，那就需要保存 refresh_token，或在需要時呼叫 /oauth/revoke 並重新驗證。",
     "testedClientsHeading": "已測試的用戶端",
@@ -392,9 +416,9 @@
       "step2Title": "查看誰看過您的 story",
       "step2Desc": "對 AI 說：「列出我最新 story 的觀看者。」AI 會呼叫 telegram-get-story-views，並回傳觀看者與其反應 emoji（如有）以及觀看日期，再加上觀看、轉發與反應的總數。注意：非 Premium 帳號可能不會取得完整觀看清單，而非常舊的 stories 可能已失去其觀看者資料。",
       "step3Title": "發佈新的 story",
-      "step3Desc": "先上傳一張圖片或短片（開啟 mcp-telegram.com/my/upload，拖入檔案，複製 uploadId），或傳遞一個 cloud 可下載的 https:// URL。然後對 AI 說：「以此 uploadId 在我的個人檔案發佈新 story。」AI 會呼叫 telegram-send-story。隱私規則（everyone / contacts / close friends）會被明確傳遞。",
+      "step3Desc": "請先上傳圖片或短影片（開啟 {uploadsUrl}，以掃描 QR 碼登入，拖放檔案，然後複製 uploadId），或提供雲端可取得的 https:// URL。接著說：「用這個 uploadId 在我的個人檔案發布新的限時動態。」AI 會呼叫 telegram-send-story。隱私規則（所有人／聯絡人／摯友）會明確傳入。",
       "step4Title": "釘選精選或編輯 caption",
-      "step4Desc": "對 AI 說：「將 story 12345 釘選到我的個人檔案。」AI 會呼叫 telegram-toggle-story-pinned（最多可釘選 3 則 stories）。若要編輯 caption：「將 story 12345 的 caption 改為 'New caption'」 — AI 會呼叫 telegram-edit-story。cloud 不支援替換媒體檔案；請改為發佈新的 story。",
+      "step4Desc": "說：「將限時動態 12345 加到我的個人檔案。」AI 會呼叫 telegram-toggle-story-pinned。若要將其顯示在個人檔案的最上方，請說「將限時動態 12345 置頂」：AI 會呼叫 telegram-toggle-story-pinned-to-top（Telegram 最多允許 3 則限時動態置頂）。若要編輯說明文字：「將限時動態 12345 的說明文字改為『新的說明文字』」，AI 會呼叫 telegram-edit-story。雲端版不支援更換媒體檔案；請改為發布新的限時動態。",
       "promptsHeading": "試試這些 prompt",
       "prompt1": "顯示聯絡人的作用中 stories，並朗讀給我聽",
       "prompt2": "誰看過我上一則 story？依反應 emoji 分組觀看者。",
@@ -412,11 +436,11 @@
       "heading": "傳送檔案與語音到 Telegram",
       "intro": "文件、相片、語音訊息、圓形視訊訊息、相簿，甚至 stories 與新的個人檔案相片 — 任何附有位元組的內容。AI 可代您傳送，可從您一次上傳的檔案，或直接從公開的 https:// URL。",
       "step1Title": "選擇位元組進入的方式",
-      "step1Desc": "有兩條路徑：(1) 在 mcp-telegram.com/my/upload 一次上傳檔案，複製回傳的 uploadId，並在您的 prompt 中引用；或 (2) 給 AI 一個指向該檔案的 https:// URL — cloud 將會下載它（含 SSRF 保護，因此本機/內部位址會被封鎖）。檔案大小上限約為 50 MB。",
+      "step1Desc": "有兩種方式：(1) 在瀏覽器中於 {uploadsUrl} 上傳檔案（以掃描 QR 碼登入），複製 uploadId 並在提示詞中引用；或 (2) 提供 AI 指向該檔案的 https:// URL。雲端會在 SSRF 防護下取得檔案，因此本機和內部位址會遭到封鎖。瀏覽器上傳上限為 50 MB。透過 URL 取得的檔案，如果其伺服器有回報檔案大小，最大可達 2000 MB，否則約為 50 MB。能執行 shell 指令的代理程式也可以要求一次性上傳連結（telegram-create-upload-link），適用於最大 2000 MB 的檔案。",
       "step2Title": "傳送單一檔案或語音訊息",
       "step2Desc": "對 AI 說：「將此 PDF 傳給 @friend」並附上 uploadId 或 URL。AI 會呼叫 telegram-send-file。語音訊息（建議 OGG/Opus，M4A/MP3 亦可）請使用 telegram-send-voice。圓形視訊訊息請使用 telegram-send-video-note。",
-      "step3Title": "傳送 1–10 張相片或視訊的相簿",
-      "step3Desc": "對 AI 說：「將這 5 張相片以相簿形式傳送到我的家庭聊天，並附上 caption。」AI 會呼叫 telegram-send-album。每個項目都有自己的 uploadId 或 URL 以及可選的 caption。第一個項目的 caption 會在 Telegram 中作為相簿的 caption 顯示。",
+      "step3Title": "傳送包含 2-10 個檔案的相簿",
+      "step3Desc": "說：「將這 5 張照片以相簿形式傳送到我的家人聊天，並附上說明文字。」AI 會呼叫 telegram-send-album。每個項目各有自己的 uploadId 或 URL 以及選填的說明文字，並會以檔案形式送達，而非壓縮後的照片。第一個項目的說明文字會在 Telegram 中顯示為相簿說明文字。",
       "step4Title": "設定新的個人檔案相片",
       "step4Desc": "對 AI 說：「將此設為我的 Telegram 個人檔案相片」並附上 uploadId 或 URL。AI 會呼叫 telegram-set-profile-photo。圖片與短 MP4 皆可使用。若希望在帳號為私人時仍顯示相片，請使用 fallback:true。",
       "promptsHeading": "試試這些 prompt",
@@ -425,11 +449,11 @@
       "prompt3": "從 uploadId abc123 設定我的新個人檔案相片",
       "troubleshootHeading": "疑難排解",
       "troubleshoot1Title": "URL 下載失敗並出現「address not allowed」",
-      "troubleshoot1Desc": "SSRF 防護會封鎖解析至私有、link-local、loopback 或 metadata IP 位址的 URL。請使用公開的 https:// URL，或先透過 /my/upload 上傳檔案並引用 uploadId。",
+      "troubleshoot1Desc": "SSRF 防護會封鎖解析為私人、鏈路本機、迴路或中繼資料 IP 位址的 URL。請使用公開的 https:// URL，或先在 {uploadsUrl} 上傳檔案並引用 uploadId。",
       "troubleshoot2Title": "檔案過大",
-      "troubleshoot2Desc": "cloud 上傳限制約為 50 MB。對於更大的檔案，請將其託管於公開伺服器並傳遞 https:// URL — Telegram 本身支援至 2 GB，cloud 限制僅在上傳步驟。",
+      "troubleshoot2Desc": "瀏覽器上傳上限為 50 MB。如需傳送更大的檔案，請提供伺服器會回報檔案大小的公開 https:// URL，或要求一次性上傳連結（telegram-create-upload-link）：兩者上限皆為 2000 MB，這也是 Telegram 本身的限制。",
       "troubleshoot3Title": "uploadId 已過期或找不到",
-      "troubleshoot3Desc": "Pending 上傳僅在 /my/upload 後短時間內保留。若您過了太久才使用，請重新上傳並使用新的 uploadId。"
+      "troubleshoot3Desc": "上傳的檔案會保留 15 分鐘，直到工具將其傳送為止。如果已過期，請重新上傳檔案並使用新的 uploadId。"
     }
   },
   "consent": {
@@ -443,7 +467,7 @@
     "title": "隱私權政策",
     "metaDescription": "{brand} 託管 Telegram MCP 連接器的隱私權政策。",
     "lastUpdated": "最後更新：{date}",
-    "updatedDate": "2026 年 9 月 7 日",
+    "updatedDate": "2026 年 12 月 10 日",
     "overview": {
       "heading": "概觀",
       "body": "{brand}（<host>{hostLabel}</host>）是一項託管連接器，可讓 AI 助理（Claude、ChatGPT）透過 MCP 協定存取您的 Telegram 帳號。您的隱私對我們非常重要。本政策說明連接器可存取的內容、我們儲存的內容，以及您的權利。"
@@ -492,6 +516,10 @@
         "3": {
           "term": "不可逆操作的稽核記錄",
           "desc": "如果您啟用不可逆的操作，每次嘗試都會被記錄：工具名稱、結果，以及最多 200 個字元的參數簡短摘要，其中可能包含聊天識別碼與訊息的開頭字元。完整記錄可在您的帳號中查看，並會在 90 天後刪除。"
+        },
+        "4": {
+          "term": "您上傳待傳送的檔案",
+          "desc": "您在瀏覽器中或透過一次性上傳連結上傳的檔案，會以您自己帳號的上傳形式直接串流至 Telegram，絕不寫入我們的磁碟。我們的伺服器僅在記憶體中保留 Telegram 對該檔案的參照，最長 15 分鐘，直到工具將其傳送為止。"
         }
       }
     },
@@ -531,7 +559,7 @@
       "items": {
         "0": {
           "term": "工作階段權杖",
-          "desc": "在您中斷連線或處於閒置狀態後刪除。"
+          "desc": "在您保持連線期間保留，不設閒置逾時。在您中斷連線時刪除（請參閱「您的權利」）。"
         },
         "1": {
           "term": "使用記錄",
@@ -560,15 +588,15 @@
       "items": {
         "0": {
           "term": "隨時中斷連線",
-          "desc": "在 Claude/ChatGPT 設定中移除該連接器。您的工作階段將被立即刪除。"
+          "desc": "在 Telegram → 設定 → 已連線的裝置 中結束工作階段：存取會立即停止，我們的伺服器會在下次偵測到該工作階段已結束時，刪除所儲存的工作階段及其權杖。在 Claude 或 ChatGPT 中移除連接器時，如果用戶端有通知我們的伺服器，這些資料會立即刪除，但並非所有用戶端都會通知。"
         },
         "1": {
           "term": "資料刪除",
-          "desc": "聯絡我們以要求完全刪除任何已儲存的資料。"
+          "desc": "請私下寫信給我們（請參閱下方的「聯絡方式」），要求完整刪除任何已儲存的資料。請勿在公開的 GitHub issue 中張貼個人資料。"
         },
         "2": {
           "term": "自我託管選項",
-          "desc": "使用<repo>開放原始碼版本</repo>在您自己的機器上執行所有內容，沒有任何資料離開您的裝置。"
+          "desc": "使用<repo>開源版本</repo>在您自己的電腦上執行伺服器，這樣 Telegram 與您的 AI 用戶端之間就不會有第三方伺服器。您的資料仍會傳送至 Telegram 以及您 AI 用戶端的供應商。"
         }
       }
     },
@@ -588,7 +616,7 @@
     "metaDescription": "{brand} 是 Telegram 的非官方用戶端：每個人都透過 Telegram 的公開 API 登入自己的帳號。本頁說明它在 API 之上增加了哪些功能，以及它如何遵守 Telegram 對第三方應用程式的規範。",
     "title": "{brand} 如何存取 Telegram",
     "lastUpdated": "最後更新：{date}",
-    "updatedDate": "2026 年 9 月 30 日",
+    "updatedDate": "2026 年 12 月 10 日",
     "intro": "{brand} 是 Telegram 的非官方用戶端。它不是機器人，也不會抓取 Telegram 的資料：每個人都登入自己的 Telegram 帳號，而其連接的助理只能使用該帳號。本頁說明存取的運作方式、{brand} 在 Telegram API 之上增加了哪些功能，以及它如何遵守 Telegram 對第三方應用程式的規範。",
     "access": {
       "heading": "存取的運作方式",
@@ -620,11 +648,11 @@
         },
         "1": {
           "term": "不可逆的操作預設為關閉",
-          "desc": "刪除訊息、離開群組、封鎖成員及類似操作會保持關閉，直到您在設定中將其開啟。即使開啟後，每天也僅限 20 次，而且每次嘗試都會記錄在您可以查看的日誌中。"
+          "desc": "刪除訊息、離開群組、封鎖成員及類似操作會維持關閉，直到您在<settings>帳號設定</settings>中將其開啟（以掃描 QR 碼登入）。即使開啟後，每天也最多 20 次，且每次嘗試都會記錄在您可查閱的<audit>記錄</audit>中。"
         },
         "2": {
           "term": "傳送前先確認",
-          "desc": "適用於 Claude 和 ChatGPT 的 {brand} 技能會指示助理向您顯示確切的文字內容與收件者，並在傳送訊息前等待您的核准。"
+          "desc": "在會變更內容的工具執行前，AI 用戶端會請您確認。從 ChatGPT 外掛程式目錄安裝 {brand} 時，其技能也會指示助理向您顯示確切的文字和收件人，並在傳送前等待您的核准。透過 URL 新增伺服器時，則適用您 AI 用戶端本身的確認機制。"
         },
         "3": {
           "term": "保護您帳號的限制",
@@ -673,5 +701,60 @@
     "title": "頁面未找到",
     "desc": "它好像和紙飛機一起飛走了。請檢查網址，或從首頁重新開始。",
     "home": "返回首頁"
+  },
+  "termsPage": {
+    "title": "服務條款",
+    "metaDescription": "{brand} 託管式 Telegram MCP 連接器的服務條款。",
+    "lastUpdated": "最後更新：{date}",
+    "updatedDate": "2026 年 12 月 10 日",
+    "translationNote": "本文為翻譯版本。如與<en>英文版本</en>有所出入，以英文版本為準。",
+    "s1": {
+      "heading": "1. 服務說明",
+      "body": "{brand}（<host>{hostLabel}</host>）是一項免費的託管式連接器，讓 AI 助理（Claude、ChatGPT 及其他 MCP 用戶端）能透過 MCP 協定使用您的 Telegram 帳號。在您提出要求時，助理可以讀取及搜尋您的訊息、聊天和聯絡人，並在您的帳號中執行操作：傳送訊息和檔案、加上反應、編輯您傳送的訊息，以及管理聊天。不可逆操作（刪除訊息、封鎖成員、離開群組等）在您於帳號設定中開啟之前，均維持關閉。"
+    },
+    "s2": {
+      "heading": "2. 接受條款",
+      "body": "將您的 Telegram 帳號連接至 {brand}，即表示您同意本條款。如您不同意，請立即中斷與本服務的連線。"
+    },
+    "s3": {
+      "heading": "3. 您的帳號",
+      "items": {
+        "0": "您必須擁有有效的 Telegram 帳號才能使用本服務。",
+        "1": "您有責任維護您 Telegram 帳號的安全。",
+        "2": "您的連線會持續有效，直到您將其結束為止。您可以隨時在 Telegram → 設定 → 已連線的裝置 中中斷連線。"
+      }
+    },
+    "s4": {
+      "heading": "4. 允許的使用方式",
+      "body": "您可以將 {brand} 用於個人及合法目的：讀取及搜尋您自己的聊天、存取您的聯絡人，以及透過 AI 助理在您的帳號中傳送訊息和執行其他操作。您須對助理代表您傳送或執行的內容負責，因此請在確認每項操作前先行檢查。您不得使用本服務傳送垃圾訊息、違反 Telegram 服務條款、騷擾他人，或存取非您所擁有的帳號。"
+    },
+    "s5": {
+      "heading": "5. 使用限額",
+      "body": "託管服務免費提供，並設有合理使用限額：每位使用者每天最多 {calls, number} 次工具呼叫，以及每天最多 {destructive} 次不可逆操作。限額於 UTC 時間 00:00 重設。為確保所有人都能使用本服務，我們可能會調整這些限額。自行架設的伺服器則適用您自行設定的限額。"
+    },
+    "s6": {
+      "heading": "6. 資料與隱私",
+      "body": "您的資料將依照我們的<privacy>隱私權政策</privacy>所述方式處理。訊息內容會經過我們的伺服器，但不會被儲存或記錄，唯一的例外是不可逆操作稽核記錄中保存的簡短參數摘要。工作階段權杖會以加密方式儲存，並在您中斷連線時刪除。"
+    },
+    "s7": {
+      "heading": "7. 服務可用性",
+      "body": "{brand} 依「現況」提供，不附任何保證。託管執行個體由一位獨立開發者利用閒暇時間維護，僅盡力提供服務：沒有 SLA，也不保證服務不中斷。我們可能隨時修改、暫停或終止託管服務，並會給予合理通知。如果您需要更強的保證，請自行架設開源程式碼。"
+    },
+    "s8": {
+      "heading": "8. 責任限制",
+      "body": "在法律允許的最大範圍內，{brand} 及其營運者對於因您使用本服務而產生的任何間接、附帶或衍生性損害概不負責，包括 AI 助理在您帳號中傳送的訊息或執行的操作。"
+    },
+    "s9": {
+      "heading": "9. 開放原始碼",
+      "body": "本伺服器依 MIT 授權條款開放原始碼，位於 <repo>{repoLabel}</repo>。您可以自行架設伺服器，以完全掌控您的資料。"
+    },
+    "s10": {
+      "heading": "10. 條款變更",
+      "body": "我們可能不時更新本條款。變更後繼續使用本服務，即表示您接受變更。重大變更將透過網站公告。"
+    },
+    "s11": {
+      "heading": "11. 聯絡方式",
+      "body": "對本條款有疑問嗎？請透過 <issues>{issuesLabel}</issues> 與我們聯絡"
+    }
   }
 }

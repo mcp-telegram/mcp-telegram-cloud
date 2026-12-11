@@ -54,8 +54,10 @@ in front (Traefik, nginx + certbot, Caddy, managed LB). See
 [`docs/self-hosting.md`](./docs/self-hosting.md) for the threat model,
 hardening checklist, and incident response.
 
-> ⚠️ The session database stores live MTProto session strings in
-> plaintext. Read [`docs/self-hosting.md`](./docs/self-hosting.md)
+> ⚠️ The session database stores live MTProto session strings. Set
+> `SESSION_ENCRYPTION_KEY` (32 bytes, hex or base64) to encrypt them at
+> rest with AES-256-GCM; without it they are stored in plaintext. The
+> hosted service always sets it. Read [`docs/self-hosting.md`](./docs/self-hosting.md)
 > §Threat model before running this in production.
 
 ## MCP tools exposed

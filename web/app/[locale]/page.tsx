@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import type { ReactNode } from "react";
 import {
   TbBook,
   TbBrandGithub,
@@ -23,7 +24,7 @@ import { FaqAccordion, type FaqEntry } from "@/components/landing/FaqAccordion";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Link } from "@/i18n/navigation";
-import { config } from "@/lib/config";
+import { accountUrls, config, usageLimits } from "@/lib/config";
 import { canonicalForLocale, languageAlternates, socialMetadata, socialTitle } from "@/lib/seo";
 import s from "../landing.module.css";
 
@@ -107,9 +108,17 @@ function HomePageContent() {
   }).replace(/</g, "\\u003c");
 
   const repoLabel = config.sourceRepoUrl.replace(/^https?:\/\//, "");
+  const mcpUrl = `${config.mcpBaseUrl}/mcp`;
+  const limits = { calls: usageLimits.dailyCalls, destructive: usageLimits.dailyDestructive };
+  const accountLinks = {
+    settings: (chunks: ReactNode) => <a href={accountUrls.settings}>{chunks}</a>,
+    audit: (chunks: ReactNode) => <a href={accountUrls.audit}>{chunks}</a>,
+  };
+  // Plain-text twin of the tagged answer, for the FAQPage JSON-LD below.
+  const plainTags = { settings: (chunks: string) => chunks, audit: (chunks: string) => chunks };
 
   const faqItems: FaqEntry[] = [
-    { question: tFaq("safeQ"), answer: tFaq("safeA") },
+    { question: tFaq("safeQ"), answer: tFaq.rich("safeA", accountLinks) },
     {
       question: tFaq("readQ"),
       answer: (
@@ -126,7 +135,7 @@ function HomePageContent() {
       question: tFaq("chatgptQ"),
       answer: (
         <>
-          {tFaq("chatgptAStart")} <code className={s.faqCode}>{config.mcpBaseUrl}/mcp</code> {tFaq("chatgptAEnd")}
+          {tFaq("chatgptAStart")} <code className={s.faqCode}>{mcpUrl}</code> {tFaq("chatgptAEnd")}
         </>
       ),
     },
@@ -139,12 +148,30 @@ function HomePageContent() {
         </>
       ),
     },
+    { question: tFaq("freeQ"), answer: tFaq("freeA", limits) },
   ];
+
+  const faqLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      [tFaq("safeQ"), tFaq.markup("safeA", plainTags)],
+      [tFaq("readQ"), `${tFaq("readAStart")} ${tFaq("readALinkLabel")}${tFaq("readAEnd")}`],
+      [tFaq("protocolQ"), tFaq("protocolA")],
+      [tFaq("disconnectQ"), tFaq("disconnectA")],
+      [tFaq("multiAccountQ"), tFaq("multiAccountA")],
+      [tFaq("chatgptQ"), `${tFaq("chatgptAStart")} ${mcpUrl} ${tFaq("chatgptAEnd")}`],
+      [tFaq("openSourceQ"), `${tFaq("openSourceAStart")} ${repoLabel}${tFaq("openSourceAEnd")}`],
+      [tFaq("freeQ"), tFaq("freeA", limits)],
+    ].map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })),
+  }).replace(/</g, "\\u003c");
 
   return (
     <>
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD payload, manually escaped above. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD payload, manually escaped above. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqLd }} />
 
       <SiteHeader />
 
@@ -240,7 +267,7 @@ function HomePageContent() {
               <div key={step.title} className={s.stepCard}>
                 <span className={s.stepNumber}>{i + 1}</span>
                 <h3>{tHow(step.title)}</h3>
-                <p>{tHow(step.desc)}</p>
+                <p>{tHow(step.desc, { url: mcpUrl })}</p>
               </div>
             ))}
           </div>

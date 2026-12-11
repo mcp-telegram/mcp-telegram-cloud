@@ -82,7 +82,7 @@
   border-radius: 12px;
   border: 1px solid var(--tg-outline);
   display: block;
-  width: 100%;
-  max-width: 720px;
+  /* The width attribute sets the natural size; the column only caps it. */
+  max-width: 100%;
   height: auto;
 }
