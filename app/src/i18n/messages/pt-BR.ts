@@ -53,6 +53,7 @@ export const ptBR: Messages = {
     turnedOn: "Ações irreversíveis ativadas.",
     turnedOff: "Ações irreversíveis desativadas.",
     turnOff: "Desativar",
+    turnOn: "Ativar",
   },
   uploads: {
     title: "Arquivos",

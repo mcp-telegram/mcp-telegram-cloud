@@ -53,6 +53,7 @@ export const ko: Messages = {
     turnedOn: "되돌릴 수 없는 작업을 켰습니다.",
     turnedOff: "되돌릴 수 없는 작업을 껐습니다.",
     turnOff: "끄기",
+    turnOn: "켜기",
   },
   uploads: {
     title: "업로드",

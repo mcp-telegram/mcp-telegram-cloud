@@ -53,6 +53,7 @@ export const vi: Messages = {
     turnedOn: "Đã bật các hành động không thể hoàn tác.",
     turnedOff: "Đã tắt các hành động không thể hoàn tác.",
     turnOff: "Tắt",
+    turnOn: "Bật",
   },
   uploads: {
     title: "Tệp tải lên",

@@ -54,6 +54,7 @@ export const fr: Messages = {
     turnedOn: "Actions irréversibles activées.",
     turnedOff: "Actions irréversibles désactivées.",
     turnOff: "Désactiver",
+    turnOn: "Activer",
   },
   uploads: {
     title: "Fichiers",

@@ -55,6 +55,7 @@ export const de: Messages = {
     turnedOn: "Unumkehrbare Aktionen aktiviert.",
     turnedOff: "Unumkehrbare Aktionen deaktiviert.",
     turnOff: "Deaktivieren",
+    turnOn: "Aktivieren",
   },
   uploads: {
     title: "Uploads",

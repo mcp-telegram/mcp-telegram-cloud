@@ -53,6 +53,7 @@ export const uk: Messages = {
     turnedOn: "Незворотні дії увімкнено.",
     turnedOff: "Незворотні дії вимкнено.",
     turnOff: "Вимкнути",
+    turnOn: "Увімкнути",
   },
   uploads: {
     title: "Завантаження",

@@ -58,7 +58,7 @@ function SettingsPage(props: SettingsProps) {
           <form method="post" action="/my/settings">
             <input type="hidden" name="enabled" value={enabled ? "0" : "1"} />
             <button type="submit" className={enabled ? "destructive" : undefined}>
-              {enabled ? t("settings.turnOff") : t("settings.save")}
+              {enabled ? t("settings.turnOff") : t("settings.turnOn")}
             </button>
           </form>
         </section>

@@ -53,6 +53,7 @@ export const id: Messages = {
     turnedOn: "Tindakan yang tidak dapat dibatalkan diaktifkan.",
     turnedOff: "Tindakan yang tidak dapat dibatalkan dinonaktifkan.",
     turnOff: "Nonaktifkan",
+    turnOn: "Aktifkan",
   },
   uploads: {
     title: "Unggahan",
