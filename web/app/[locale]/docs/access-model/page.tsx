@@ -12,7 +12,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
-import { config } from "@/lib/config";
+import { accountUrls, config } from "@/lib/config";
 import { canonicalForLocale, languageAlternates, socialMetadata, socialTitle } from "@/lib/seo";
 import s from "../../../legal.module.css";
 
@@ -63,6 +63,8 @@ export default async function AccessModelPage({ params }: PageProps) {
     repo: link(config.sourceRepoUrl),
     host: link(config.issuer),
     issues: link(config.issuesUrl),
+    settings: link(accountUrls.settings),
+    audit: link(accountUrls.audit),
     privacy: (chunks: ReactNode) => (
       <Link className={s.link} href="/privacy">
         {chunks}

@@ -56,4 +56,18 @@ export const config = {
   contactTelegram: optional(process.env.CONTACT_TELEGRAM, "").replace(/^@/, ""),
 } as const;
 
+/** Account pages served by the backend (sign in with a QR scan). */
+export const accountUrls = {
+  settings: `${mcpBaseUrl}/my/settings`,
+  audit: `${mcpBaseUrl}/my/audit`,
+  uploads: `${mcpBaseUrl}/my/uploads`,
+} as const;
+
+/** Hosted fair-use limits quoted on the site (FAQ, Terms). Keep in sync with
+ * FREE_TIER_LIMIT and DESTRUCTIVE_DAILY_LIMIT of the hosted deployment. */
+export const usageLimits = {
+  dailyCalls: 5000,
+  dailyDestructive: 20,
+} as const;
+
 export const iconUrl = `${config.issuer}/icon.svg`;

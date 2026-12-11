@@ -6,7 +6,7 @@
   border: 1px solid var(--tg-outline);
   border-radius: 12px;
   overflow: hidden;
-  max-width: 560px;
+  max-width: min(560px, 100%);
   background: var(--tg-card-bg);
 }
 
@@ -23,6 +23,9 @@
 
 .url {
   flex: 1 1 auto;
+  /* Without this the input keeps its intrinsic width and pushes the button
+   * past the viewport on phones. */
+  min-width: 0;
   background: transparent;
   padding: 12px 14px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -61,4 +64,21 @@
 .btn[data-copied="true"] {
   color: var(--tg-green);
   background: var(--tg-code-bg);
+}
+
+/* Phones: the URL gets the full row so it stays readable, the button goes below. */
+@media (max-width: 480px) {
+  .wrap {
+    flex-direction: column;
+  }
+
+  .url {
+    font-size: 13px;
+  }
+
+  .btn {
+    padding: 10px 16px;
+    border-inline-start: none;
+    border-top: 1px solid var(--tg-outline);
+  }
 }

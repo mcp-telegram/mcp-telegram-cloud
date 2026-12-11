@@ -49,12 +49,12 @@ function Body() {
     "@type": "HowTo",
     name: t("claudeHeading"),
     description: t("claudeIntro"),
-    totalTime: "PT30S",
+    totalTime: "PT1M",
     step: [1, 2, 3, 4, 5].map((n) => ({
       "@type": "HowToStep",
       position: n,
       name: t(`claudeStep${n}Title` as "claudeStep1Title"),
-      text: t(`claudeStep${n}Desc` as "claudeStep1Desc"),
+      text: t(`claudeStep${n}Desc` as "claudeStep3Desc", { url: mcpUrl }),
     })),
   }).replace(/</g, "\\u003c");
 
@@ -73,7 +73,7 @@ function Body() {
       <Stepper>
         <StepCard num={1} title={t("claudeStep1Title")} description={t("claudeStep1Desc")} />
         <StepCard num={2} title={t("claudeStep2Title")} description={t("claudeStep2Desc")} />
-        <StepCard num={3} title={t("claudeStep3Title")} description={t("claudeStep3Desc")}>
+        <StepCard num={3} title={t("claudeStep3Title")} description={t("claudeStep3Desc", { url: mcpUrl })}>
           <CopyableUrl url={mcpUrl} label={t("urlLabel")} copyLabel={t("copyLabel")} copiedLabel={t("copiedLabel")} />
         </StepCard>
         <StepCard num={4} title={t("claudeStep4Title")} description={t("claudeStep4Desc")} />

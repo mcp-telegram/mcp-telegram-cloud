@@ -9,7 +9,7 @@
   },
   "metadata": {
     "siteTitle": "Chatroost — 비공식 Telegram MCP 서버",
-    "siteDescription": "Chatroost — 비공식 오픈소스 Telegram MCP 서버입니다. Telegram을 Claude AI 또는 ChatGPT에 연결하세요. 메시지를 읽고, 대화방을 검색하고, 답장을 보내고, 반응까지 — 모두 AI에서 한 번의 클릭으로."
+    "siteDescription": "Chatroost는 Claude AI와 ChatGPT를 위한 비공식 오픈 소스 Telegram MCP 서버입니다. 메시지를 읽고, 채팅을 검색하고, 답장을 보내고, 반응을 남길 수 있습니다. 무료로 사용할 수 있으며 QR 코드로 연결합니다."
   },
   "nav": {
     "features": "기능",
@@ -27,8 +27,8 @@
     "titleClaude": "Claude AI",
     "titleAnd": "와",
     "titleChatGPT": "ChatGPT",
-    "subtitle": "Chatroost는 비공식 Telegram MCP 서버입니다. 메시지 읽기, 대화방 검색, 답장 보내기, 게시물에 반응까지 — 모두 Claude.ai 또는 ChatGPT 안에서. QR 코드로 30초 만에 연결하세요.",
-    "ctaQuickstart": "30초 만에 시작하기"
+    "subtitle": "Chatroost는 Claude.ai와 ChatGPT를 위한 비공식 Telegram MCP 서버입니다: 메시지 읽기, 채팅 검색, 답장 보내기, 게시물에 반응 남기기. 무료로 사용할 수 있습니다. QR 코드로 약 1분 만에 연결하세요.",
+    "ctaQuickstart": "1분 만에 시작하기"
   },
   "features": {
     "heading": "할 수 있는 일",
@@ -76,9 +76,9 @@
   },
   "howItWorks": {
     "heading": "작동 방식",
-    "subheading": "세 단계, 30초, API 키 불필요",
+    "subheading": "세 단계, 약 1분, API 키 필요 없음",
     "step1Title": "커넥터 추가",
-    "step1Desc": "Claude.ai에서 \"Connect\"를 클릭하거나 ChatGPT에서 앱으로 추가합니다",
+    "step1Desc": "Claude 또는 ChatGPT에서 URL {url}로 사용자 지정 커넥터를 추가하세요",
     "step2Title": "QR 코드 스캔",
     "step2Desc": "Telegram 열기 → 설정 → 기기 → 데스크톱 기기 연결 → 스캔",
     "step3Title": "질문 시작",
@@ -89,21 +89,23 @@
     "heading": "FAQ",
     "subheading": "보안과 프라이버시에 관한 자주 묻는 질문",
     "safeQ": "Telegram을 연결해도 안전한가요?",
-    "safeA": "예. 계정은 QR 코드로 연결됩니다 — Telegram Web과 데스크톱이 사용하는 것과 동일한 흐름이므로 제어는 사용자에게 남습니다. 읽기 전용 도구는 별도 설정 없이 바로 작동합니다. 쓰기 도구(답장 보내기, 반응하기, 임시 보관함 저장)는 사용자가 요청할 때 AI가 사용자를 대신해 동작할 수 있도록 제공됩니다. 되돌릴 수 없는 작업(삭제, 편집, 추방)은 기본적으로 꺼져 있으며, 설정에서 명시적인 옵트인이 필요하고 일일 할당량과 감사 로그가 적용됩니다. Telegram → 설정 → 기기에서 언제든지 연결을 해제하거나 세션을 회수할 수 있습니다.",
+    "safeA": "네. 계정은 Telegram Desktop을 연결할 때와 같은 방식인 QR 코드로 연결되므로 통제권은 사용자에게 있습니다. 읽기 전용 도구는 별도 설정 없이 바로 작동합니다. 쓰기 도구(답장 보내기, 반응 남기기, 보낸 메시지 수정, 초안 저장)는 사용자가 요청할 때 AI가 사용자를 대신해 작업할 수 있도록 제공되며, AI 클라이언트가 실행 전에 확인을 요청합니다. 되돌릴 수 없는 작업(메시지 삭제, 멤버 차단 또는 내보내기, 그룹 나가기)은 기본적으로 꺼져 있습니다: <settings>계정 설정</settings>(QR 스캔으로 로그인)에서 직접 켜야 하며, 하루 20회로 제한되고, 모든 시도는 <audit>감사 로그</audit>에 기록됩니다. 언제든지 Telegram → 설정 → 기기에서 세션을 종료할 수 있습니다.",
     "readQ": "서버에서 제 메시지를 읽을 수 있나요?",
-    "readAStart": "사용자의 메시지를 저장하지 않습니다. 각 도구 호출은 Telegram API에서 직접 데이터를 가져와 AI 어시스턴트에 반환합니다. Telegram 세션 키는 요청 간에 커넥터가 계속 작동할 수 있도록 서버에 저장되며, 세션이 종료될 때 삭제됩니다(정확한 시점은 다음 답변을 참조하세요). 저장에 관한 세부 사항과 하드닝 가이드는",
+    "readAStart": "당사는 메시지를 저장하지 않습니다. 각 도구 호출은 Telegram API에서 데이터를 직접 가져와 AI 어시스턴트에 반환합니다. 커넥터가 요청 사이에도 계속 작동할 수 있도록 Telegram 세션 키는 암호화되어 당사 서버에 저장되며, 연결을 해제하면 삭제됩니다(아래 \"연결을 해제하면 어떻게 되나요?\" 참조). 저장 방식의 세부 사항과 보안 강화 지침은 다음에서 확인할 수 있습니다:",
     "readALinkLabel": "SECURITY.md",
     "readAEnd": "에 있습니다.",
     "protocolQ": "Bot API 없이 어떻게 연결되나요?",
     "protocolA": "MTProto를 사용합니다 — Telegram의 공식 앱이 사용하는 것과 동일한 프로토콜입니다. 새 기기를 연결할 때처럼 QR 코드로 인증합니다. Telegram의 관점에서는 또 하나의 로그인된 클라이언트일 뿐입니다.",
     "disconnectQ": "연결을 해제하면 어떻게 되나요?",
-    "disconnectA": "Claude.ai나 ChatGPT에서 커넥터를 명시적으로 제거하면, 서버는 Telegram 세션을 로그아웃하고 세션 키를 즉시 삭제합니다. 권한 회수 없이 AI 앱을 그냥 닫으면, 메모리상의 클라이언트는 즉시 폐기되고 저장된 세션 키는 매끄러운 재개를 위해 잠시 보관됩니다. 짧은 유휴 시간(몇 분) 안에 다시 연결하지 않으면, 서버는 자동으로 로그아웃하고 키를 삭제합니다. Telegram → 설정 → 기기에서 언제든지 강제로 권한을 회수할 수도 있습니다.",
+    "disconnectA": "연결은 오랫동안 사용하지 않더라도 사용자가 종료할 때까지 활성 상태로 유지됩니다. AI 앱을 닫아도 연결은 종료되지 않습니다: 다음 요청 시 새 QR 스캔 없이 같은 세션을 이어서 사용합니다. 연결을 해제하려면 Telegram → 설정 → 기기에서 세션을 종료하세요. 접근은 즉시 중단되며, 당사 서버는 종료된 세션을 다음에 확인할 때 저장된 세션 키와 토큰을 삭제합니다. Claude 또는 ChatGPT에서 커넥터를 제거하면 클라이언트가 당사 서버에 알리는 경우 즉시 삭제되지만, 모든 클라이언트가 알리는 것은 아니므로 Telegram → 설정 → 기기를 이용하는 것이 확실한 방법입니다.",
     "chatgptQ": "ChatGPT에서도 작동하나요?",
-    "chatgptAStart": "예. ChatGPT 설정 → Apps(Developer Mode)에서 앱으로 추가하세요. URL은 다음을 사용합니다:",
-    "chatgptAEnd": "OAuth 인증을 사용합니다. Plus, Pro, Team, Enterprise 요금제에서 작동합니다.",
+    "chatgptAStart": "예. ChatGPT에서 Plugins → Add → Add custom MCP server를 열고 URL",
+    "chatgptAEnd": "OAuth 인증을 사용합니다. chatgpt.com에서는 사용자 지정 MCP 서버에 유료 플랜이 필요할 수 있으며, ChatGPT 데스크톱 앱은 Free 플랜에서도 작동합니다. 빠른 시작에 두 가지 방법 모두에 대한 단계별 가이드가 있습니다.",
     "openSourceQ": "소스 코드가 공개되어 있나요?",
     "openSourceAStart": "예. 서버는 MIT 라이선스로 완전히 오픈 소스입니다:",
     "openSourceAEnd": ".",
+    "freeQ": "무료인가요?",
+    "freeA": "네. 호스팅 서비스는 무료입니다. 모든 사용자가 공정하게 이용할 수 있도록 사용자당 하루 최대 {calls, number}회의 도구 호출과 (활성화한 경우) 하루 최대 {destructive}회의 되돌릴 수 없는 작업이 허용됩니다. 한도는 00:00 UTC에 초기화됩니다. 더 필요하다면 오픈 소스 서버를 직접 호스팅하고 원하는 한도를 설정하세요.",
     "multiAccountQ": "Telegram 계정을 두 개 이상 연결할 수 있나요?",
     "multiAccountA": "예. 첫 번째 계정을 연결한 뒤, 어시스턴트에게 `telegram-accounts-add` 도구로 또 다른 계정을 추가해 달라고 요청하세요 — 두 번째 계정용 QR 코드가 포함된 일회용 URL을 받게 됩니다. 다음 도구 호출에 사용할 계정을 바꾸려면 `telegram-accounts-switch`를 사용하세요. 연결을 해제하거나 다시 연결할 필요는 없습니다."
   },
@@ -117,10 +119,6 @@
   },
   "language": {
     "switcherLabel": "언어"
-  },
-  "terms": {
-    "title": "이용약관",
-    "lastUpdated": "최종 업데이트"
   },
   "examplesPage": {
     "metaTitle": "예시 — 사람들이 Telegram에 관해 Claude AI와 ChatGPT에 묻는 것",
@@ -213,58 +211,84 @@
   },
   "quickstart": {
     "metaTitle": "빠른 시작 — Telegram을 Claude AI 또는 ChatGPT에 연결",
-    "metaDescription": "Telegram 계정을 Claude AI 또는 ChatGPT에 30초 만에 연결하는 단계별 가이드. QR 코드 로그인, API 키 불필요.",
+    "metaDescription": "Telegram 계정을 약 1분 만에 Claude AI 또는 ChatGPT에 연결하는 단계별 가이드입니다. QR 코드 로그인, API 키 불필요.",
     "heading": "빠른 시작",
     "subheading": "Telegram 연결은 1분 이내에 끝납니다. 아래에서 AI 어시스턴트를 선택하세요.",
     "tabClaudeTitle": "Claude AI용",
-    "tabClaudeDesc": "claude.ai에 커넥터 추가 · 5단계 · 약 30초",
+    "tabClaudeDesc": "Claude에서 사용자 지정 커넥터 추가 · 5단계 · 약 1분",
     "tabClaudeCta": "Claude 가이드 열기",
     "tabChatGPTTitle": "ChatGPT용",
-    "tabChatGPTDesc": "ChatGPT에 앱으로 추가 · 3단계 · Plus, Pro, Team, Enterprise",
+    "tabChatGPTDesc": "ChatGPT에서 사용자 지정 MCP 서버 추가 · 웹 또는 데스크톱 앱에서",
     "tabChatGPTCta": "ChatGPT 가이드 열기",
     "needAccount": "휴대폰에 Telegram 계정이 있고, QR 로그인 옵션을 사용할 수 있는 비교적 최신 Telegram 클라이언트가 필요합니다.",
     "claudeMetaTitle": "Claude AI 빠른 시작 — Telegram 연결",
     "claudeMetaDescription": "Connectors 메뉴를 통해 5단계로 Telegram을 Claude.ai에 연결합니다. 메시지 읽기, 대화방 검색, 연락처 가져오기.",
     "claudeHeading": "Telegram을 Claude AI에 연결",
-    "claudeIntro": "다섯 단계. 약 30초. API 키 불필요.",
-    "claudeStep1Title": "Claude.ai 설정 열기",
-    "claudeStep1Desc": "claude.ai에 로그인하고 Settings을 엽니다. Free, Pro, Max, Team 요금제 모두 커넥터를 지원합니다.",
+    "claudeIntro": "5단계. 약 1분. API 키 불필요.",
+    "claudeStep1Title": "Claude에 로그인",
+    "claudeStep1Desc": "claude.ai에 로그인하세요. 사용자 지정 커넥터는 모든 플랜에서 작동하며, Free 플랜에서는 사용자 지정 커넥터를 하나만 추가할 수 있습니다. Team 및 Enterprise 플랜에서는 먼저 소유자가 Organization settings → Connectors에서 커넥터를 추가한 다음, 각 멤버가 Customize → Connectors에서 연결합니다.",
     "claudeStep2Title": "Connectors로 이동",
-    "claudeStep2Desc": "Settings에서 Connectors 섹션을 찾아 \"Add custom connector\"를 클릭합니다.",
+    "claudeStep2Desc": "Customize → Connectors를 열고 + Add를 클릭한 다음 Add custom connector를 클릭하세요.",
     "claudeStep3Title": "MCP URL 붙여넣기",
-    "claudeStep3Desc": "커넥터 대화창에 아래 URL을 입력하고 Connect를 클릭합니다.",
-    "claudeStep4Title": "OAuth 승인 + QR 스캔",
-    "claudeStep4Desc": "Claude.ai가 OAuth 동의 화면으로 리디렉션합니다. Approve를 클릭하면 QR 코드가 나타납니다. Telegram → 설정 → 기기 → 데스크톱 기기 연결 → QR을 스캔하세요.",
+    "claudeStep3Desc": "서버 URL {url}을(를) 입력하고(아래에서 복사) Continue를 클릭한 다음 Add를 클릭하세요.",
+    "claudeStep4Title": "QR 코드로 로그인",
+    "claudeStep4Desc": "새 커넥터에서 Connect를 클릭하세요. Claude가 QR 코드가 있는 Chatroost 로그인 페이지를 엽니다. 이 페이지에는 액세스 코드가 전송될 곳도 표시되니 claude.ai로 되어 있는지 확인하세요. 휴대폰에서 Telegram → 설정 → 기기 → 데스크톱 기기 연결을 열고 QR 코드를 스캔하세요. 클라우드 비밀번호를 사용 중이라면 페이지에서 입력하세요.",
     "claudeStep5Title": "질문 시작",
-    "claudeStep5Desc": "Claude.ai가 다시 돌아오고, 녹색 \"Connected\" 상태가 표시됩니다. 대화방을 읽어 보라고 요청해 보세요: \"안 읽은 메시지를 요약해 줘\"가 첫 프롬프트로 좋습니다.",
+    "claudeStep5Desc": "Claude로 돌아가면 커넥터가 연결됨으로 표시됩니다. 대화에서 + → Connectors에 커넥터가 켜져 있는지 확인한 다음 이렇게 요청하세요: \"읽지 않은 메시지를 요약해 줘\".",
     "claudeTroubleshootHeading": "문제 해결",
     "claudeTroubleshootQRTitle": "QR 코드가 만료됐거나 스캔되지 않음",
-    "claudeTroubleshootQRDesc": "QR 코드는 약 30초 동안 유효합니다. 커넥터 대화창을 새로 고치고 다시 시도하세요. 스캔하는 동안 휴대폰이 인터넷에 연결되어 있는지 확인하세요.",
+    "claudeTroubleshootQRDesc": "로그인 페이지의 QR 코드는 자동으로 새로 고쳐집니다. 5분 동안 스캔하지 않으면 페이지를 새로 고치거나 다시 연결하세요. 스캔하는 동안 휴대폰이 온라인 상태인지 확인하세요.",
     "claudeTroubleshootDisconnectedTitle": "커넥터에 \"disconnected\"라고 표시됨",
-    "claudeTroubleshootDisconnectedDesc": "Claude.ai에서 커넥터를 열고 Reconnect를 클릭하면 새 QR을 받게 됩니다. 세션은 Telegram → 설정 → 기기에서도 해지할 수 있습니다.",
+    "claudeTroubleshootDisconnectedDesc": "Customize → Connectors에서 커넥터를 열고 다시 연결하세요. 새 QR 코드가 표시됩니다. 세션은 Telegram → 설정 → 기기에서도 종료할 수 있습니다.",
     "claudeTroubleshootChatsTitle": "빈 대화방 목록",
-    "claudeTroubleshootChatsDesc": "Claude가 대화방이 없다고 한다면, Telegram 세션의 재활성화가 필요할 수 있습니다. claude.ai → Settings → Connectors에서 연결을 해제했다가 다시 연결하세요.",
+    "claudeTroubleshootChatsDesc": "Claude가 채팅이 없다고 하면 Telegram 세션을 다시 활성화해야 할 가능성이 높습니다. Customize → Connectors에서 연결을 해제한 후 다시 연결하세요.",
     "chatgptMetaTitle": "ChatGPT 빠른 시작 — Telegram 연결",
-    "chatgptMetaDescription": "Apps Directory를 통해 3단계로 Telegram을 ChatGPT에 연결합니다. Plus, Pro, Team, Enterprise 요금제를 지원합니다.",
+    "chatgptMetaDescription": "스크린샷과 함께 5단계로 Telegram을 ChatGPT에 연결하세요. Plugins에서 사용자 지정 MCP 서버를 추가하고 QR 코드로 로그인합니다.",
     "chatgptHeading": "Telegram을 ChatGPT에 연결",
-    "chatgptIntro": "세 단계. ChatGPT Plus, Pro, Team 또는 Enterprise가 필요합니다(Apps 기능).",
-    "chatgptStep1Title": "Developer Mode 활성화",
-    "chatgptStep1Desc": "ChatGPT Settings → Connectors → Advanced에서 Developer Mode를 켭니다. 이렇게 하면 커스텀 MCP 앱을 추가할 수 있습니다.",
-    "chatgptStep2Title": "앱 URL 추가",
-    "chatgptStep2Desc": "Settings → Connectors → Create에서 I trust this application을 선택하고 아래 URL을 붙여 넣은 다음 Create를 클릭합니다.",
-    "chatgptStep3Title": "OAuth + QR 스캔",
-    "chatgptStep3Desc": "ChatGPT가 OAuth 화면으로 리디렉션합니다. 승인한 다음 Telegram → 설정 → 기기 → 데스크톱 기기 연결로 QR을 스캔합니다. ChatGPT가 다시 돌아오면 앱 사용 준비가 끝납니다.",
+    "chatgptIntro": "약 1분이면 되며 한 번만 설정하면 됩니다. 컴퓨터 브라우저의 chatgpt.com 또는 ChatGPT 데스크톱 앱(아래 단계 참조)에서 서버를 추가하세요. chatgpt.com에서는 사용자 지정 MCP 서버에 유료 플랜이 필요할 수 있으며, 데스크톱 앱은 Free 플랜에서도 작동합니다. Business 및 Enterprise 워크스페이스에서는 관리자만 서버를 추가할 수 있습니다.",
+    "chatgptStep1Title": "Plugins 열기",
+    "chatgptStep1Desc": "컴퓨터 브라우저에서 chatgpt.com/plugins를 열고 로그인하세요. 오른쪽 위의 Add를 클릭한 다음 Add custom MCP server를 클릭하세요.",
+    "chatgptStep2Title": "양식 작성",
+    "chatgptStep2Desc": "Name: Telegram. Server URL: {url}(아래에서 그대로 복사). Authentication: OAuth. 나머지 필드는 그대로 두세요. I understand and want to continue에 체크하고 Create as a plugin을 클릭하세요.",
+    "chatgptStep3Title": "연결",
+    "chatgptStep3Desc": "ChatGPT에 플러그인 관련 안내가 표시됩니다. Connect를 클릭하면 Chatroost 로그인 페이지가 열립니다. 스크린샷에서는 플러그인 이름이 telegram-alex이지만, 실제로는 입력한 이름이 표시됩니다.",
     "chatgptTroubleshootHeading": "문제 해결",
     "chatgptTroubleshootDoubleQRTitle": "QR 코드가 두 개 나타남",
-    "chatgptTroubleshootDoubleQRDesc": "ChatGPT는 첫 연결 시 두 개의 OAuth 플로우를 동시에 여는 경우가 있습니다. 둘 중 어느 QR이든 스캔하세요 — 두 번째 플로우는 자동으로 첫 번째 세션으로 리디렉션됩니다. 중복된 탭은 닫아도 됩니다.",
-    "chatgptTroubleshootLinkNotFoundTitle": "재시작 후 \"Link not found\"",
-    "chatgptTroubleshootLinkNotFoundDesc": "ChatGPT는 서버 재시작 후 자동으로 다시 연결하지 않습니다. SSE 스트림을 다시 설정하려면 ChatGPT Settings → Apps에서 앱의 연결을 해제했다가 다시 연결하세요.",
+    "chatgptTroubleshootDoubleQRDesc": "처음 연결할 때 ChatGPT가 로그인 탭을 두 개 여는 경우가 있습니다. 아무 QR 코드나 스캔하고 다른 탭은 닫으세요.",
+    "chatgptTroubleshootLinkNotFoundTitle": "나중에 \"Link not found\" 표시",
+    "chatgptTroubleshootLinkNotFoundDesc": "저희 서버가 재시작된 후 ChatGPT가 항상 다시 연결되지는 않습니다. chatgpt.com/plugins를 열고 Telegram 연결을 해제한 다음 다시 연결하세요.",
     "urlLabel": "커넥터 URL",
     "copyLabel": "복사",
     "copiedLabel": "복사됨!",
     "backToOverview": "빠른 시작으로 돌아가기",
     "oauthDocsHint": "자체 MCP 클라이언트를 만들고 계신가요?",
-    "oauthDocsLink": "개발자용 OAuth 참조 문서 보기 →"
+    "oauthDocsLink": "개발자용 OAuth 참조 문서 보기 →",
+    "chatgptStep1ImageAlt": "Add 메뉴가 열려 있고 Add custom MCP server 항목이 보이는 ChatGPT Plugins 페이지",
+    "chatgptStep2ImageAlt": "작성된 Add custom MCP server 양식: 이름 Telegram, 서버 URL, OAuth 인증",
+    "chatgptStep3ImageAlt": "Connect 버튼이 있는 ChatGPT 안내",
+    "chatgptStep4Title": "QR 코드로 로그인",
+    "chatgptStep4Desc": "휴대폰에서 Telegram → 설정 → 기기 → 데스크톱 기기 연결을 열고 페이지의 QR 코드를 스캔하세요. 클라우드 비밀번호(2단계 인증)를 사용 중이라면 페이지에서 입력하세요. 그러면 ChatGPT로 다시 돌아갑니다.",
+    "chatgptStep4ImageAlt": "QR 코드가 있는 Chatroost 로그인 페이지(스크린샷에서는 흐리게 처리됨)",
+    "chatgptStep5Title": "채팅에서 사용해 보기",
+    "chatgptStep5Desc": "새 채팅을 시작하고 @를 입력한 뒤 Telegram을 선택하세요. 그다음 예를 들어 “최근 Telegram 채팅 10개를 보여 줘”라고 물어보세요.",
+    "chatgptDesktopHeading": "ChatGPT 데스크톱 앱에서",
+    "chatgptDesktopIntro": "Free 플랜을 포함해 Windows용 ChatGPT 앱에서 확인했습니다. 앱은 자체 서버 목록을 따로 관리하므로, chatgpt.com에서 이미 서버를 추가했더라도 여기에서 다시 추가하세요.",
+    "chatgptDesktopStep1Title": "Plugins 열기",
+    "chatgptDesktopStep1Desc": "ChatGPT 앱에서 Settings → Plugins를 열고 Add를 클릭한 다음 Add MCP server를 클릭하세요.",
+    "chatgptDesktopStep2Title": "양식 작성",
+    "chatgptDesktopStep2Desc": "Type: Streamable HTTP. URL: {url}. Save를 클릭하세요.",
+    "chatgptDesktopStep3Title": "인증",
+    "chatgptDesktopStep3Desc": "MCPs 탭을 열고 서버를 찾아 Authenticate를 클릭하세요. 브라우저에서 Chatroost 로그인 페이지가 열립니다. 이 페이지에는 앱 이름이 \"Codex\"로 표시되는데, 정상입니다. ChatGPT 데스크톱 앱은 이 이름으로 로그인합니다.",
+    "chatgptDesktopStep4Title": "QR 코드 스캔",
+    "chatgptDesktopStep4Desc": "휴대폰에서 Telegram → 설정 → 기기 → 데스크톱 기기 연결을 열고 QR 코드를 스캔하세요. 클라우드 비밀번호를 사용 중이라면 페이지에서 입력하세요.",
+    "chatgptDesktopStep5Title": "Work 모드에서 사용",
+    "chatgptDesktopStep5Desc": "앱을 Work 모드로 전환하고 예를 들어 이렇게 요청하세요: \"최근 Telegram 채팅 10개를 보여 줘\". Chat 모드에서는 Telegram 도구를 사용할 수 없습니다. 앱에 이 서버가 컨텍스트의 큰 부분을 차지한다고 표시될 수 있습니다. Chatroost의 모든 도구를 한 번에 추가하기 때문이며, 정상입니다.",
+    "chatgptLegacyHeading": "Plugins 섹션이 없나요?",
+    "chatgptLegacyDesc": "일부 계정에는 아직 이전 메뉴가 있습니다. Settings → Apps(또는 Connectors) → Advanced settings에서 Developer mode를 켜고 Create를 클릭하세요. 같은 이름, 주소, OAuth를 입력하고 I trust this application에 체크한 뒤 Create를 클릭하세요.",
+    "chatgptTroubleshootWrongUrlTitle": "생성 또는 연결 시 오류",
+    "chatgptTroubleshootWrongUrlDesc": "서버 주소를 확인하세요. 정확히 {url}이어야 합니다. 잘못된 주소로 만든 플러그인을 삭제하고 다시 추가하세요.",
+    "chatgptTroubleshootAppTitle": "ChatGPT 앱에 Telegram이 표시되지 않음",
+    "chatgptTroubleshootAppDesc": "chatgpt.com에서 추가한 서버가 데스크톱 앱에 표시되지 않을 수 있습니다. 앱에서 직접 추가하세요: Settings → Plugins → Add → Add MCP server(위의 데스크톱 앱 단계 참조). 앱에서 Telegram 도구는 Chat 모드가 아닌 Work 모드에서 작동합니다."
   },
   "oauthDocs": {
     "metaTitle": "OAuth 개발자 레퍼런스",
@@ -314,12 +338,12 @@
     "pkceHeading": "PKCE는 필수입니다",
     "pkceDesc": "모든 authorize 요청에 code_challenge_method=S256이 필요합니다. Plain method는 거부됩니다. code_challenge를 완전히 건너뛰면 /token 교환이 code_verifier 검증에서 실패합니다.",
     "tokenLifetimeHeading": "토큰 수명",
-    "tokenLifetimeDesc": "access_token TTL은 의도적으로 길게 설정되어 있습니다 (10년). 일부 MCP 클라이언트가 refresh_token을 안정적으로 유지하지 못하기 때문입니다. refresh_token도 함께 발급되며 refresh마다 로테이션됩니다 (RFC 6819 §5.2.2.3). 사용자는 언제든지 /my/sessions에서 모든 토큰을 취소하거나 Telegram에서 로그아웃할 수 있습니다. 또한 명시적으로 POST /oauth/revoke (RFC 7009)를 호출하여 세션을 종료할 수도 있습니다.",
+    "tokenLifetimeDesc": "일부 MCP 클라이언트가 refresh_token을 안정적으로 보관하지 못하기 때문에 access_token TTL은 의도적으로 길게(10년) 설정되어 있습니다. refresh_token도 발급되며 갱신할 때마다 교체됩니다(RFC 6819 §5.2.2.3). 클라이언트는 /oauth/revoke(RFC 7009)에 POST 요청을 보내 세션을 종료할 수 있습니다. 사용자는 언제든지 Telegram → 설정 → 기기에서 세션을 종료할 수 있으며, 그러면 서버가 세션을 삭제하고 해당 사용자의 모든 토큰을 무효화합니다.",
     "troubleshootHeading": "일반적인 오류",
     "troubleshootInvalidRedirectTitle": "/oauth/authorize에서 HTTP 400 \"Invalid redirect_uri\"",
     "troubleshootInvalidRedirectDesc": "redirect_uri 쿼리 파라미터가 이 client_id에 등록된 어떤 URI와도 일치하지 않습니다. loopback 클라이언트의 경우: scheme + host + path + query가 정확히 일치하는지 확인하세요 (포트만 유연합니다). HTTPS 클라이언트의 경우: 바이트 단위의 완전한 일치가 필요합니다 — 끝의 슬래시와 URL 인코딩 차이를 주의하세요.",
     "troubleshootUnknownClientTitle": "HTTP 400 \"Unknown client\"",
-    "troubleshootUnknownClientDesc": "client_id가 우리 데이터베이스에 존재하지 않습니다. /oauth/register 단계를 건너뛰었거나, client_id를 저장하기 전에 등록 응답이 손실되었거나, 사용자가 /my/clients를 통해 클라이언트를 취소한 경우입니다.",
+    "troubleshootUnknownClientDesc": "client_id가 당사 데이터베이스에 존재하지 않습니다. /oauth/register 단계를 건너뛰었거나 client_id를 저장하기 전에 등록 응답이 유실되었습니다. 클라이언트를 다시 등록하세요.",
     "troubleshootNeedsAuthTitle": "클라이언트가 \"Needs Auth\"를 반복적으로 표시함",
     "troubleshootNeedsAuthDesc": "클라이언트가 access_token은 유지하지만 refresh_token은 유지하지 않는다면, access_token이 만료될 때 이런 현상을 보게 됩니다. 우리의 access 토큰은 이를 완화하기 위해 특별히 10년 TTL을 갖지만, 클라이언트가 더 짧은 기간에 토큰을 만료시킨다면 refresh_token을 유지하거나 필요할 때 /oauth/revoke + 재인증을 호출해야 합니다.",
     "testedClientsHeading": "테스트된 클라이언트",
@@ -392,9 +416,9 @@
       "step2Title": "내 스토리를 본 사람 확인하기",
       "step2Desc": "이렇게 말하세요: \"최근 스토리의 시청자 목록을 보여 줘.\" AI가 telegram-get-story-views를 호출하고 시청자의 리액션 이모지(있는 경우)와 시청 날짜, 그리고 조회 수·전달 수·리액션 수의 합계를 반환합니다. 참고: Premium이 아닌 계정에서는 전체 시청자 목록을 받지 못할 수 있으며, 매우 오래된 스토리는 시청자 데이터를 잃었을 수 있습니다.",
       "step3Title": "새 스토리 게시하기",
-      "step3Desc": "먼저 이미지나 짧은 비디오를 업로드합니다(mcp-telegram.com/my/upload를 열고 파일을 드롭한 후 uploadId를 복사). 또는 클라우드가 가져올 수 있는 https:// URL을 전달합니다. 그런 다음 이렇게 말하세요: \"이 uploadId에서 내 프로필에 새 스토리를 게시해 줘.\" AI가 telegram-send-story를 호출합니다. 개인정보 설정(모두 / 연락처 / 친한 친구)은 명시적으로 전달됩니다.",
+      "step3Desc": "먼저 이미지나 짧은 동영상을 업로드하거나({uploadsUrl}을(를) 열고 QR 스캔으로 로그인한 뒤 파일을 끌어다 놓고 uploadId를 복사) 클라우드가 가져올 수 있는 https:// URL을 전달하세요. 그런 다음 이렇게 말하세요: \"이 uploadId로 내 프로필에 새 스토리를 올려 줘.\" AI가 telegram-send-story를 호출합니다. 공개 범위 규칙(모든 사람 / 연락처 / 친한 친구)은 명시적으로 전달됩니다.",
       "step4Title": "하이라이트 고정하기 또는 캡션 편집하기",
-      "step4Desc": "이렇게 말하세요: \"스토리 12345를 내 프로필에 고정해 줘.\" AI가 telegram-toggle-story-pinned를 호출합니다(최대 3개까지 고정 가능). 캡션을 편집하려면: \"스토리 12345의 캡션을 'New caption'으로 변경해 줘\" — AI가 telegram-edit-story를 호출합니다. 클라우드에서는 미디어 파일 교체가 지원되지 않습니다. 대신 새 스토리를 게시하십시오.",
+      "step4Desc": "이렇게 말하세요: \"스토리 12345를 내 프로필에 추가해 줘.\" AI가 telegram-toggle-story-pinned를 호출합니다. 프로필 맨 위에 표시하려면 \"스토리 12345를 맨 위에 고정해 줘\"라고 말하세요. AI가 telegram-toggle-story-pinned-to-top을 호출합니다(Telegram에서는 맨 위에 최대 3개의 스토리를 둘 수 있습니다). 캡션을 수정하려면 \"스토리 12345의 캡션을 '새 캡션'으로 바꿔 줘\"라고 말하세요. AI가 telegram-edit-story를 호출합니다. 클라우드에서는 미디어 파일 교체를 지원하지 않으므로 새 스토리를 올리세요.",
       "promptsHeading": "다음 프롬프트를 시도해 보세요",
       "prompt1": "연락처의 활성 스토리를 보여 주고 소리 내어 읽어 줘",
       "prompt2": "내 마지막 스토리를 누가 봤어? 리액션 이모지로 시청자를 그룹화해 줘.",
@@ -412,11 +436,11 @@
       "heading": "Telegram에 파일과 음성 보내기",
       "intro": "문서, 사진, 음성 메모, 영상 메모, 앨범, 심지어 스토리와 새 프로필 사진까지 — 바이트가 첨부된 모든 것. AI가 여러분을 대신해 보냅니다. 한 번 업로드한 파일에서, 또는 공개 https:// URL에서 직접 보낼 수 있습니다.",
       "step1Title": "바이트를 가져올 방법 선택하기",
-      "step1Desc": "두 가지 방법: (1) mcp-telegram.com/my/upload에서 파일을 한 번 업로드하고 반환된 uploadId를 복사하여 프롬프트에서 참조; 또는 (2) AI에게 파일을 가리키는 https:// URL을 제공 — 클라우드가 가져옵니다(SSRF 보호 포함, 로컬/내부 주소는 차단됩니다). 최대 파일 크기는 약 50 MB입니다.",
+      "step1Desc": "두 가지 방법이 있습니다: (1) 브라우저에서 {uploadsUrl}에 파일을 업로드하고(QR 스캔으로 로그인) uploadId를 복사해 프롬프트에서 참조하거나, (2) 파일을 가리키는 https:// URL을 AI에 제공합니다. 클라우드는 SSRF 보호를 적용해 파일을 가져오므로 로컬 및 내부 주소는 차단됩니다. 브라우저 업로드는 최대 50MB까지 가능합니다. URL로 가져오는 파일은 해당 서버가 파일 크기를 알려 주는 경우 최대 2000MB, 그렇지 않으면 약 50MB까지 가능합니다. 셸 명령을 실행할 수 있는 에이전트는 최대 2000MB 파일용 일회용 업로드 링크(telegram-create-upload-link)를 요청할 수도 있습니다.",
       "step2Title": "단일 파일 또는 음성 메모 보내기",
       "step2Desc": "이렇게 말하세요: \"이 PDF를 @friend에게 보내 줘\"와 함께 uploadId 또는 URL을 첨부합니다. AI가 telegram-send-file을 호출합니다. 음성 메시지(OGG/Opus 권장, M4A/MP3도 작동)에는 telegram-send-voice를, 둥근 영상 메시지에는 telegram-send-video-note를 사용하십시오.",
-      "step3Title": "사진이나 비디오 1~10개의 앨범 보내기",
-      "step3Desc": "이렇게 말하세요: \"이 5장의 사진을 캡션과 함께 앨범으로 가족 채팅에 보내 줘.\" AI가 telegram-send-album을 호출합니다. 각 항목에는 고유한 uploadId-또는-URL과 선택적 캡션이 있습니다. Telegram에서는 첫 번째 항목의 캡션이 앨범 캡션으로 표시됩니다.",
+      "step3Title": "파일 2-10개를 앨범으로 보내기",
+      "step3Desc": "이렇게 말하세요: \"이 사진 5장을 캡션과 함께 앨범으로 가족 채팅에 보내 줘.\" AI가 telegram-send-album을 호출합니다. 각 항목에는 고유한 uploadId 또는 URL과 선택적 캡션이 지정되며, 압축된 사진이 아닌 파일로 전송됩니다. Telegram에서는 첫 번째 항목의 캡션이 앨범 캡션으로 표시됩니다.",
       "step4Title": "새 프로필 사진 설정하기",
       "step4Desc": "이렇게 말하세요: \"이것을 내 Telegram 프로필 사진으로 설정해 줘\"와 함께 uploadId 또는 URL을 첨부합니다. AI가 telegram-set-profile-photo를 호출합니다. 이미지와 짧은 MP4 모두 작동합니다. 계정이 비공개일 때 표시될 사진을 설정하려면 fallback:true를 사용하십시오.",
       "promptsHeading": "다음 프롬프트를 시도해 보세요",
@@ -425,11 +449,11 @@
       "prompt3": "uploadId abc123에서 새 프로필 사진을 설정해 줘",
       "troubleshootHeading": "문제 해결",
       "troubleshoot1Title": "URL 가져오기가 \"address not allowed\"로 실패함",
-      "troubleshoot1Desc": "SSRF 가드가 사설, 링크 로컬, 루프백 또는 메타데이터 IP 주소로 해석되는 URL을 차단합니다. 공개된 https:// URL을 사용하거나, /my/upload를 통해 파일을 먼저 업로드하고 uploadId를 참조하십시오.",
+      "troubleshoot1Desc": "SSRF 보호 기능은 사설, 링크 로컬, 루프백 또는 메타데이터 IP 주소로 확인되는 URL을 차단합니다. 공개 https:// URL을 사용하거나, 먼저 {uploadsUrl}에서 파일을 업로드한 뒤 uploadId를 참조하세요.",
       "troubleshoot2Title": "파일이 너무 큼",
-      "troubleshoot2Desc": "클라우드 업로드는 약 50 MB로 제한됩니다. 더 큰 파일은 공개 서버에 호스팅하고 https:// URL을 전달하십시오 — Telegram 자체는 최대 2 GB를 지원하며, 클라우드 제한은 업로드 단계에만 적용됩니다.",
+      "troubleshoot2Desc": "브라우저 업로드는 최대 50MB로 제한됩니다. 더 큰 파일은 서버가 파일 크기를 알려 주는 공개 https:// URL을 전달하거나 일회용 업로드 링크(telegram-create-upload-link)를 요청하세요. 두 방법 모두 최대 2000MB까지 가능하며, 이는 Telegram 자체 한도이기도 합니다.",
       "troubleshoot3Title": "uploadId가 만료되었거나 찾을 수 없음",
-      "troubleshoot3Desc": "보류 중인 업로드는 /my/upload 이후 짧은 시간 동안만 유지됩니다. 사용하는 데 너무 오래 걸렸다면 다시 업로드하고 새 uploadId를 사용하십시오."
+      "troubleshoot3Desc": "업로드한 파일은 도구가 전송할 때까지 15분 동안 보관됩니다. 만료되었다면 파일을 다시 업로드하고 새 uploadId를 사용하세요."
     }
   },
   "consent": {
@@ -443,7 +467,7 @@
     "title": "개인정보 처리방침",
     "metaDescription": "{brand} 호스팅 Telegram MCP 커넥터에 대한 개인정보 처리방침입니다.",
     "lastUpdated": "마지막 업데이트: {date}",
-    "updatedDate": "2026년 9월 7일",
+    "updatedDate": "2026년 12월 10일",
     "overview": {
       "heading": "개요",
       "body": "{brand}(<host>{hostLabel}</host>)는 AI 어시스턴트(Claude, ChatGPT)가 MCP 프로토콜을 통해 사용자의 Telegram 계정에 접근할 수 있도록 하는 호스팅형 커넥터입니다. 저희는 사용자의 개인정보를 중요하게 생각합니다. 이 정책은 커넥터가 접근할 수 있는 항목, 저희가 저장하는 항목, 그리고 사용자의 권리를 설명합니다."
@@ -492,6 +516,10 @@
         "3": {
           "term": "되돌릴 수 없는 작업의 감사 기록",
           "desc": "되돌릴 수 없는 작업을 활성화하면 모든 시도가 기록됩니다: 도구 이름, 결과, 그리고 최대 200자의 인수 요약이며, 여기에는 채팅 식별자와 메시지의 첫 부분 문자가 포함될 수 있습니다. 전체 기록은 사용자 계정에서 확인할 수 있으며, 90일 후 삭제됩니다."
+        },
+        "4": {
+          "term": "전송하려고 업로드한 파일",
+          "desc": "브라우저나 일회용 업로드 링크로 업로드한 파일은 사용자 본인 계정의 업로드로서 Telegram으로 바로 스트리밍되며, 저희 디스크에는 기록되지 않습니다. 저희 서버는 도구가 해당 파일을 전송할 때까지 최대 15분 동안 Telegram이 제공하는 해당 파일의 참조만 메모리에 보관합니다."
         }
       }
     },
@@ -531,7 +559,7 @@
       "items": {
         "0": {
           "term": "세션 토큰",
-          "desc": "연결을 해제하거나 일정 기간 비활성 상태가 되면 삭제됩니다."
+          "desc": "연결이 유지되는 동안 보관되며, 비활성 시간 제한은 없습니다. 연결을 해제하면 삭제됩니다(사용자의 권리 참조)."
         },
         "1": {
           "term": "사용 로그",
@@ -560,15 +588,15 @@
       "items": {
         "0": {
           "term": "언제든지 연결 해제",
-          "desc": "Claude/ChatGPT 설정에서 커넥터를 제거하세요. 사용자의 세션이 즉시 삭제됩니다."
+          "desc": "Telegram → 설정 → 기기에서 세션을 종료하세요: 접근은 즉시 중단되며, 당사 서버는 종료된 세션을 다음에 확인할 때 저장된 세션과 해당 토큰을 삭제합니다. Claude 또는 ChatGPT에서 커넥터를 제거하면 클라이언트가 당사 서버에 알리는 경우 즉시 삭제되지만, 모든 클라이언트가 이를 알리는 것은 아닙니다."
         },
         "1": {
           "term": "데이터 삭제",
-          "desc": "저장된 모든 데이터의 완전한 삭제를 요청하려면 저희에게 문의하세요."
+          "desc": "저장된 데이터의 완전한 삭제를 요청하려면 비공개로 연락해 주세요(아래 문의 참조). 공개 GitHub 이슈에는 개인 정보를 게시하지 마세요."
         },
         "2": {
           "term": "셀프 호스팅 옵션",
-          "desc": "<repo>오픈소스 버전</repo>을 사용하면 모든 것을 사용자 본인의 기기에서 실행할 수 있으며, 데이터가 기기를 벗어나지 않습니다."
+          "desc": "<repo>오픈 소스 버전</repo>을 사용해 자신의 컴퓨터에서 서버를 실행하면 Telegram과 AI 클라이언트 사이에 제3자 서버가 없습니다. 이 경우에도 데이터는 Telegram과 AI 클라이언트 제공업체로 전송됩니다."
         }
       }
     },
@@ -588,7 +616,7 @@
     "metaDescription": "{brand}는 Telegram의 비공식 클라이언트입니다. 각 사용자는 Telegram의 공개 API를 통해 자신의 계정에 로그인합니다. 이 페이지에서는 {brand}가 API에 더하는 기능과 서드파티 앱에 관한 Telegram의 규칙을 준수하는 방식을 설명합니다.",
     "title": "{brand}가 Telegram에 접근하는 방식",
     "lastUpdated": "최종 업데이트: {date}",
-    "updatedDate": "2026년 9월 30일",
+    "updatedDate": "2026년 12월 10일",
     "intro": "{brand}는 Telegram의 비공식 클라이언트입니다. 봇이 아니며 Telegram을 스크래핑하지 않습니다. 각 사용자는 자신의 Telegram 계정에 로그인하고, 사용자가 연결한 어시스턴트는 해당 계정으로만 작업합니다. 이 페이지에서는 접근 방식, {brand}가 Telegram API에 더하는 기능, 그리고 서드파티 앱에 관한 Telegram의 규칙을 준수하는 방식을 설명합니다.",
     "access": {
       "heading": "접근 방식",
@@ -620,11 +648,11 @@
         },
         "1": {
           "term": "되돌릴 수 없는 작업은 기본적으로 꺼짐",
-          "desc": "메시지 삭제, 그룹 나가기, 멤버 차단 및 이와 유사한 작업은 설정에서 사용자가 켜기 전까지 꺼져 있습니다. 켠 후에도 하루 20회로 제한되며, 모든 시도는 사용자가 열람할 수 있는 로그에 기록됩니다."
+          "desc": "메시지 삭제, 그룹 나가기, 멤버 차단 및 이와 유사한 작업은 <settings>계정 설정</settings>(QR 스캔으로 로그인)에서 직접 켜기 전까지 꺼져 있습니다. 켜더라도 하루 20회로 제한되며, 모든 시도는 직접 확인할 수 있는 <audit>로그</audit>에 기록됩니다."
         },
         "2": {
           "term": "전송 전 확인",
-          "desc": "Claude 및 ChatGPT용 {brand} 스킬은 어시스턴트가 메시지를 보내기 전에 정확한 텍스트와 수신자를 사용자에게 보여 주고 사용자의 승인을 기다리도록 지시합니다."
+          "desc": "AI 클라이언트는 무언가를 변경하는 도구가 실행되기 전에 확인을 요청합니다. {brand}를 ChatGPT 플러그인 디렉터리에서 설치한 경우, 해당 스킬은 또한 어시스턴트에게 정확한 텍스트와 수신자를 보여 주고 전송 전에 사용자의 승인을 기다리도록 지시합니다. URL로 서버를 추가한 경우에는 AI 클라이언트 자체의 확인 절차가 적용됩니다."
         },
         "3": {
           "term": "계정을 보호하는 제한",
@@ -673,5 +701,60 @@
     "title": "페이지를 찾을 수 없습니다",
     "desc": "종이비행기와 함께 날아간 것 같아요. URL을 확인하거나 홈에서 다시 시작하세요.",
     "home": "홈으로"
+  },
+  "termsPage": {
+    "title": "이용약관",
+    "metaDescription": "{brand} 호스팅 Telegram MCP 커넥터의 이용약관입니다.",
+    "lastUpdated": "최종 업데이트: {date}",
+    "updatedDate": "2026년 12월 10일",
+    "translationNote": "이 문서는 번역본입니다. <en>영문판</en>과 내용이 다를 경우 영문판이 적용됩니다.",
+    "s1": {
+      "heading": "1. 서비스 설명",
+      "body": "{brand}(<host>{hostLabel}</host>)는 AI 어시스턴트(Claude, ChatGPT 및 기타 MCP 클라이언트)가 MCP 프로토콜을 통해 사용자의 Telegram 계정을 다룰 수 있게 해 주는 무료 호스팅 커넥터입니다. 사용자의 요청에 따라 어시스턴트는 메시지, 채팅, 연락처를 읽고 검색할 수 있으며, 계정에서 메시지와 파일 전송, 반응 남기기, 보낸 메시지 수정, 채팅 관리 같은 작업을 수행할 수 있습니다. 되돌릴 수 없는 작업(메시지 삭제, 멤버 차단, 그룹 나가기 등)은 사용자가 계정 설정에서 직접 켜기 전까지 꺼져 있습니다."
+    },
+    "s2": {
+      "heading": "2. 약관 동의",
+      "body": "Telegram 계정을 {brand}에 연결하면 본 약관에 동의하게 됩니다. 동의하지 않는 경우 즉시 서비스 연결을 해제하세요."
+    },
+    "s3": {
+      "heading": "3. 사용자 계정",
+      "items": {
+        "0": "서비스를 이용하려면 유효한 Telegram 계정이 있어야 합니다.",
+        "1": "Telegram 계정의 보안을 유지할 책임은 사용자에게 있습니다.",
+        "2": "연결은 사용자가 종료할 때까지 활성 상태로 유지됩니다. 언제든지 Telegram → 설정 → 기기에서 연결을 해제할 수 있습니다."
+      }
+    },
+    "s4": {
+      "heading": "4. 허용되는 사용",
+      "body": "{brand}는 개인적이고 합법적인 목적으로 사용할 수 있습니다: 자신의 채팅 읽기 및 검색, 연락처 접근, AI 어시스턴트를 통한 메시지 전송 및 계정 내 기타 작업 수행. 어시스턴트가 사용자를 대신해 보내거나 수행하는 내용에 대한 책임은 사용자에게 있으므로, 각 작업을 승인하기 전에 확인하세요. 스팸 발송, Telegram 서비스 약관 위반, 타인 괴롭힘, 본인 소유가 아닌 계정 접근에 이 서비스를 사용해서는 안 됩니다."
+    },
+    "s5": {
+      "heading": "5. 사용 한도",
+      "body": "호스팅 서비스는 공정 사용 한도 내에서 무료입니다: 사용자당 하루 최대 {calls, number}회의 도구 호출, 하루 최대 {destructive}회의 되돌릴 수 없는 작업. 한도는 00:00 UTC에 초기화됩니다. 모든 사용자가 서비스를 계속 이용할 수 있도록 당사는 이 한도를 변경할 수 있습니다. 직접 호스팅하는 서버에는 사용자가 설정한 한도가 적용됩니다."
+    },
+    "s6": {
+      "heading": "6. 데이터 및 개인정보",
+      "body": "사용자의 데이터는 <privacy>개인정보 처리방침</privacy>에 설명된 대로 처리됩니다. 메시지 내용은 당사 서버를 거치지만, 되돌릴 수 없는 작업의 감사 기록에 보관되는 짧은 인수 요약을 제외하고는 저장되거나 로그에 기록되지 않습니다. 세션 토큰은 암호화되며 연결을 해제하면 삭제됩니다."
+    },
+    "s7": {
+      "heading": "7. 서비스 가용성",
+      "body": "{brand}는 어떠한 보증도 없이 \"있는 그대로\" 제공됩니다. 호스팅 인스턴스는 1인 개발자가 여가 시간에 관리하며 최선의 노력 방식으로 운영됩니다: SLA가 없으며 중단 없는 서비스를 보장하지 않습니다. 당사는 합리적인 사전 고지를 거쳐 언제든지 호스팅 서비스를 변경, 일시 중지 또는 중단할 수 있습니다. 더 강력한 보장이 필요하다면 오픈 소스 코드를 직접 호스팅하세요."
+    },
+    "s8": {
+      "heading": "8. 책임의 제한",
+      "body": "법률이 허용하는 최대 범위 내에서 {brand} 및 그 운영자는 서비스 사용으로 인해 발생하는 간접적, 부수적 또는 결과적 손해에 대해 책임을 지지 않으며, 여기에는 AI 어시스턴트가 사용자 계정에서 보내는 메시지나 수행하는 작업으로 인한 손해가 포함됩니다."
+    },
+    "s9": {
+      "heading": "9. 오픈 소스",
+      "body": "서버는 MIT 라이선스에 따라 <repo>{repoLabel}</repo>에 오픈 소스로 공개되어 있습니다. 데이터를 완전히 통제하려면 서버를 직접 호스팅할 수 있습니다."
+    },
+    "s10": {
+      "heading": "10. 변경",
+      "body": "당사는 수시로 본 약관을 업데이트할 수 있습니다. 변경 후에도 서비스를 계속 이용하면 변경 사항에 동의한 것으로 간주됩니다. 중요한 변경 사항은 웹사이트를 통해 알려 드립니다."
+    },
+    "s11": {
+      "heading": "11. 문의",
+      "body": "본 약관에 대해 궁금한 점이 있으신가요? <issues>{issuesLabel}</issues>를 통해 문의하세요"
+    }
   }
 }

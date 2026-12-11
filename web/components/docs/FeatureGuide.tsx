@@ -12,6 +12,7 @@ import s from "@/app/[locale]/doc.module.css";
 import { StepCard, Stepper } from "@/components/docs/StepCard";
 import { Troubleshooting } from "@/components/docs/Troubleshooting";
 import { Link } from "@/i18n/navigation";
+import { accountUrls } from "@/lib/config";
 
 type Props = {
   slug: "multiAccount" | "stories" | "uploads";
@@ -21,6 +22,8 @@ type Props = {
 
 export function FeatureGuide({ slug, stepCount, troubleshootCount }: Props) {
   const t = useTranslations(`featureGuides.${slug}`);
+  // Shared values for guide strings that point at the upload page.
+  const values = { uploadsUrl: accountUrls.uploads };
 
   return (
     <main className={s.container}>
@@ -37,7 +40,7 @@ export function FeatureGuide({ slug, stepCount, troubleshootCount }: Props) {
             key={n}
             num={n}
             title={t(`step${n}Title` as "step1Title")}
-            description={t(`step${n}Desc` as "step1Desc")}
+            description={t(`step${n}Desc` as "step1Desc", values)}
           />
         ))}
       </Stepper>
@@ -53,7 +56,7 @@ export function FeatureGuide({ slug, stepCount, troubleshootCount }: Props) {
       <Troubleshooting
         items={Array.from({ length: troubleshootCount }, (_, i) => i + 1).map((n) => ({
           title: t(`troubleshoot${n}Title` as "troubleshoot1Title"),
-          body: t(`troubleshoot${n}Desc` as "troubleshoot1Desc"),
+          body: t(`troubleshoot${n}Desc` as "troubleshoot1Desc", values),
         }))}
       />
     </main>
