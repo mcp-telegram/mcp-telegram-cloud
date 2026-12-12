@@ -7,6 +7,88 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.68.11] - 2026-12-12
+
+### Added
+
+- **Video walkthrough for the ChatGPT desktop app.** The ChatGPT guide shows
+  a 5-minute video (Windows, Free plan) above the desktop app steps, in every
+  site language. Subtitles switch on in the page language when the video has
+  them (Spanish, Portuguese, German, French, Hindi, Indonesian, Russian,
+  Japanese).
+- The page shows a preview image from our own site and loads nothing from
+  YouTube until you press play; the player then loads from
+  youtube-nocookie.com. The Privacy Policy describes this under "Embedded
+  videos".
+
+## [2.68.6] - 2026-12-10
+
+### Changed
+
+- **The website now matches what the service does.** The Terms no longer
+  call the service read-only, describe sending and other actions, and list
+  the daily limits (5,000 tool calls, 20 irreversible actions). The FAQ and
+  the Privacy Policy say that a connection stays active until you end it in
+  Telegram → Settings → Devices, with no inactivity timeout, and that
+  editing a sent message needs your client's confirmation, not the opt-in.
+- The Terms are translated into all site languages; the English text applies.
+- Guides link to the real account pages (`/my/uploads`, `/my/settings`,
+  `/my/audit`) instead of addresses that answered 404, state the actual
+  upload limits (50 MB in the browser, up to 2000 MB from a URL or an upload
+  link) and albums of 2-10 files.
+- The ChatGPT guide covers the ChatGPT desktop app, which also works on the
+  Free plan; the Claude guide follows the current Customize → Connectors menu.
+- FAQ and troubleshooting answers are part of the page HTML, so search
+  engines and text readers see them.
+
+## [2.68.5] - 2026-12-10
+
+- Your linked device in Telegram → Settings → Devices is called
+  "Chatroost <version>", and older sessions pick up the name on their next
+  connection. `telegram-create-group` reports users who could not be invited.
+
+## [2.68.3] - 2026-12-10
+
+- On restart the server waits up to a minute for running tool calls to finish
+  before it stops, instead of being killed mid-call; idle streams are closed
+  once tools settle.
+
+## [2.68.0] - [2.68.1] - 2026-11-26
+
+- `telegram-add-contact` works with a username or user ID, no phone number
+  needed, and refuses contacts you already have.
+
+## [2.67.0] - [2.67.2] - 2026-11-17 / 2026-11-18
+
+- Media downloads and uploads stream through the server without being
+  stored. Agents can get one-time download links and one-time upload links
+  (`telegram-create-upload-link`) for files up to 2000 MB.
+- Busy sessions queue requests instead of failing, and errors carry codes.
+
+## [2.66.0] - 2026-11-17
+
+- Show folder contents, add or remove chats in a folder, rename and delete
+  contacts.
+
+## [2.64.0] - [2.65.0] - 2026-10-26 / 2026-11-06
+
+- Tool labels match their real effect: sends and overwrites are marked as
+  changing something, so AI clients ask you before they run. Precise
+  location, phone numbers and birth dates are only returned when you turn
+  them on.
+- Security fixes (2.64.5-2.64.7): sessions are bound to Telegram ids,
+  stricter token and sign-in handling, rate limits on unissued tokens.
+
+## [2.63.0] - 2026-10-09
+
+- Hard-to-undo edits (editing a message, a group, a folder or your profile)
+  ask your AI client to confirm and no longer need the irreversible-actions
+  opt-in.
+
+## [2.62.0] - 2026-09-30
+
+- New page "How we access Telegram" in 20 languages.
+
 ## [2.60.0] — 2026-09-21
 
 ### Added

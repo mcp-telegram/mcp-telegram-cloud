@@ -1,8 +1,9 @@
 /** RSC-rendered numbered step card. Used in Quickstart guides.
  *
- * `image` is optional — Phase 3 ships without screenshots; once the user
- * captures Claude.ai/ChatGPT UI screenshots into `web/public/docs/` we
- * pass the src here. Until then the placeholder slot is empty. */
+ * `image` is optional: screenshots live in `web/public/docs/`. Retina
+ * captures should pass `imageWidth`/`imageHeight` (half the natural pixel size):
+ * a narrow dialog is not stretched to the full column, and the space is reserved
+ * before the lazy image loads. */
 
 import type { ReactNode } from "react";
 import s from "./StepCard.module.css";
@@ -13,6 +14,8 @@ type Props = {
   description: string;
   image?: string;
   imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   children?: ReactNode;
 };
 
@@ -22,7 +25,7 @@ export function Stepper({ children }: { children: ReactNode }) {
   return <div className={s.stepper}>{children}</div>;
 }
 
-export function StepCard({ num, title, description, image, imageAlt, children }: Props) {
+export function StepCard({ num, title, description, image, imageAlt, imageWidth, imageHeight, children }: Props) {
   return (
     <div className={s.card}>
       <div className={s.num}>{num}</div>
@@ -32,7 +35,14 @@ export function StepCard({ num, title, description, image, imageAlt, children }:
         {children}
         {image ? (
           // biome-ignore lint/performance/noImgElement: served from /public/docs/, no domain optimisation needed.
-          <img className={s.image} src={image} alt={imageAlt ?? title} loading="lazy" />
+          <img
+            className={s.image}
+            src={image}
+            alt={imageAlt ?? title}
+            width={imageWidth}
+            height={imageHeight}
+            loading="lazy"
+          />
         ) : null}
       </div>
     </div>

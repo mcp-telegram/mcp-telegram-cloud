@@ -72,7 +72,7 @@ export const STORIES_TOOLS: ToolDefinition[] = [
   {
     name: "telegram-get-peer-stories",
     description:
-      "Fetch currently active stories posted by a specific peer (user/channel). Returns compact story metadata (id, date, expireDate, caption, mediaType, counters) without raw media blobs. The media itself is not included; telegram-download-media returns it by story id.",
+      "Fetch currently active stories posted by a specific peer (user/channel). Returns compact story metadata (id, date, expireDate, caption, mediaType, counters) without raw media blobs. Stories pinned to the profile that are no longer active are not listed. Downloading story media is not supported.",
     inputSchema: {
       chatId: z.string().describe("Peer to fetch stories from — user/channel id or @username"),
     },

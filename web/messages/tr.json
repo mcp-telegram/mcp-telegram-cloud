@@ -9,7 +9,7 @@
   },
   "metadata": {
     "siteTitle": "Chatroost — resmi olmayan Telegram MCP sunucusu",
-    "siteDescription": "Chatroost — resmi olmayan, açık kaynaklı Telegram MCP sunucusu. Telegram'ınızı Claude AI veya ChatGPT'ye bağlayın. Mesajları okuyun, sohbetlerde arama yapın, yanıt gönderin ve tepki verin — hepsi tek tıklamayla yapay zekâdan."
+    "siteDescription": "Chatroost, Claude AI ve ChatGPT için resmi olmayan, açık kaynaklı bir Telegram MCP sunucusudur. Mesajları okuyun, sohbetlerde arama yapın, yanıt gönderin ve tepki verin. Kullanımı ücretsizdir, QR koduyla bağlanın."
   },
   "nav": {
     "features": "Özellikler",
@@ -27,8 +27,8 @@
     "titleClaude": "Claude AI",
     "titleAnd": "ve",
     "titleChatGPT": "ChatGPT",
-    "subtitle": "Chatroost, resmi olmayan bir Telegram MCP sunucusudur. Mesajları okuyun, sohbetlerde arama yapın, yanıt gönderin, gönderilere tepki verin — hepsi Claude.ai veya ChatGPT içinden. QR kod ile 30 saniyede bağlanın.",
-    "ctaQuickstart": "30 saniyede başlayın"
+    "subtitle": "Chatroost, Claude.ai ve ChatGPT için resmi olmayan bir Telegram MCP sunucusudur: mesajları okuyun, sohbetlerde arama yapın, yanıt gönderin, gönderilere tepki verin. Kullanımı ücretsizdir. QR koduyla yaklaşık bir dakikada bağlanın.",
+    "ctaQuickstart": "Bir dakikada başlayın"
   },
   "features": {
     "heading": "Neler yapabilirsiniz",
@@ -76,9 +76,9 @@
   },
   "howItWorks": {
     "heading": "Nasıl çalışır",
-    "subheading": "Üç adım, 30 saniye, API anahtarı gerektirmez",
+    "subheading": "Üç adım, yaklaşık bir dakika, API anahtarı gerekmez",
     "step1Title": "Bağlayıcıyı ekleyin",
-    "step1Desc": "Claude.ai'de \"Connect\" düğmesine tıklayın veya ChatGPT'ye uygulama olarak ekleyin",
+    "step1Desc": "Claude veya ChatGPT'de {url} URL'siyle özel bir bağlayıcı ekleyin",
     "step2Title": "QR kodunu tarayın",
     "step2Desc": "Telegram'ı açın → Ayarlar → Cihazlar → Masaüstü Cihaza Bağla → Tara",
     "step3Title": "Sorular sormaya başlayın",
@@ -89,21 +89,23 @@
     "heading": "SSS",
     "subheading": "Güvenlik ve gizlilik hakkında sık sorulan sorular",
     "safeQ": "Telegram'ımı bağlamak güvenli mi?",
-    "safeA": "Evet. Hesabınız QR kod ile bağlanır — Telegram Web ve Masaüstü ile aynı akış kullanılır, böylece kontrol sizde kalır. Salt okunur araçlar kutudan çıktığı gibi çalışır. Yazma araçları (yanıt gönderme, tepki verme, taslak kaydetme), siz istediğinizde yapay zekânın sizin adınıza hareket edebilmesi için mevcuttur. Geri alınamaz eylemler (silme, düzenleme, çıkarma) varsayılan olarak kapalıdır ve günlük kota ile denetim kaydı dahil olmak üzere ayarlarınızdan kullanıcı tarafından açıkça etkinleştirilmesini gerektirir. Telegram → Ayarlar → Cihazlar üzerinden istediğiniz zaman bağlantıyı kesebilir veya oturumu iptal edebilirsiniz.",
+    "safeA": "Evet. Hesabınız, Telegram Desktop'ı bağladığınız şekilde QR koduyla bağlanır, böylece denetim sizde kalır. Salt okunur araçlar hemen çalışır. Yazma araçları (yanıt göndermek, tepki vermek, gönderdiğiniz bir mesajı düzenlemek, taslak kaydetmek), siz istediğinizde yapay zekanın sizin adınıza işlem yapabilmesi için kullanılabilir ve yapay zeka istemcileri bunlar için sizden onay ister. Geri alınamaz işlemler (mesaj silme, üyeleri yasaklama veya gruptan çıkarma, gruplardan ayrılma) varsayılan olarak kapalıdır: bunları <settings>hesap ayarlarınızda</settings> (QR taramasıyla giriş yaparak) etkinleştirirsiniz, günde 20 ile sınırlıdır ve her deneme bir <audit>denetim günlüğüne</audit> kaydedilir. Oturumu istediğiniz zaman Telegram → Ayarlar → Cihazlar bölümünden sonlandırabilirsiniz.",
     "readQ": "Mesajlarımı sunucuda okuyabilir misiniz?",
-    "readAStart": "Mesajlarınızı saklamıyoruz. Her araç çağrısı verileri doğrudan Telegram'ın API'sinden alır ve yapay zekâ asistanına döndürür. Telegram oturum anahtarınız, bağlayıcının istekler arasında çalışmaya devam edebilmesi için sunucumuzda saklanır ve oturumunuz sona erdiğinde silinir (tam zamanlama için bir sonraki yanıta bakın). Saklama ayrıntıları ve sıkılaştırma rehberi şu belgemizde:",
+    "readAStart": "Mesajlarınızı saklamıyoruz. Her araç çağrısı verileri doğrudan Telegram'ın API'sinden alır ve yapay zeka asistanına iletir. Telegram oturum anahtarınız, bağlayıcının istekler arasında çalışmaya devam edebilmesi için sunucumuzda şifrelenmiş olarak saklanır ve bağlantıyı kestiğinizde silinir (aşağıdaki \"Bağlantıyı kestiğimde ne olur?\" bölümüne bakın). Saklama ayrıntıları ve güvenlik sıkılaştırma önerileri şurada yer alır:",
     "readALinkLabel": "SECURITY.md",
     "readAEnd": ".",
     "protocolQ": "Bot API olmadan nasıl bağlanıyor?",
     "protocolA": "MTProto kullanır — Telegram'ın resmi uygulamalarının kullandığı protokolün aynısı. Yeni bir cihaz bağlar gibi QR kodu ile kimlik doğrulaması yaparsınız. Telegram açısından bu da oturum açmış başka bir istemcidir.",
     "disconnectQ": "Bağlantıyı kesince ne oluyor?",
-    "disconnectA": "Bağlayıcıyı Claude.ai veya ChatGPT'den açıkça kaldırırsanız, sunucu Telegram oturumunu kapatır ve oturum anahtarını hemen siler. Yapay zekâ uygulamasını iptal etmeden kapatırsanız, bellekteki istemci anında bırakılır ve sorunsuz devam edebilmeniz için saklanan oturum anahtarı kısa bir süre tutulur; kısa bir boşta kalma süresi (birkaç dakika) içinde tekrar bağlanmazsanız, sunucu otomatik olarak çıkış yapar ve anahtarı siler. Ayrıca istediğiniz zaman Telegram → Ayarlar → Cihazlar üzerinden tam iptal işlemi gerçekleştirebilirsiniz.",
+    "disconnectA": "Bağlantınız, uzun süre kullanmasanız bile siz sonlandırana kadar etkin kalır. Yapay zeka uygulamasını kapatmak bağlantıyı sonlandırmaz: bir sonraki istek, yeni bir QR taraması gerekmeden aynı oturumla devam eder. Bağlantıyı kesmek için oturumu Telegram → Ayarlar → Cihazlar bölümünden sonlandırın. Erişim hemen durur ve sunucumuz, sonlandırılmış oturumu bir sonraki gördüğünde saklanan oturum anahtarını ve belirteçleri siler. Bağlayıcıyı Claude veya ChatGPT'den kaldırmak, istemci sunucumuzu bilgilendirirse bunları hemen siler; ancak her istemci bunu yapmaz, bu nedenle güvenilir yol Telegram → Ayarlar → Cihazlar'dır.",
     "chatgptQ": "ChatGPT ile çalışıyor mu?",
-    "chatgptAStart": "Evet. ChatGPT Ayarlar → Uygulamalar (Geliştirici Modu) üzerinden uygulama olarak ekleyin. Şu URL'yi kullanın:",
-    "chatgptAEnd": "OAuth kimlik doğrulamasıyla. Plus, Pro, Team ve Enterprise planlarında çalışır.",
+    "chatgptAStart": "Evet. ChatGPT'de Plugins → Add → Add custom MCP server'ı açın, şu URL'yi girin:",
+    "chatgptAEnd": "OAuth kimlik doğrulamasıyla. chatgpt.com'da özel MCP sunucuları ücretli bir plan gerektirebilir; ChatGPT masaüstü uygulaması Free planında da çalışır. Hızlı Başlangıç'ta her ikisi için adım adım kılavuz bulunur.",
     "openSourceQ": "Kaynak kodu açık mı?",
     "openSourceAStart": "Evet. Sunucu, MIT lisansı altında tamamen açık kaynaktır:",
     "openSourceAEnd": ".",
+    "freeQ": "Ücretsiz mi?",
+    "freeA": "Evet. Barındırılan hizmet ücretsizdir. Herkes için adil kalması amacıyla her kullanıcı günde en fazla {calls, number} araç çağrısı ve (etkinleştirdiğinizde) günde en fazla {destructive} geri alınamaz işlem yapabilir. Limitler 00:00 UTC'de sıfırlanır. Daha fazlasına ihtiyacınız varsa açık kaynaklı sunucuyu kendiniz barındırın ve kendi limitlerinizi belirleyin.",
     "multiAccountQ": "Birden fazla Telegram hesabını bağlayabilir miyim?",
     "multiAccountA": "Evet. İlk hesabınızı bağladıktan sonra asistandan `telegram-accounts-add` aracıyla başka bir hesap eklemesini isteyin — ikinci hesap için QR kodlu tek kullanımlık bir URL alırsınız. Sonraki araç çağrısının hangi hesabı kullanacağını değiştirmek için `telegram-accounts-switch` kullanın. Bağlantı kesip yeniden bağlanmaya gerek yok."
   },
@@ -117,10 +119,6 @@
   },
   "language": {
     "switcherLabel": "Dil"
-  },
-  "terms": {
-    "title": "Hizmet Şartları",
-    "lastUpdated": "Son güncelleme"
   },
   "examplesPage": {
     "metaTitle": "Örnekler — İnsanlar Claude AI ve ChatGPT'ye Telegram hakkında neler soruyor",
@@ -213,58 +211,87 @@
   },
   "quickstart": {
     "metaTitle": "Hızlı başlangıç — Telegram'ı Claude AI veya ChatGPT'ye bağlayın",
-    "metaDescription": "Telegram hesabınızı 30 saniyede Claude AI veya ChatGPT'ye bağlamak için adım adım kılavuz. QR kodu ile giriş, API anahtarı gerekmez.",
+    "metaDescription": "Telegram hesabınızı yaklaşık bir dakikada Claude AI veya ChatGPT'ye bağlamak için adım adım kılavuz. QR koduyla giriş, API anahtarı gerekmez.",
     "heading": "Hızlı başlangıç",
     "subheading": "Telegram'ı bir dakikadan kısa sürede bağlayın. Aşağıdan yapay zekâ asistanınızı seçin.",
     "tabClaudeTitle": "Claude AI için",
-    "tabClaudeDesc": "claude.ai'de bağlayıcıyı ekleyin · 5 adım · ~30 saniye",
+    "tabClaudeDesc": "Claude'da özel bir bağlayıcı ekleyin · 5 adım · yaklaşık bir dakika",
     "tabClaudeCta": "Claude kılavuzunu aç",
     "tabChatGPTTitle": "ChatGPT için",
-    "tabChatGPTDesc": "ChatGPT'de uygulama olarak ekleyin · 3 adım · Plus, Pro, Team, Enterprise",
+    "tabChatGPTDesc": "ChatGPT'de özel bir MCP sunucusu ekleyin · web'de veya masaüstü uygulamasında",
     "tabChatGPTCta": "ChatGPT kılavuzunu aç",
     "needAccount": "Telefonunuzda güncel bir Telegram istemcisi olan bir Telegram hesabına ihtiyacınız olacak (böylece QR ile giriş seçeneği kullanılabilir olur).",
     "claudeMetaTitle": "Claude AI Hızlı başlangıç — Telegram'ı bağlayın",
     "claudeMetaDescription": "Connectors menüsü üzerinden 5 adımda Telegram'ı Claude.ai'ye bağlayın. Mesajları okuyun, sohbetlerde arama yapın, kişilere ulaşın.",
     "claudeHeading": "Telegram'ı Claude AI'ye bağlayın",
-    "claudeIntro": "Beş adım. Yaklaşık otuz saniye. API anahtarı yok.",
-    "claudeStep1Title": "Claude.ai ayarlarını açın",
-    "claudeStep1Desc": "claude.ai'ye giriş yapın ve Ayarlar'ı açın. Free, Pro, Max ve Team planlarının tümü bağlayıcıları destekler.",
+    "claudeIntro": "Beş adım. Yaklaşık bir dakika. API anahtarı gerekmez.",
+    "claudeStep1Title": "Claude'da oturum açın",
+    "claudeStep1Desc": "claude.ai'de oturum açın. Özel bağlayıcılar tüm planlarda çalışır; Free planı bir özel bağlayıcıya izin verir. Team ve Enterprise planlarında önce bir sahip bağlayıcıyı Organization settings → Connectors bölümünde ekler, ardından her üye onu Customize → Connectors bölümünde bağlar.",
     "claudeStep2Title": "Connectors bölümüne gidin",
-    "claudeStep2Desc": "Ayarlar'da Connectors bölümünü bulun ve \"Add custom connector\" düğmesine tıklayın.",
+    "claudeStep2Desc": "Customize → Connectors bölümünü açın, + Add'e, ardından Add custom connector'a tıklayın.",
     "claudeStep3Title": "MCP URL'sini yapıştırın",
-    "claudeStep3Desc": "Bağlayıcı iletişim kutusuna aşağıdaki URL'yi girin ve Connect'e tıklayın.",
-    "claudeStep4Title": "OAuth onayı + QR taraması",
-    "claudeStep4Desc": "Claude.ai, OAuth onay ekranımıza yönlendirir. Approve'a tıklayın, ardından bir QR kodu görünür. Telegram'ı açın → Ayarlar → Cihazlar → Masaüstü Cihaza Bağla → QR'ı tarayın.",
+    "claudeStep3Desc": "Sunucu URL'si olarak {url} girin (aşağıdan kopyalayın), Continue'ya ve ardından Add'e tıklayın.",
+    "claudeStep4Title": "QR koduyla giriş yapın",
+    "claudeStep4Desc": "Yeni bağlayıcıda Connect'e tıklayın. Claude, QR kodlu Chatroost giriş sayfasını açar; sayfa erişim kodunun nereye gönderileceğini de gösterir, orada claude.ai yazdığını kontrol edin. Telefonunuzda Telegram → Ayarlar → Cihazlar → Masaüstü Cihazı Bağla'yı açın ve QR kodunu tarayın. Bulut parolası kullanıyorsanız sayfada girin.",
     "claudeStep5Title": "Sorular sormaya başlayın",
-    "claudeStep5Desc": "Claude.ai sizi geri yönlendirir; yeşil bir \"Connected\" durumu göreceksiniz. Sohbetlerinizi okumasını isteyin: \"Okunmamış mesajlarımı özetle\" iyi bir ilk istemdir.",
+    "claudeStep5Desc": "Claude sizi geri yönlendirir ve bağlayıcı bağlı olarak görünür. Bir sohbette + → Connectors altında açık olduğundan emin olun, ardından şunu sorun: \"Okunmamış mesajlarımı özetle\".",
     "claudeTroubleshootHeading": "Sorun giderme",
     "claudeTroubleshootQRTitle": "QR kodu süresi doldu veya taranmadı",
-    "claudeTroubleshootQRDesc": "QR kodları ~30 saniye geçerlidir. Bağlayıcı iletişim kutusunu yenileyip tekrar deneyin. Tarama sırasında telefonunuzda internet erişimi olduğundan emin olun.",
+    "claudeTroubleshootQRDesc": "Giriş sayfasındaki QR kodu kendiliğinden yenilenir. 5 dakika boyunca tarama yapılmazsa sayfayı yeniden yükleyin veya tekrar bağlanın. Tarama sırasında telefonunuzun çevrimiçi olduğundan emin olun.",
     "claudeTroubleshootDisconnectedTitle": "Bağlayıcı \"disconnected\" diyor",
-    "claudeTroubleshootDisconnectedDesc": "Claude.ai'de bağlayıcıyı açın ve Reconnect'e tıklayın — yeni bir QR alacaksınız. Oturumlar Telegram → Ayarlar → Cihazlar üzerinden de iptal edilebilir.",
+    "claudeTroubleshootDisconnectedDesc": "Bağlayıcıyı Customize → Connectors bölümünde açın ve tekrar bağlayın; yeni bir QR kodu alırsınız. Oturumlar Telegram → Ayarlar → Cihazlar bölümünden de sonlandırılabilir.",
     "claudeTroubleshootChatsTitle": "Boş sohbet listesi",
-    "claudeTroubleshootChatsDesc": "Claude size hiç sohbetiniz olmadığını söylüyorsa, Telegram oturumunuzun büyük ihtimalle yeniden etkinleştirilmesi gerekiyor. claude.ai → Ayarlar → Connectors üzerinden bağlantıyı kesip yeniden bağlanın.",
+    "claudeTroubleshootChatsDesc": "Claude hiç sohbetiniz olmadığını söylüyorsa, Telegram oturumunuzun büyük olasılıkla yeniden etkinleştirilmesi gerekir. Customize → Connectors bölümünde bağlantıyı kesin ve tekrar bağlanın.",
     "chatgptMetaTitle": "ChatGPT Hızlı başlangıç — Telegram'ı bağlayın",
-    "chatgptMetaDescription": "Apps Directory üzerinden 3 adımda Telegram'ı ChatGPT'ye bağlayın. Plus, Pro, Team ve Enterprise planları desteklenir.",
+    "chatgptMetaDescription": "Telegram'ı ekran görüntüleriyle 5 adımda ChatGPT'ye bağlayın: Plugins bölümünde özel bir MCP sunucusu ekleyin ve QR koduyla giriş yapın.",
     "chatgptHeading": "Telegram'ı ChatGPT'ye bağlayın",
-    "chatgptIntro": "Üç adım. ChatGPT Plus, Pro, Team veya Enterprise gereklidir (Apps özelliği).",
-    "chatgptStep1Title": "Geliştirici Modunu etkinleştirin",
-    "chatgptStep1Desc": "ChatGPT Ayarlar → Connectors → Advanced üzerinden Developer Mode'u açın. Bu, özel MCP uygulamaları eklemenizi sağlar.",
-    "chatgptStep2Title": "Uygulama URL'sini ekleyin",
-    "chatgptStep2Desc": "Ayarlar → Connectors → Create üzerinden I trust this application'ı seçin, aşağıdaki URL'yi yapıştırın ve Create'e tıklayın.",
-    "chatgptStep3Title": "OAuth + QR taraması",
-    "chatgptStep3Desc": "ChatGPT, OAuth ekranımıza yönlendirir. Onaylayın, ardından Telegram → Ayarlar → Cihazlar → Masaüstü Cihaza Bağla ile QR'ı tarayın. ChatGPT sizi geri yönlendirir ve uygulama hazır olur.",
+    "chatgptIntro": "Yaklaşık bir dakika sürer ve bir kez yapılır. Sunucuyu bilgisayarınızın tarayıcısında chatgpt.com'da veya ChatGPT masaüstü uygulamasında ekleyin (adımlar aşağıda). chatgpt.com'da özel MCP sunucuları ücretli bir plan gerektirebilir; masaüstü uygulaması Free planında da çalışır. Business ve Enterprise çalışma alanlarında yalnızca yöneticiler sunucu ekleyebilir.",
+    "chatgptStep1Title": "Plugins'i açın",
+    "chatgptStep1Desc": "Bilgisayarınızın tarayıcısında chatgpt.com/plugins adresini açın ve giriş yapın. Sağ üst köşedeki Add'e, ardından Add custom MCP server'a tıklayın.",
+    "chatgptStep2Title": "Formu doldurun",
+    "chatgptStep2Desc": "Name: Telegram. Server URL: {url} (aşağıdan tam olarak olduğu gibi kopyalayın). Authentication: OAuth. Diğer alanları olduğu gibi bırakın. I understand and want to continue kutusunu işaretleyin ve Create as a plugin'e tıklayın.",
+    "chatgptStep3Title": "Bağlanın",
+    "chatgptStep3Desc": "ChatGPT eklentiyle ilgili bir uyarı gösterir. Connect'e tıklayın, Chatroost giriş sayfası açılır. Ekran görüntüsünde eklentinin adı telegram-alex, sizde girdiğiniz ad görünür.",
     "chatgptTroubleshootHeading": "Sorun giderme",
     "chatgptTroubleshootDoubleQRTitle": "İki QR kodu göründü",
-    "chatgptTroubleshootDoubleQRDesc": "ChatGPT, ilk bağlantıda bazen iki paralel OAuth akışı açar. Herhangi bir QR'ı tarayın — ikinci akış otomatik olarak ilk oturuma yönlendirir. Yinelenen sekmeyi kapatmanız sorun değildir.",
-    "chatgptTroubleshootLinkNotFoundTitle": "Yeniden başlatma sonrası \"Link not found\"",
-    "chatgptTroubleshootLinkNotFoundDesc": "ChatGPT, sunucu yeniden başlatıldıktan sonra otomatik olarak yeniden bağlanmaz. SSE akışını yeniden kurmak için ChatGPT Ayarlar → Apps üzerinden uygulamayı bağlantıdan çıkarıp yeniden bağlayın.",
+    "chatgptTroubleshootDoubleQRDesc": "ChatGPT ilk bağlantıda bazen iki giriş sekmesi açar. QR kodlarından herhangi birini tarayın ve diğer sekmeyi kapatın.",
+    "chatgptTroubleshootLinkNotFoundTitle": "Daha sonra \"Link not found\"",
+    "chatgptTroubleshootLinkNotFoundDesc": "ChatGPT, sunucumuz yeniden başladıktan sonra her zaman yeniden bağlanmaz. chatgpt.com/plugins adresini açın, Telegram'ın bağlantısını kesin ve yeniden bağlayın.",
     "urlLabel": "Bağlayıcı URL'si",
     "copyLabel": "Kopyala",
     "copiedLabel": "Kopyalandı!",
     "backToOverview": "Hızlı başlangıca dön",
     "oauthDocsHint": "Kendi MCP istemcini mi yapıyorsun?",
-    "oauthDocsLink": "Geliştiriciler için OAuth referansına bak →"
+    "oauthDocsLink": "Geliştiriciler için OAuth referansına bak →",
+    "chatgptStep1ImageAlt": "Add menüsü açık ve Add custom MCP server öğesi görünen ChatGPT Plugins sayfası",
+    "chatgptStep2ImageAlt": "Doldurulmuş Add custom MCP server formu: ad Telegram, sunucu URL'si, OAuth kimlik doğrulaması",
+    "chatgptStep3ImageAlt": "Connect düğmeli ChatGPT uyarısı",
+    "chatgptStep4Title": "QR koduyla giriş yapın",
+    "chatgptStep4Desc": "Telefonunuzda Telegram → Ayarlar → Cihazlar → Masaüstü Cihaza Bağla'yı açın ve sayfadaki QR kodunu tarayın. Bulut parolası (iki adımlı doğrulama) kullanıyorsanız sayfada girin. Ardından ChatGPT sizi geri götürür.",
+    "chatgptStep4ImageAlt": "QR kodlu Chatroost giriş sayfası (ekran görüntüsünde bulanıklaştırılmış)",
+    "chatgptStep5Title": "Sohbette deneyin",
+    "chatgptStep5Desc": "Yeni bir sohbet başlatın, @ yazın ve Telegram'ı seçin. Sonra örneğin şunu sorun: “En son 10 Telegram sohbetimi göster”.",
+    "chatgptDesktopHeading": "ChatGPT masaüstü uygulamasında",
+    "chatgptDesktopIntro": "Windows için ChatGPT uygulamasında, Free planı da dahil olmak üzere denendi. Uygulama kendi sunucu listesini tutar, bu nedenle sunucuyu chatgpt.com'da daha önce eklemiş olsanız bile burada da ekleyin.",
+    "chatgptVideoCaption": "Video anlatım: Telegram'ı ChatGPT masaüstü uygulamasına bağlama (Windows, Free planı)",
+    "chatgptVideoDescription": "Telegram MCP sunucusunu Free planında Windows için ChatGPT uygulamasına ekleme, QR koduyla giriş yapma ve ChatGPT'ye sohbetlerinizi sorma. İngilizce ses, 9 dilde altyazı.",
+    "chatgptVideoPlay": "Videoyu oynat",
+    "chatgptDesktopStep1Title": "Plugins bölümünü açın",
+    "chatgptDesktopStep1Desc": "ChatGPT uygulamasında Settings → Plugins bölümünü açın, Add'e, ardından Add MCP server'a tıklayın.",
+    "chatgptDesktopStep2Title": "Formu doldurun",
+    "chatgptDesktopStep2Desc": "Type: Streamable HTTP. URL: {url}. Save'e tıklayın.",
+    "chatgptDesktopStep3Title": "Kimlik doğrulayın",
+    "chatgptDesktopStep3Desc": "MCPs sekmesini açın, sunucuyu bulun ve Authenticate'e tıklayın. Chatroost giriş sayfası tarayıcıda açılır. Sayfada uygulamanın adı \"Codex\" olarak görünür: bu beklenen bir durumdur, ChatGPT masaüstü uygulaması bu adla giriş yapar.",
+    "chatgptDesktopStep4Title": "QR kodunu tarayın",
+    "chatgptDesktopStep4Desc": "Telefonunuzda Telegram → Ayarlar → Cihazlar → Masaüstü Cihazı Bağla'yı açın ve QR kodunu tarayın. Bulut parolası kullanıyorsanız sayfada girin.",
+    "chatgptDesktopStep5Title": "Work modunda kullanın",
+    "chatgptDesktopStep5Desc": "Uygulamayı Work moduna geçirin ve örneğin şunu sorun: \"En son 10 Telegram sohbetimi göster\". Chat modunda Telegram araçları kullanılamaz. Uygulama, sunucunun bağlamın büyük bir kısmını kapladığını gösterebilir: sunucu tüm Chatroost araçlarını bir kerede ekler, bu beklenen bir durumdur.",
+    "chatgptLegacyHeading": "Plugins bölümü yok mu?",
+    "chatgptLegacyDesc": "Bazı hesaplarda hâlâ eski menü var: Settings → Apps (veya Connectors) → Advanced settings, Developer mode'u açın ve Create'e tıklayın. Aynı adı, adresi ve OAuth'u girin, I trust this application kutusunu işaretleyin ve Create'e tıklayın.",
+    "chatgptTroubleshootWrongUrlTitle": "Oluştururken veya bağlanırken hata",
+    "chatgptTroubleshootWrongUrlDesc": "Sunucu adresini kontrol edin: tam olarak {url} olmalı. Yanlış adresli eklentiyi silin ve yeniden ekleyin.",
+    "chatgptTroubleshootAppTitle": "Telegram, ChatGPT uygulamasında görünmüyor",
+    "chatgptTroubleshootAppDesc": "chatgpt.com'da eklenen bir sunucu masaüstü uygulamasında görünmeyebilir. Sunucuyu uygulamanın kendisinde ekleyin: Settings → Plugins → Add → Add MCP server (yukarıdaki masaüstü uygulaması adımlarına bakın). Uygulamada Telegram araçları Chat modunda değil, Work modunda çalışır."
   },
   "oauthDocs": {
     "metaTitle": "OAuth Geliştirici Referansı",
@@ -314,12 +341,12 @@
     "pkceHeading": "PKCE zorunludur",
     "pkceDesc": "code_challenge_method=S256 her authorize isteğinde gereklidir. Plain yöntemi reddedilir. code_challenge'ı tamamen atlarsan, /token değişimi code_verifier doğrulamasında başarısız olur.",
     "tokenLifetimeHeading": "Token ömrü",
-    "tokenLifetimeDesc": "access_token TTL'i kasıtlı olarak uzundur (10 yıl), çünkü bazı MCP istemcileri refresh_token'ı güvenilir biçimde saklamaz. Yine de bir refresh_token verilir ve her yenilemede rotasyona girer (RFC 6819 §5.2.2.3). Kullanıcı, tüm token'ları istediği zaman /my/sessions üzerinden veya Telegram'dan çıkış yaparak iptal edebilir. Kullanıcı ayrıca bir oturumu sonlandırmak için açıkça /oauth/revoke (RFC 7009) adresine POST isteği gönderebilir.",
+    "tokenLifetimeDesc": "access_token TTL değeri bilinçli olarak uzun tutulmuştur (10 yıl), çünkü bazı MCP istemcileri refresh_token'ı güvenilir şekilde saklamaz. Yine de bir refresh_token verilir ve her yenilemede döndürülür (RFC 6819 §5.2.2.3). İstemci, oturumu sonlandırmak için /oauth/revoke adresine POST isteği gönderebilir (RFC 7009). Kullanıcı oturumu istediği zaman Telegram → Ayarlar → Cihazlar bölümünden sonlandırabilir; sunucu bu durumda oturumu siler ve kullanıcının tüm belirteçlerini geçersiz kılar.",
     "troubleshootHeading": "Yaygın hatalar",
     "troubleshootInvalidRedirectTitle": "/oauth/authorize'da HTTP 400 \"Invalid redirect_uri\"",
     "troubleshootInvalidRedirectDesc": "redirect_uri query parametresi, bu client_id için kayıtlı hiçbir URI ile eşleşmiyor. Loopback istemciler için: scheme + host + path + query'nin birebir eşleştiğini kontrol et (yalnızca port esnektir). HTTPS istemciler için: tam bayt eşitliği gerekir — sondaki eğik çizgilere ve URL kodlama farklarına dikkat et.",
     "troubleshootUnknownClientTitle": "HTTP 400 \"Unknown client\"",
-    "troubleshootUnknownClientDesc": "client_id veritabanımızda yok. Ya /oauth/register adımını atladın, ya client_id'yi kaydetmeden önce kayıt yanıtı kayboldu, ya da istemci kullanıcı tarafından /my/clients üzerinden iptal edildi.",
+    "troubleshootUnknownClientDesc": "client_id veritabanımızda mevcut değil. Ya /oauth/register adımını atladınız ya da client_id'yi kaydetmeden önce kayıt yanıtı kayboldu. İstemciyi yeniden kaydedin.",
     "troubleshootNeedsAuthTitle": "İstemci sürekli \"Needs Auth\" gösteriyor",
     "troubleshootNeedsAuthDesc": "İstemcin access_token'ı saklıyor ama refresh_token'ı saklamıyorsa, access_token'ın süresi dolduğunda bunu görürsün. access token'larımız özellikle bunu hafifletmek için 10 yıllık TTL'e sahiptir; ancak istemcin token'ları daha kısa bir pencerede istemci tarafında süresi dolmuş kabul ediyorsa, ya refresh_token'ı saklamalı ya da gerektiğinde /oauth/revoke + yeniden auth çağırmalısın.",
     "testedClientsHeading": "Test edilmiş istemciler",
@@ -392,9 +419,9 @@
       "step2Title": "Hikâyenizi kimlerin görüntülediğini görün",
       "step2Desc": "Şunu söyleyin: \"Son hikâyemin görüntüleyenlerini listele.\" AI, telegram-get-story-views çağırır ve görüntüleyenleri reaksiyon emoji (varsa) ve görüntüleme tarihi ile birlikte, ayrıca toplam görüntüleme, ileri gönderim ve reaksiyon sayılarıyla döndürür. Not: non-Premium hesaplar tam görüntüleyen listesini alamayabilir ve çok eski hikâyeler görüntüleyen verilerini kaybetmiş olabilir.",
       "step3Title": "Yeni bir hikâye paylaşın",
-      "step3Desc": "Önce bir görsel veya kısa video yükleyin (mcp-telegram.com/my/upload'ı açın, dosyayı bırakın, uploadId'yi kopyalayın) veya bulutun çekebileceği bir https:// URL geçirin. Sonra şunu söyleyin: \"Bu uploadId'den profilime yeni bir hikâye paylaş.\" AI, telegram-send-story çağırır. Gizlilik kuralları (everyone / contacts / close friends) açıkça geçirilir.",
+      "step3Desc": "Önce bir görsel veya kısa video yükleyin ({uploadsUrl} adresini açın, QR taramasıyla giriş yapın, dosyayı bırakın, uploadId'yi kopyalayın) ya da bulutun indirebileceği bir https:// URL'si verin. Ardından şunu söyleyin: \"Bu uploadId'den profilime yeni bir hikâye paylaş.\" Yapay zeka telegram-send-story'yi çağırır. Gizlilik kuralları (herkes / kişiler / yakın arkadaşlar) açıkça iletilir.",
       "step4Title": "Öne çıkanları sabitleyin veya başlıkları düzenleyin",
-      "step4Desc": "Şunu söyleyin: \"Hikâye 12345'i profilime sabitle.\" AI, telegram-toggle-story-pinned çağırır (en fazla 3 hikâye sabitlenebilir). Başlığı düzenlemek için: \"Hikâye 12345'in başlığını 'Yeni başlık' olarak değiştir\" — AI, telegram-edit-story çağırır. Bulutta medya dosyasını değiştirme desteklenmez; bunun yerine yeni bir hikâye paylaşın.",
+      "step4Desc": "Şunu söyleyin: \"12345 numaralı hikâyeyi profilime ekle.\" Yapay zeka telegram-toggle-story-pinned'i çağırır. Hikâyeyi profilinizin en üstünde göstermek için \"12345 numaralı hikâyeyi en üste sabitle\" deyin: yapay zeka telegram-toggle-story-pinned-to-top'u çağırır (Telegram en üstte en fazla 3 hikâyeye izin verir). Başlığı düzenlemek için: \"12345 numaralı hikâyenin başlığını 'Yeni başlık' olarak değiştir\" deyin, yapay zeka telegram-edit-story'yi çağırır. Medya dosyasını değiştirmek bulutta desteklenmez; bunun yerine yeni bir hikâye paylaşın.",
       "promptsHeading": "Bu promptları deneyin",
       "prompt1": "Kontaklardan aktif hikâyeleri göster, sonra sesli oku",
       "prompt2": "Son hikâyemi kim görüntüledi? Görüntüleyenleri reaksiyon emojisine göre grupla.",
@@ -412,11 +439,11 @@
       "heading": "Telegram'a dosya ve ses gönderin",
       "intro": "Belgeler, fotoğraflar, sesli notlar, video notlar, albümler, hatta hikâyeler ve yeni bir profil fotoğrafı — baytları olan her şey. AI bunları sizin adınıza gönderir; ya bir kez yüklediğiniz bir dosyadan ya da doğrudan herkese açık bir https:// URL'den.",
       "step1Title": "Baytların nasıl içeri gireceğini seçin",
-      "step1Desc": "İki yol: (1) dosyayı bir kez mcp-telegram.com/my/upload'a yükleyin, dönen uploadId'yi kopyalayın ve promptlarınızda buna atıfta bulunun; veya (2) AI'ya dosyaya işaret eden bir https:// URL verin — bulut onu çeker (SSRF korumasıyla, yani yerel/iç adresler engellenir). Maksimum dosya boyutu yaklaşık 50 MB'dır.",
+      "step1Desc": "İki yol vardır: (1) tarayıcınızda {uploadsUrl} adresinden bir dosya yükleyin (QR taramasıyla giriş yaparak), uploadId'yi kopyalayın ve isteklerinizde ona başvurun; veya (2) yapay zekaya dosyayı gösteren bir https:// URL'si verin. Bulut dosyayı SSRF korumasıyla indirir, bu nedenle yerel ve dahili adresler engellenir. Tarayıcı yüklemeleri 50 MB'a kadardır. URL'den alınan bir dosya, sunucusu dosya boyutunu bildirdiğinde 2000 MB'a kadar, aksi halde yaklaşık 50 MB olabilir. Kabuk komutları çalıştırabilen ajanlar, 2000 MB'a kadar dosyalar için tek kullanımlık bir yükleme bağlantısı da isteyebilir (telegram-create-upload-link).",
       "step2Title": "Tek bir dosya veya sesli not gönderin",
       "step2Desc": "Şunu söyleyin: \"Bu PDF'i @friend'e gönder\" uploadId veya URL ile. AI, telegram-send-file çağırır. Sesli mesajlar için (tercihen OGG/Opus, M4A/MP3 de çalışır) telegram-send-voice kullanın. Yuvarlak video mesajları için telegram-send-video-note kullanın.",
-      "step3Title": "1-10 fotoğraf veya videodan oluşan bir albüm gönderin",
-      "step3Desc": "Şunu söyleyin: \"Bu 5 fotoğrafı aile sohbetime albüm olarak başlıklarla birlikte gönder.\" AI, telegram-send-album çağırır. Her öğenin kendi uploadId-veya-URL'si ve isteğe bağlı başlığı olur. İlk öğenin başlığı Telegram'da albümün başlığı olarak görünür.",
+      "step3Title": "2-10 dosyalık bir albüm gönderin",
+      "step3Desc": "Şunu söyleyin: \"Bu 5 fotoğrafı aile sohbetime açıklamalarıyla birlikte albüm olarak gönder.\" Yapay zeka telegram-send-album'ü çağırır. Her öğenin kendi uploadId'si veya URL'si ve isteğe bağlı açıklaması olur ve sıkıştırılmış fotoğraf olarak değil, dosya olarak ulaşır. İlk öğenin açıklaması Telegram'da albüm açıklaması olarak görünür.",
       "step4Title": "Yeni bir profil fotoğrafı ayarlayın",
       "step4Desc": "Şunu söyleyin: \"Bunu Telegram profil fotoğrafım olarak ayarla\" uploadId veya URL ile. AI, telegram-set-profile-photo çağırır. Hem görseller hem de kısa MP4'ler çalışır. Hesabınız gizli olduğunda fotoğrafın gösterilmesini istiyorsanız fallback:true kullanın.",
       "promptsHeading": "Bu promptları deneyin",
@@ -425,11 +452,11 @@
       "prompt3": "uploadId abc123'ten yeni profil fotoğrafımı ayarla",
       "troubleshootHeading": "Sorun giderme",
       "troubleshoot1Title": "URL çekme \"address not allowed\" hatasıyla başarısız oldu",
-      "troubleshoot1Desc": "SSRF koruması, özel, link-local, loopback veya metadata IP adreslerine çözümlenen URL'leri engeller. Herkese açık bir https:// URL kullanın veya dosyayı önce /my/upload üzerinden yükleyip uploadId'yi referans alın.",
+      "troubleshoot1Desc": "SSRF koruması; özel, link-local, loopback veya metadata IP adreslerine çözümlenen URL'leri engeller. Herkese açık bir https:// URL'si kullanın veya dosyayı önce {uploadsUrl} adresinden yükleyip uploadId'ye başvurun.",
       "troubleshoot2Title": "Dosya çok büyük",
-      "troubleshoot2Desc": "Bulut yüklemeleri yaklaşık 50 MB ile sınırlıdır. Daha büyük dosyalar için bunları herkese açık bir sunucuda barındırın ve https:// URL'yi geçirin — Telegram'ın kendisi 2 GB'a kadar destekler, bulut sınırı yalnızca yükleme adımında geçerlidir.",
+      "troubleshoot2Desc": "Tarayıcı yüklemeleri 50 MB ile sınırlıdır. Daha büyük dosyalar için sunucusu dosya boyutunu bildiren herkese açık bir https:// URL'si verin veya tek kullanımlık bir yükleme bağlantısı isteyin (telegram-create-upload-link): her ikisi de 2000 MB'a kadar destekler; bu, Telegram'ın kendi limitidir.",
       "troubleshoot3Title": "uploadId süresi doldu veya bulunamadı",
-      "troubleshoot3Desc": "Bekleyen yüklemeler /my/upload sonrasında kısa bir süre saklanır. Kullanmak için çok beklediyseniz tekrar yükleyin ve yeni uploadId'yi kullanın."
+      "troubleshoot3Desc": "Yüklenen bir dosya, bir araç onu gönderene kadar 15 dakika boyunca tutulur. Süresi dolduysa dosyayı yeniden yükleyin ve yeni uploadId'yi kullanın."
     }
   },
   "consent": {
@@ -443,7 +470,7 @@
     "title": "Gizlilik Politikası",
     "metaDescription": "{brand} barındırılan Telegram MCP bağlayıcısı için gizlilik politikası.",
     "lastUpdated": "Son güncelleme: {date}",
-    "updatedDate": "7 Eylül 2026",
+    "updatedDate": "12 Aralık 2026",
     "overview": {
       "heading": "Genel bakış",
       "body": "{brand} (<host>{hostLabel}</host>), yapay zeka asistanlarının (Claude, ChatGPT) MCP protokolü üzerinden Telegram hesabınıza erişmesini sağlayan barındırılan bir bağlayıcıdır. Gizliliğiniz bizim için önemlidir. Bu politika, bağlayıcının nelere ulaşabildiğini, neleri sakladığımızı ve haklarınızı açıklar."
@@ -492,6 +519,10 @@
         "3": {
           "term": "Geri alınamaz eylemlerin denetim kaydı",
           "desc": "Geri alınamaz eylemleri etkinleştirirseniz her deneme kaydedilir: aracın adı, sonuç ve en fazla 200 karakterlik kısa bir argüman özeti; bu özet bir sohbet tanımlayıcısını ve bir mesajın ilk karakterlerini içerebilir. Kaydın tamamı hesabınızda size görünür ve 90 gün sonra silinir."
+        },
+        "4": {
+          "term": "Göndermek için yüklediğiniz dosyalar",
+          "desc": "Tarayıcıda veya tek kullanımlık bir yükleme bağlantısı üzerinden yüklediğiniz dosya, kendi hesabınızın yüklemesi olarak doğrudan Telegram'a aktarılır ve hiçbir zaman diskimize yazılmaz. Sunucumuz, bir araç dosyayı gönderene kadar en fazla 15 dakika boyunca yalnızca Telegram'ın bu dosyaya ait referansını bellekte tutar."
         }
       }
     },
@@ -510,6 +541,10 @@
         "2": {
           "term": "Vazgeçme",
           "desc": "Onay banner'ını reddedin, tekrar sorulması için <strong>mcpt-consent</strong> çerezini/localStorage'ı temizleyin veya tarayıcınızda analitik alan adlarını engelleyin."
+        },
+        "3": {
+          "term": "Gömülü videolar",
+          "desc": "Bazı dokümantasyon sayfaları bir YouTube videosunu kendi sitemizden yüklenen bir önizleme görseli olarak gösterir. Oynat'a tıklayana kadar YouTube'dan hiçbir şey yüklenmez; tıkladığınızda oynatıcı youtube-nocookie.com adresinden (YouTube'un gelişmiş gizlilik modu) yüklenir ve oynatma için YouTube'un gizlilik politikası geçerli olur."
         }
       }
     },
@@ -531,7 +566,7 @@
       "items": {
         "0": {
           "term": "Oturum jetonları",
-          "desc": "Bağlantıyı kestiğinizde veya hareketsizlik sonrasında silinir."
+          "desc": "Bağlı kaldığınız sürece, hareketsizlik zaman aşımı olmaksızın tutulur. Bağlantıyı kestiğinizde silinir (bkz. Haklarınız)."
         },
         "1": {
           "term": "Kullanım günlükleri",
@@ -560,15 +595,15 @@
       "items": {
         "0": {
           "term": "İstediğiniz zaman bağlantıyı kesin",
-          "desc": "Claude/ChatGPT ayarlarından bağlayıcıyı kaldırın. Oturumunuz anında silinir."
+          "desc": "Oturumu Telegram → Ayarlar → Cihazlar bölümünden sonlandırın: erişim hemen durur ve sunucumuz, sonlandırılmış oturumu bir sonraki gördüğünde saklanan oturumu ve belirteçlerini siler. Bağlayıcıyı Claude veya ChatGPT'den kaldırmak, istemci sunucumuzu bilgilendirirse bunları hemen siler; ancak her istemci bunu yapmaz."
         },
         "1": {
           "term": "Veri silme",
-          "desc": "Saklanan tüm verilerin tamamen silinmesini talep etmek için bizimle iletişime geçin."
+          "desc": "Saklanan tüm verilerin tamamen silinmesini talep etmek için bize özel olarak yazın (aşağıdaki İletişim bölümüne bakın). Lütfen kişisel bilgilerinizi herkese açık GitHub issue'larında paylaşmayın."
         },
         "2": {
           "term": "Kendi sunucunuzda barındırma seçeneği",
-          "desc": "Her şeyi kendi makinenizde çalıştırmak ve cihazınızdan hiçbir verinin çıkmaması için <repo>açık kaynak sürümünü</repo> kullanın."
+          "desc": "Sunucuyu kendi makinenizde çalıştırmak için <repo>açık kaynaklı sürümü</repo> kullanın; böylece Telegram ile yapay zeka istemciniz arasında üçüncü taraf bir sunucu bulunmaz. Verileriniz yine de Telegram'a ve yapay zeka istemcinizin sağlayıcısına gider."
         }
       }
     },
@@ -588,7 +623,7 @@
     "metaDescription": "{brand}, Telegram için resmi olmayan bir istemcidir: herkes Telegram'ın herkese açık API'si üzerinden kendi hesabında oturum açar. API'nin üzerine neler eklediği ve Telegram'ın üçüncü taraf uygulamalara ilişkin kurallarına nasıl uyduğu.",
     "title": "{brand} Telegram'a nasıl erişir",
     "lastUpdated": "Son güncelleme: {date}",
-    "updatedDate": "30 Eylül 2026",
+    "updatedDate": "10 Aralık 2026",
     "intro": "{brand}, Telegram için resmi olmayan bir istemcidir. Bir bot değildir ve Telegram'dan veri kazımaz (scraping yapmaz): herkes kendi Telegram hesabında oturum açar ve bağladığı asistan yalnızca o hesapla çalışır. Bu sayfa erişimin nasıl işlediğini, {brand} tarafından Telegram API'sinin üzerine neler eklendiğini ve {brand} hizmetinin Telegram'ın üçüncü taraf uygulamalara ilişkin kurallarına nasıl uyduğunu açıklar.",
     "access": {
       "heading": "Erişim nasıl işler",
@@ -620,11 +655,11 @@
         },
         "1": {
           "term": "Geri alınamaz eylemler varsayılan olarak kapalı",
-          "desc": "Mesajları silme, gruplardan ayrılma, üyeleri yasaklama ve benzeri eylemler, siz ayarlarınızdan açana kadar kapalı kalır. Açıldıklarında bile günde 20 ile sınırlıdırlar ve her girişim, görüntüleyebileceğiniz bir kayıtta tutulur."
+          "desc": "Mesaj silme, gruplardan ayrılma, üyeleri yasaklama ve benzeri işlemler, <settings>hesap ayarlarınızda</settings> (QR taramasıyla giriş yaparak) etkinleştirene kadar kapalı kalır. Etkinleştirildiklerinde bile günde 20 ile sınırlıdır ve her deneme okuyabileceğiniz bir <audit>günlüğe</audit> kaydedilir."
         },
         "2": {
           "term": "Göndermeden önce onay",
-          "desc": "Claude ve ChatGPT için {brand} becerileri, asistana bir mesaj göndermeden önce size tam metni ve alıcıyı göstermesini ve onayınızı beklemesini söyler."
+          "desc": "Yapay zeka istemcileri, bir şeyi değiştiren bir araç çalışmadan önce sizden onay ister. {brand} ChatGPT eklenti dizininden yüklendiğinde, becerileri de asistana göndermeden önce size tam metni ve alıcıyı göstermesini ve onayınızı beklemesini söyler. Sunucuyu URL ile eklediğinizde yapay zeka istemcinizin kendi onay mekanizması geçerli olur."
         },
         "3": {
           "term": "Hesabınızı koruyan sınırlar",
@@ -673,5 +708,60 @@
     "title": "Sayfa bulunamadı",
     "desc": "Görünüşe göre kağıt uçakla birlikte uçup gitti. URL'yi kontrol edin ya da ana sayfadan başlayın.",
     "home": "Ana sayfaya dön"
+  },
+  "termsPage": {
+    "title": "Hizmet Şartları",
+    "metaDescription": "{brand} barındırılan Telegram MCP bağlayıcısının hizmet şartları.",
+    "lastUpdated": "Son güncelleme: {date}",
+    "updatedDate": "10 Aralık 2026",
+    "translationNote": "Bu bir çeviridir. <en>İngilizce sürümden</en> farklılık göstermesi halinde İngilizce sürüm geçerlidir.",
+    "s1": {
+      "heading": "1. Hizmetin tanımı",
+      "body": "{brand} (<host>{hostLabel}</host>), yapay zeka asistanlarının (Claude, ChatGPT ve diğer MCP istemcileri) MCP protokolü aracılığıyla Telegram hesabınızla çalışmasını sağlayan ücretsiz, barındırılan bir bağlayıcıdır. İsteğiniz üzerine asistan mesajlarınızı, sohbetlerinizi ve kişilerinizi okuyabilir ve arayabilir, ayrıca hesabınızda işlem yapabilir: mesaj ve dosya göndermek, tepki vermek, gönderdiğiniz mesajları düzenlemek ve sohbetleri yönetmek. Geri alınamaz işlemler (mesaj silme, üyeleri yasaklama, gruplardan ayrılma ve benzerleri), hesap ayarlarınızda etkinleştirene kadar kapalı kalır."
+    },
+    "s2": {
+      "heading": "2. Kabul",
+      "body": "Telegram hesabınızı {brand} hizmetine bağlayarak bu şartları kabul etmiş olursunuz. Kabul etmiyorsanız hizmetin bağlantısını derhal kesin."
+    },
+    "s3": {
+      "heading": "3. Hesabınız",
+      "items": {
+        "0": "Hizmeti kullanmak için geçerli bir Telegram hesabınız olmalıdır.",
+        "1": "Telegram hesabınızın güvenliğini sağlamaktan siz sorumlusunuz.",
+        "2": "Bağlantınız siz sonlandırana kadar etkin kalır. Bağlantıyı istediğiniz zaman Telegram → Ayarlar → Cihazlar bölümünden kesebilirsiniz."
+      }
+    },
+    "s4": {
+      "heading": "4. İzin verilen kullanım",
+      "body": "{brand} hizmetini kişisel ve yasal amaçlarla kullanabilirsiniz: kendi sohbetlerinizi okumak ve aramak, kişilerinize erişmek, yapay zeka asistanları aracılığıyla mesaj göndermek ve hesabınızda başka işlemler yapmak. Asistanın sizin adınıza gönderdiği veya yaptığı her şeyden siz sorumlusunuz; bu nedenle her işlemi onaylamadan önce kontrol edin. Hizmeti spam göndermek, Telegram Hizmet Şartlarını ihlal etmek, başkalarını taciz etmek veya size ait olmayan hesaplara erişmek için kullanamazsınız."
+    },
+    "s5": {
+      "heading": "5. Kullanım limitleri",
+      "body": "Barındırılan hizmet adil kullanım limitleriyle ücretsizdir: kullanıcı başına günde en fazla {calls, number} araç çağrısı ve günde en fazla {destructive} geri alınamaz işlem. Limitler 00:00 UTC'de sıfırlanır. Hizmetin herkes için kullanılabilir kalması amacıyla bu limitleri değiştirebiliriz. Kendi barındırdığınız bir sunucu, sizin belirlediğiniz limitleri kullanır."
+    },
+    "s6": {
+      "heading": "6. Veriler ve gizlilik",
+      "body": "Verileriniz <privacy>Gizlilik Politikamızda</privacy> açıklandığı şekilde işlenir. Mesaj içeriği sunucumuzdan geçer ancak saklanmaz ve günlüğe kaydedilmez. Bunun tek istisnası, geri alınamaz işlemlerin denetim günlüğünde tutulan kısa argüman özetidir. Oturum belirteçleri şifrelenir ve bağlantıyı kestiğinizde silinir."
+    },
+    "s7": {
+      "heading": "7. Hizmetin kullanılabilirliği",
+      "body": "{brand} \"olduğu gibi\" ve herhangi bir garanti olmaksızın sağlanır. Barındırılan örnek, tek bir geliştirici tarafından boş zamanlarında elden gelen en iyi çabayla sürdürülür: SLA yoktur ve kesintisiz hizmet garantisi verilmez. Barındırılan hizmeti makul bir bildirimle herhangi bir zamanda değiştirebilir, askıya alabilir veya sonlandırabiliriz. Daha güçlü garantilere ihtiyacınız varsa açık kaynak kodunu kendiniz barındırın."
+    },
+    "s8": {
+      "heading": "8. Sorumluluğun sınırlandırılması",
+      "body": "Yasaların izin verdiği azami ölçüde, {brand} ve işletmecisi, bir yapay zeka asistanının hesabınızda gönderdiği mesajlar veya yaptığı işlemler dahil olmak üzere, hizmeti kullanımınızdan doğan dolaylı, arızi veya sonuç olarak ortaya çıkan hiçbir zarardan sorumlu tutulamaz."
+    },
+    "s9": {
+      "heading": "9. Açık kaynak",
+      "body": "Sunucu, MIT lisansı altında <repo>{repoLabel}</repo> adresinde açık kaynaklıdır. Verileriniz üzerinde tam denetim için sunucuyu kendiniz barındırabilirsiniz."
+    },
+    "s10": {
+      "heading": "10. Değişiklikler",
+      "body": "Bu şartları zaman zaman güncelleyebiliriz. Değişikliklerden sonra hizmeti kullanmaya devam etmeniz, değişiklikleri kabul ettiğiniz anlamına gelir. Önemli değişiklikler web sitesi aracılığıyla duyurulur."
+    },
+    "s11": {
+      "heading": "11. İletişim",
+      "body": "Bu şartlarla ilgili sorularınız mı var? <issues>{issuesLabel}</issues> üzerinden bize ulaşın"
+    }
   }
 }

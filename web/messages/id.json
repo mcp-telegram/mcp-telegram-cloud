@@ -9,7 +9,7 @@
   },
   "metadata": {
     "siteTitle": "Chatroost — server MCP Telegram tidak resmi",
-    "siteDescription": "Chatroost — server MCP Telegram tidak resmi dan open source. Hubungkan Telegram Anda ke Claude AI atau ChatGPT. Baca pesan, cari obrolan, kirim balasan, dan beri reaksi — semuanya dari AI dengan satu klik."
+    "siteDescription": "Chatroost adalah server Telegram MCP tidak resmi dan sumber terbuka untuk Claude AI dan ChatGPT. Baca pesan, cari obrolan, kirim balasan, dan beri reaksi. Gratis digunakan, hubungkan dengan kode QR."
   },
   "nav": {
     "features": "Fitur",
@@ -27,8 +27,8 @@
     "titleClaude": "Claude AI",
     "titleAnd": "&",
     "titleChatGPT": "ChatGPT",
-    "subtitle": "Chatroost adalah server MCP Telegram tidak resmi. Baca pesan, cari obrolan, kirim balasan, beri reaksi pada postingan — semuanya dari Claude.ai atau ChatGPT. Hubungkan dalam 30 detik dengan kode QR.",
-    "ctaQuickstart": "Mulai dalam 30 detik"
+    "subtitle": "Chatroost adalah server Telegram MCP tidak resmi untuk Claude.ai dan ChatGPT: baca pesan, cari obrolan, kirim balasan, beri reaksi pada postingan. Gratis digunakan. Hubungkan dalam sekitar satu menit dengan kode QR.",
+    "ctaQuickstart": "Mulai dalam satu menit"
   },
   "features": {
     "heading": "Apa yang dapat Anda lakukan",
@@ -76,9 +76,9 @@
   },
   "howItWorks": {
     "heading": "Cara kerja",
-    "subheading": "Tiga langkah, 30 detik, tanpa perlu API key",
+    "subheading": "Tiga langkah, sekitar satu menit, tanpa kunci API",
     "step1Title": "Tambahkan konektor",
-    "step1Desc": "Klik \"Connect\" di Claude.ai atau tambahkan sebagai aplikasi di ChatGPT",
+    "step1Desc": "Tambahkan konektor kustom di Claude atau ChatGPT dengan URL {url}",
     "step2Title": "Pindai kode QR",
     "step2Desc": "Buka Telegram → Pengaturan → Perangkat → Tautkan Perangkat Desktop → Pindai",
     "step3Title": "Mulai bertanya",
@@ -89,21 +89,23 @@
     "heading": "FAQ",
     "subheading": "Pertanyaan umum tentang keamanan dan privasi",
     "safeQ": "Apakah aman menghubungkan Telegram saya?",
-    "safeA": "Ya. Akun Anda terhubung via kode QR — alur yang sama yang digunakan Telegram Web dan Desktop, sehingga kendali tetap di tangan Anda. Alat baca-saja bekerja langsung tanpa pengaturan tambahan. Alat tulis (mengirim balasan, memberi reaksi, menyimpan draf) tersedia agar AI dapat bertindak atas nama Anda saat Anda memintanya. Tindakan yang tidak dapat dibatalkan (hapus, edit, keluarkan) dinonaktifkan secara default dan memerlukan persetujuan eksplisit di pengaturan Anda, dengan kuota harian dan log audit. Anda dapat memutuskan koneksi atau mencabut sesi kapan saja dari Telegram → Pengaturan → Perangkat.",
+    "safeA": "Ya. Akun Anda terhubung melalui kode QR, sama seperti saat Anda menautkan Telegram Desktop, sehingga Anda tetap memegang kendali. Alat baca saja langsung berfungsi. Alat tulis (mengirim balasan, memberi reaksi, mengedit pesan yang Anda kirim, menyimpan draf) tersedia agar AI dapat bertindak atas nama Anda saat Anda memintanya, dan klien AI meminta Anda mengonfirmasinya. Tindakan yang tidak dapat dibatalkan (menghapus pesan, memblokir atau mengeluarkan anggota, keluar dari grup) nonaktif secara default: Anda mengaktifkannya di <settings>pengaturan akun</settings> (masuk dengan memindai QR), tindakan ini dibatasi 20 per hari, dan setiap percobaan dicatat dalam <audit>log audit</audit>. Anda dapat mengakhiri sesi kapan saja melalui Telegram → Pengaturan → Perangkat.",
     "readQ": "Apakah Anda dapat membaca pesan saya di server?",
-    "readAStart": "Kami tidak menyimpan pesan Anda. Setiap panggilan alat mengambil data langsung dari API Telegram dan mengembalikannya ke asisten AI. Kunci sesi Telegram Anda disimpan di server kami agar konektor dapat terus bekerja antar permintaan, dan dihapus ketika sesi Anda berakhir (lihat jawaban berikutnya untuk waktu yang tepat). Detail penyimpanan dan panduan hardening ada di",
+    "readAStart": "Kami tidak menyimpan pesan Anda. Setiap panggilan alat mengambil data langsung dari API Telegram dan mengembalikannya ke asisten AI. Kunci sesi Telegram Anda disimpan di server kami dalam bentuk terenkripsi agar konektor dapat terus berfungsi di antara permintaan, dan dihapus saat Anda memutuskan koneksi (lihat \"Apa yang terjadi saat saya memutuskan koneksi?\" di bawah). Detail penyimpanan dan panduan pengamanan tersedia di",
     "readALinkLabel": "SECURITY.md",
     "readAEnd": " kami.",
     "protocolQ": "Bagaimana cara terhubung tanpa Bot API?",
     "protocolA": "Menggunakan MTProto — protokol yang sama yang digunakan aplikasi resmi Telegram. Anda autentikasi via kode QR, sama seperti menautkan perangkat baru. Dari perspektif Telegram, ini adalah klien lain yang sedang login.",
     "disconnectQ": "Apa yang terjadi saat saya memutuskan koneksi?",
-    "disconnectA": "Jika Anda secara eksplisit menghapus konektor di Claude.ai atau ChatGPT, server akan logout dari sesi Telegram dan langsung menghapus kunci sesi. Jika Anda hanya menutup aplikasi AI tanpa mencabut, klien di memori dijatuhkan segera dan kunci sesi yang tersimpan disimpan sebentar agar Anda dapat melanjutkan dengan mulus; jika Anda tidak terhubung kembali dalam waktu idle singkat (beberapa menit), server akan logout dan menghapus kunci secara otomatis. Anda juga dapat memaksa pencabutan penuh kapan saja dari Telegram → Pengaturan → Perangkat.",
+    "disconnectA": "Koneksi Anda tetap aktif hingga Anda mengakhirinya, meskipun Anda lama tidak menggunakannya. Menutup aplikasi AI tidak mengakhirinya: permintaan berikutnya melanjutkan sesi yang sama tanpa pemindaian QR baru. Untuk memutuskan koneksi, akhiri sesi di Telegram → Pengaturan → Perangkat. Akses langsung berhenti, dan server kami menghapus kunci sesi serta token yang tersimpan saat berikutnya server mendeteksi sesi yang telah diakhiri. Menghapus konektor di Claude atau ChatGPT langsung menghapusnya jika klien memberi tahu server kami, tetapi tidak semua klien melakukannya, jadi Telegram → Pengaturan → Perangkat adalah cara yang andal.",
     "chatgptQ": "Apakah bekerja dengan ChatGPT?",
-    "chatgptAStart": "Ya. Tambahkan sebagai aplikasi di ChatGPT Settings → Apps (Developer Mode). Gunakan URL",
-    "chatgptAEnd": "dengan autentikasi OAuth. Bekerja pada paket Plus, Pro, Team, dan Enterprise.",
+    "chatgptAStart": "Ya. Di ChatGPT, buka Plugins → Add → Add custom MCP server dan masukkan URL",
+    "chatgptAEnd": "dengan autentikasi OAuth. Di chatgpt.com, server MCP kustom mungkin memerlukan paket berbayar; aplikasi desktop ChatGPT juga berfungsi pada paket Free. Panduan Mulai Cepat memuat petunjuk langkah demi langkah untuk keduanya.",
     "openSourceQ": "Apakah kode sumbernya terbuka?",
     "openSourceAStart": "Ya. Server sepenuhnya open-source di bawah lisensi MIT di",
     "openSourceAEnd": ".",
+    "freeQ": "Apakah gratis?",
+    "freeA": "Ya. Layanan yang di-hosting ini gratis. Agar tetap adil bagi semua orang, setiap pengguna dapat melakukan hingga {calls, number} panggilan alat per hari dan hingga {destructive} tindakan yang tidak dapat dibatalkan per hari (setelah Anda mengaktifkannya). Batas direset pada pukul 00:00 UTC. Jika Anda membutuhkan lebih banyak, host sendiri server sumber terbuka dan tetapkan batas Anda sendiri.",
     "multiAccountQ": "Bisakah saya menghubungkan lebih dari satu akun Telegram?",
     "multiAccountA": "Ya. Setelah menghubungkan akun pertama Anda, minta asisten untuk menambahkan akun lain dengan tool `telegram-accounts-add` — Anda akan mendapatkan URL sekali pakai dengan kode QR untuk akun kedua. Gunakan `telegram-accounts-switch` untuk mengubah akun mana yang akan digunakan pada panggilan tool berikutnya. Tidak perlu disconnect/reconnect."
   },
@@ -117,10 +119,6 @@
   },
   "language": {
     "switcherLabel": "Bahasa"
-  },
-  "terms": {
-    "title": "Ketentuan Layanan",
-    "lastUpdated": "Terakhir diperbarui"
   },
   "examplesPage": {
     "metaTitle": "Contoh — Apa yang ditanyakan orang ke Claude AI & ChatGPT tentang Telegram",
@@ -213,58 +211,87 @@
   },
   "quickstart": {
     "metaTitle": "Quickstart — Hubungkan Telegram ke Claude AI atau ChatGPT",
-    "metaDescription": "Panduan langkah demi langkah untuk menghubungkan akun Telegram Anda ke Claude AI atau ChatGPT dalam 30 detik. Login kode QR, tanpa API key.",
+    "metaDescription": "Panduan langkah demi langkah untuk menghubungkan akun Telegram Anda ke Claude AI atau ChatGPT dalam sekitar satu menit. Masuk dengan kode QR, tanpa kunci API.",
     "heading": "Quickstart",
     "subheading": "Hubungkan Telegram Anda dalam waktu kurang dari satu menit. Pilih asisten AI Anda di bawah.",
     "tabClaudeTitle": "Untuk Claude AI",
-    "tabClaudeDesc": "Tambahkan konektor di claude.ai · 5 langkah · ~30 detik",
+    "tabClaudeDesc": "Tambahkan konektor kustom di Claude · 5 langkah · sekitar satu menit",
     "tabClaudeCta": "Buka panduan Claude",
     "tabChatGPTTitle": "Untuk ChatGPT",
-    "tabChatGPTDesc": "Tambahkan sebagai aplikasi di ChatGPT · 3 langkah · Plus, Pro, Team, Enterprise",
+    "tabChatGPTDesc": "Tambahkan server MCP kustom di ChatGPT · di web atau di aplikasi desktop",
     "tabChatGPTCta": "Buka panduan ChatGPT",
     "needAccount": "Anda memerlukan akun Telegram di ponsel dengan klien Telegram yang cukup baru (agar opsi login QR tersedia).",
     "claudeMetaTitle": "Quickstart Claude AI — Hubungkan Telegram",
     "claudeMetaDescription": "Hubungkan Telegram ke Claude.ai dalam 5 langkah via menu Connectors. Baca pesan, cari obrolan, dapatkan kontak.",
     "claudeHeading": "Hubungkan Telegram ke Claude AI",
-    "claudeIntro": "Lima langkah. Sekitar tiga puluh detik. Tanpa API key.",
-    "claudeStep1Title": "Buka pengaturan Claude.ai",
-    "claudeStep1Desc": "Masuk ke claude.ai dan buka Settings. Paket Free, Pro, Max, dan Team semuanya mendukung konektor.",
+    "claudeIntro": "Lima langkah. Sekitar satu menit. Tanpa kunci API.",
+    "claudeStep1Title": "Masuk ke Claude",
+    "claudeStep1Desc": "Masuk ke claude.ai. Konektor kustom berfungsi di semua paket; paket Free mengizinkan satu konektor kustom. Pada paket Team dan Enterprise, pemilik terlebih dahulu menambahkan konektor di Organization settings → Connectors, lalu setiap anggota menghubungkannya di Customize → Connectors.",
     "claudeStep2Title": "Pergi ke Connectors",
-    "claudeStep2Desc": "Di Settings, temukan bagian Connectors dan klik \"Add custom connector\".",
+    "claudeStep2Desc": "Buka Customize → Connectors, klik + Add, lalu Add custom connector.",
     "claudeStep3Title": "Tempel URL MCP",
-    "claudeStep3Desc": "Masukkan URL di bawah ini di dialog konektor dan klik Connect.",
-    "claudeStep4Title": "Setujui OAuth + pindai QR",
-    "claudeStep4Desc": "Claude.ai mengalihkan ke layar persetujuan OAuth kami. Klik Approve, lalu kode QR muncul. Buka Telegram → Pengaturan → Perangkat → Tautkan Perangkat Desktop → pindai kode QR.",
+    "claudeStep3Desc": "Masukkan URL server {url} (salin di bawah), klik Continue, lalu Add.",
+    "claudeStep4Title": "Masuk dengan kode QR",
+    "claudeStep4Desc": "Klik Connect pada konektor baru. Claude membuka halaman masuk Chatroost dengan kode QR; halaman ini juga menunjukkan ke mana kode akses akan dikirim, pastikan yang tertulis adalah claude.ai. Di ponsel Anda, buka Telegram → Pengaturan → Perangkat → Tautkan Perangkat Desktop, lalu pindai QR. Jika Anda menggunakan kata sandi cloud, masukkan di halaman tersebut.",
     "claudeStep5Title": "Mulai bertanya",
-    "claudeStep5Desc": "Claude.ai mengalihkan kembali; Anda akan melihat status \"Connected\" berwarna hijau. Minta untuk membaca obrolan Anda: \"Ringkas pesan saya yang belum dibaca\" cocok sebagai prompt pertama.",
+    "claudeStep5Desc": "Claude membawa Anda kembali dan konektor ditampilkan sebagai terhubung. Di obrolan, pastikan konektor aktif di + → Connectors, lalu minta: \"Rangkum pesan saya yang belum dibaca\".",
     "claudeTroubleshootHeading": "Pemecahan masalah",
     "claudeTroubleshootQRTitle": "Kode QR kedaluwarsa atau tidak terpindai",
-    "claudeTroubleshootQRDesc": "Kode QR berlaku ~30 detik. Segarkan dialog konektor dan coba lagi. Pastikan ponsel Anda memiliki akses internet saat memindai.",
+    "claudeTroubleshootQRDesc": "Kode QR di halaman masuk diperbarui secara otomatis. Jika 5 menit berlalu tanpa pemindaian, muat ulang halaman atau hubungkan lagi. Pastikan ponsel Anda online saat memindai.",
     "claudeTroubleshootDisconnectedTitle": "Konektor menampilkan \"disconnected\"",
-    "claudeTroubleshootDisconnectedDesc": "Buka konektor di Claude.ai dan klik Reconnect — Anda akan mendapatkan kode QR baru. Sesi juga dapat dicabut dari Telegram → Pengaturan → Perangkat.",
+    "claudeTroubleshootDisconnectedDesc": "Buka konektor di Customize → Connectors dan hubungkan lagi; Anda akan mendapatkan kode QR baru. Sesi juga dapat diakhiri melalui Telegram → Pengaturan → Perangkat.",
     "claudeTroubleshootChatsTitle": "Daftar obrolan kosong",
-    "claudeTroubleshootChatsDesc": "Jika Claude mengatakan Anda tidak memiliki obrolan, sesi Telegram Anda kemungkinan perlu diaktifkan kembali. Putuskan dan hubungkan kembali dari claude.ai → Settings → Connectors.",
+    "claudeTroubleshootChatsDesc": "Jika Claude mengatakan Anda tidak memiliki obrolan, sesi Telegram Anda kemungkinan perlu diaktifkan ulang. Putuskan koneksi, lalu hubungkan lagi di Customize → Connectors.",
     "chatgptMetaTitle": "Quickstart ChatGPT — Hubungkan Telegram",
-    "chatgptMetaDescription": "Hubungkan Telegram ke ChatGPT dalam 3 langkah via Apps Directory. Mendukung paket Plus, Pro, Team, dan Enterprise.",
+    "chatgptMetaDescription": "Hubungkan Telegram ke ChatGPT dalam 5 langkah dengan tangkapan layar: tambahkan server MCP kustom di Plugins dan masuk dengan kode QR.",
     "chatgptHeading": "Hubungkan Telegram ke ChatGPT",
-    "chatgptIntro": "Tiga langkah. ChatGPT Plus, Pro, Team, atau Enterprise diperlukan (fitur Apps).",
-    "chatgptStep1Title": "Aktifkan Developer Mode",
-    "chatgptStep1Desc": "Di ChatGPT Settings → Connectors → Advanced, aktifkan Developer Mode. Ini memungkinkan Anda menambahkan aplikasi MCP kustom.",
-    "chatgptStep2Title": "Tambahkan URL aplikasi",
-    "chatgptStep2Desc": "Di Settings → Connectors → Create, pilih I trust this application, tempel URL di bawah ini, dan klik Create.",
-    "chatgptStep3Title": "OAuth + pemindaian QR",
-    "chatgptStep3Desc": "ChatGPT mengalihkan ke layar OAuth kami. Setujui, lalu pindai QR dengan Telegram → Pengaturan → Perangkat → Tautkan Perangkat Desktop. ChatGPT mengalihkan kembali dan aplikasi siap digunakan.",
+    "chatgptIntro": "Hanya butuh sekitar satu menit dan cukup dilakukan sekali. Tambahkan server di chatgpt.com melalui browser di komputer Anda, atau di aplikasi desktop ChatGPT (langkah di bawah). Di chatgpt.com, server MCP kustom mungkin memerlukan paket berbayar; aplikasi desktop juga berfungsi pada paket Free. Di workspace Business dan Enterprise, hanya admin yang dapat menambahkan server.",
+    "chatgptStep1Title": "Buka Plugins",
+    "chatgptStep1Desc": "Buka chatgpt.com/plugins di browser komputer Anda dan masuk. Klik Add di pojok kanan atas, lalu Add custom MCP server.",
+    "chatgptStep2Title": "Isi formulir",
+    "chatgptStep2Desc": "Name: Telegram. Server URL: {url} (salin di bawah persis apa adanya). Authentication: OAuth. Biarkan kolom lainnya apa adanya. Centang I understand and want to continue, lalu klik Create as a plugin.",
+    "chatgptStep3Title": "Hubungkan",
+    "chatgptStep3Desc": "ChatGPT menampilkan pemberitahuan tentang plugin. Klik Connect, lalu halaman masuk Chatroost akan terbuka. Di tangkapan layar, plugin bernama telegram-alex; milik Anda akan menampilkan nama yang Anda masukkan.",
     "chatgptTroubleshootHeading": "Pemecahan masalah",
     "chatgptTroubleshootDoubleQRTitle": "Muncul dua kode QR",
-    "chatgptTroubleshootDoubleQRDesc": "ChatGPT terkadang membuka dua alur OAuth paralel pada koneksi pertama. Pindai kode QR mana pun — alur kedua otomatis mengalihkan ke sesi pertama. Menutup tab duplikat tidak masalah.",
-    "chatgptTroubleshootLinkNotFoundTitle": "\"Link not found\" setelah restart",
-    "chatgptTroubleshootLinkNotFoundDesc": "ChatGPT tidak terhubung kembali secara otomatis setelah server restart. Putuskan dan hubungkan kembali aplikasi di ChatGPT Settings → Apps untuk membangun ulang stream SSE.",
+    "chatgptTroubleshootDoubleQRDesc": "Saat pertama kali terhubung, ChatGPT kadang membuka dua tab masuk. Pindai salah satu kode QR dan tutup tab lainnya.",
+    "chatgptTroubleshootLinkNotFoundTitle": "\"Link not found\" muncul kemudian",
+    "chatgptTroubleshootLinkNotFoundDesc": "ChatGPT tidak selalu terhubung kembali setelah server kami dimulai ulang. Buka chatgpt.com/plugins, putuskan Telegram, lalu hubungkan lagi.",
     "urlLabel": "URL konektor",
     "copyLabel": "Salin",
     "copiedLabel": "Tersalin!",
     "backToOverview": "Kembali ke Quickstart",
     "oauthDocsHint": "Membuat klien MCP sendiri?",
-    "oauthDocsLink": "Lihat referensi OAuth untuk pengembang →"
+    "oauthDocsLink": "Lihat referensi OAuth untuk pengembang →",
+    "chatgptStep1ImageAlt": "Halaman Plugins ChatGPT dengan menu Add terbuka dan item Add custom MCP server",
+    "chatgptStep2ImageAlt": "Formulir Add custom MCP server yang sudah diisi: nama Telegram, URL server, autentikasi OAuth",
+    "chatgptStep3ImageAlt": "Pemberitahuan ChatGPT dengan tombol Connect",
+    "chatgptStep4Title": "Masuk dengan kode QR",
+    "chatgptStep4Desc": "Di ponsel, buka Telegram → Pengaturan → Perangkat → Tautkan Perangkat Desktop dan pindai kode QR di halaman. Jika Anda menggunakan kata sandi cloud (verifikasi dua langkah), masukkan di halaman. Setelah itu ChatGPT membawa Anda kembali.",
+    "chatgptStep4ImageAlt": "Halaman masuk Chatroost dengan kode QR (diburamkan di tangkapan layar)",
+    "chatgptStep5Title": "Coba di chat",
+    "chatgptStep5Desc": "Mulai chat baru, ketik @ dan pilih Telegram. Lalu tanyakan, misalnya: “Tampilkan 10 chat Telegram terbaru saya”.",
+    "chatgptDesktopHeading": "Di aplikasi desktop ChatGPT",
+    "chatgptDesktopIntro": "Sudah diperiksa di aplikasi ChatGPT untuk Windows, termasuk pada paket Free. Aplikasi ini menyimpan daftar servernya sendiri, jadi tambahkan server di sini meskipun Anda sudah menambahkannya di chatgpt.com.",
+    "chatgptVideoCaption": "Panduan video: hubungkan Telegram ke aplikasi desktop ChatGPT (Windows, paket Free)",
+    "chatgptVideoDescription": "Cara menambahkan server MCP Telegram ke aplikasi ChatGPT untuk Windows pada paket Free, masuk dengan kode QR, lalu bertanya kepada ChatGPT tentang chat Anda. Audio berbahasa Inggris, subtitle dalam 9 bahasa.",
+    "chatgptVideoPlay": "Putar video",
+    "chatgptDesktopStep1Title": "Buka Plugins",
+    "chatgptDesktopStep1Desc": "Di aplikasi ChatGPT, buka Settings → Plugins, klik Add, lalu Add MCP server.",
+    "chatgptDesktopStep2Title": "Isi formulir",
+    "chatgptDesktopStep2Desc": "Type: Streamable HTTP. URL: {url}. Klik Save.",
+    "chatgptDesktopStep3Title": "Autentikasi",
+    "chatgptDesktopStep3Desc": "Buka tab MCPs, temukan server, lalu klik Authenticate. Halaman browser akan terbuka dengan halaman masuk Chatroost. Halaman tersebut menyebut aplikasi sebagai \"Codex\": hal ini memang wajar, karena aplikasi desktop ChatGPT masuk dengan nama tersebut.",
+    "chatgptDesktopStep4Title": "Pindai kode QR",
+    "chatgptDesktopStep4Desc": "Di ponsel Anda, buka Telegram → Pengaturan → Perangkat → Tautkan Perangkat Desktop, lalu pindai kode QR. Jika Anda menggunakan kata sandi cloud, masukkan di halaman tersebut.",
+    "chatgptDesktopStep5Title": "Gunakan dalam mode Work",
+    "chatgptDesktopStep5Desc": "Alihkan aplikasi ke Work dan ajukan permintaan, misalnya: \"Tampilkan 10 obrolan Telegram terbaru saya\". Dalam mode Chat, alat Telegram tidak tersedia. Aplikasi mungkin menunjukkan bahwa server menggunakan sebagian besar konteks: server ini menambahkan semua alat Chatroost sekaligus, dan hal ini memang wajar.",
+    "chatgptLegacyHeading": "Tidak ada bagian Plugins?",
+    "chatgptLegacyDesc": "Beberapa akun masih memiliki menu lama: Settings → Apps (atau Connectors) → Advanced settings, aktifkan Developer mode, lalu klik Create. Masukkan nama, alamat, dan OAuth yang sama, centang I trust this application, lalu klik Create.",
+    "chatgptTroubleshootWrongUrlTitle": "Error saat membuat atau menghubungkan",
+    "chatgptTroubleshootWrongUrlDesc": "Periksa alamat server: harus persis {url}. Hapus plugin dengan alamat yang salah dan tambahkan lagi.",
+    "chatgptTroubleshootAppTitle": "Telegram tidak muncul di aplikasi ChatGPT",
+    "chatgptTroubleshootAppDesc": "Server yang ditambahkan di chatgpt.com mungkin tidak muncul di aplikasi desktop. Tambahkan di aplikasi itu sendiri: Settings → Plugins → Add → Add MCP server (lihat langkah aplikasi desktop di atas). Di aplikasi, alat Telegram berfungsi dalam mode Work, bukan Chat."
   },
   "oauthDocs": {
     "metaTitle": "Referensi OAuth untuk Developer",
@@ -314,12 +341,12 @@
     "pkceHeading": "PKCE wajib",
     "pkceDesc": "code_challenge_method=S256 wajib pada setiap authorize request. Method plain ditolak. Jika Anda melewatkan code_challenge sama sekali, pertukaran /token akan gagal saat validasi code_verifier.",
     "tokenLifetimeHeading": "Masa berlaku token",
-    "tokenLifetimeDesc": "TTL access_token sengaja dibuat panjang (10 tahun) karena beberapa klien MCP tidak menyimpan refresh_token dengan andal. refresh_token tetap diterbitkan dan dirotasi pada setiap refresh (RFC 6819 §5.2.2.3). Pengguna dapat mencabut semua token kapan saja di /my/sessions atau dengan logout dari Telegram. Pengguna juga dapat secara eksplisit POST ke /oauth/revoke (RFC 7009) untuk mengakhiri sesi.",
+    "tokenLifetimeDesc": "TTL access_token sengaja dibuat panjang (10 tahun) karena beberapa klien MCP tidak menyimpan refresh_token secara andal. refresh_token tetap diterbitkan dan dirotasi pada setiap refresh (RFC 6819 §5.2.2.3). Klien dapat mengirim POST ke /oauth/revoke (RFC 7009) untuk mengakhiri sesi. Pengguna dapat mengakhirinya kapan saja di Telegram → Pengaturan → Perangkat; server kemudian menghapus sesi dan membatalkan semua token milik pengguna tersebut.",
     "troubleshootHeading": "Error umum",
     "troubleshootInvalidRedirectTitle": "HTTP 400 \"Invalid redirect_uri\" di /oauth/authorize",
     "troubleshootInvalidRedirectDesc": "Parameter query redirect_uri tidak cocok dengan URI mana pun yang terdaftar untuk client_id ini. Untuk klien loopback: pastikan scheme + host + path + query cocok persis (hanya port yang fleksibel). Untuk klien HTTPS: kesetaraan byte penuh diperlukan — perhatikan trailing slash dan perbedaan URL-encoding.",
     "troubleshootUnknownClientTitle": "HTTP 400 \"Unknown client\"",
-    "troubleshootUnknownClientDesc": "client_id tidak ada di database kami. Bisa jadi Anda melewatkan langkah /oauth/register, respons registrasi hilang sebelum Anda menyimpan client_id, atau klien dicabut oleh pengguna melalui /my/clients.",
+    "troubleshootUnknownClientDesc": "client_id tidak ada di database kami. Anda melewatkan langkah /oauth/register, atau respons pendaftaran hilang sebelum Anda menyimpan client_id. Daftarkan klien lagi.",
     "troubleshootNeedsAuthTitle": "Klien terus-menerus menampilkan \"Needs Auth\"",
     "troubleshootNeedsAuthDesc": "Jika klien Anda menyimpan access_token tetapi tidak refresh_token, Anda akan melihat ini ketika access_token kedaluwarsa. Access token kami memiliki TTL 10 tahun khusus untuk meredam hal ini, tetapi jika klien Anda meng-expire token di sisi klien setelah jendela yang lebih pendek, Anda perlu menyimpan refresh_token atau memanggil /oauth/revoke + re-auth on demand.",
     "testedClientsHeading": "Klien yang diuji",
@@ -392,9 +419,9 @@
       "step2Title": "Lihat siapa yang menonton story Anda",
       "step2Desc": "Katakan: \"Daftar penonton story terbaru saya.\" AI memanggil telegram-get-story-views dan mengembalikan daftar penonton beserta emoji reaksi mereka (jika ada) dan tanggal tonton, ditambah total tampilan, penerusan, serta reaksi. Catatan: akun non-Premium mungkin tidak mendapatkan daftar penonton lengkap, dan stories yang sangat lama mungkin telah kehilangan data penontonnya.",
       "step3Title": "Posting story baru",
-      "step3Desc": "Unggah gambar atau video pendek terlebih dahulu (buka mcp-telegram.com/my/upload, jatuhkan file, salin uploadId) atau berikan URL https:// yang dapat diambil oleh cloud. Lalu katakan: \"Posting story baru ke profil saya dari uploadId ini.\" AI memanggil telegram-send-story. Aturan privasi (everyone / contacts / close friends) dikirim secara eksplisit.",
+      "step3Desc": "Unggah gambar atau video pendek terlebih dahulu (buka {uploadsUrl}, masuk dengan memindai QR, letakkan file, salin uploadId) atau berikan URL https:// yang dapat diambil oleh cloud. Lalu katakan: \"Posting cerita baru ke profil saya dari uploadId ini.\" AI memanggil telegram-send-story. Aturan privasi (semua orang / kontak / teman dekat) diteruskan secara eksplisit.",
       "step4Title": "Sematkan sorotan atau edit keterangan",
-      "step4Desc": "Katakan: \"Sematkan story 12345 ke profil saya.\" AI memanggil telegram-toggle-story-pinned (hingga 3 stories dapat disematkan). Untuk mengedit keterangan: \"Ubah keterangan story 12345 menjadi 'Keterangan baru'\" — AI memanggil telegram-edit-story. Mengganti file media tidak didukung di cloud; posting story baru sebagai gantinya.",
+      "step4Desc": "Katakan: \"Tambahkan cerita 12345 ke profil saya.\" AI memanggil telegram-toggle-story-pinned. Untuk menampilkannya di bagian paling atas profil Anda, katakan \"Sematkan cerita 12345 di bagian atas\": AI memanggil telegram-toggle-story-pinned-to-top (Telegram mengizinkan hingga 3 cerita di bagian atas). Untuk mengedit keterangan: \"Ubah keterangan cerita 12345 menjadi 'Keterangan baru'\", dan AI memanggil telegram-edit-story. Penggantian file media tidak didukung di cloud; sebagai gantinya, posting cerita baru.",
       "promptsHeading": "Coba prompt berikut",
       "prompt1": "Tampilkan stories aktif dari kontak, lalu bacakan dengan suara keras",
       "prompt2": "Siapa yang menonton story terakhir saya? Kelompokkan penonton berdasarkan emoji reaksi.",
@@ -412,11 +439,11 @@
       "heading": "Kirim file & voice ke Telegram",
       "intro": "Dokumen, foto, voice notes, video notes, album, bahkan stories dan foto profil baru — apa pun yang memiliki byte terlampir. AI mengirimkannya atas nama Anda, baik dari file yang Anda unggah sekali, maupun langsung dari URL https:// publik.",
       "step1Title": "Pilih cara byte masuk",
-      "step1Desc": "Dua jalur: (1) unggah sebuah file sekali di mcp-telegram.com/my/upload, salin uploadId yang dikembalikan, lalu rujuk pada prompt Anda; atau (2) berikan AI sebuah URL https:// yang menunjuk ke file — cloud akan mengambilnya (dengan proteksi SSRF, sehingga alamat lokal/internal diblokir). Ukuran file maksimum sekitar 50 MB.",
+      "step1Desc": "Ada dua cara: (1) unggah file di browser Anda di {uploadsUrl} (masuk dengan memindai QR), salin uploadId, lalu rujuk di prompt Anda; atau (2) berikan AI URL https:// yang mengarah ke file. Cloud mengambilnya dengan perlindungan SSRF, sehingga alamat lokal dan internal diblokir. Unggahan melalui browser hingga 50 MB. File dari URL dapat berukuran hingga 2000 MB jika servernya melaporkan ukuran file, jika tidak sekitar 50 MB. Agen yang dapat menjalankan perintah shell juga dapat meminta tautan unggah sekali pakai (telegram-create-upload-link) untuk file hingga 2000 MB.",
       "step2Title": "Kirim satu file atau voice note",
       "step2Desc": "Katakan: \"Kirim PDF ini ke @friend\" dengan uploadId atau URL. AI memanggil telegram-send-file. Untuk pesan suara (OGG/Opus lebih disarankan, M4A/MP3 juga bisa) gunakan telegram-send-voice. Untuk pesan video bulat gunakan telegram-send-video-note.",
-      "step3Title": "Kirim album berisi 1-10 foto atau video",
-      "step3Desc": "Katakan: \"Kirim 5 foto ini ke chat keluarga sebagai album, dengan keterangan.\" AI memanggil telegram-send-album. Setiap item memiliki uploadId-atau-URL sendiri dan keterangan opsional. Keterangan item pertama akan tampil sebagai keterangan album di Telegram.",
+      "step3Title": "Kirim album berisi 2-10 file",
+      "step3Desc": "Katakan: \"Kirim 5 foto ini ke obrolan keluarga saya sebagai album, dengan keterangan.\" AI memanggil telegram-send-album. Setiap item mendapatkan uploadId atau URL-nya sendiri serta keterangan opsional, dan tiba sebagai file, bukan sebagai foto yang dikompresi. Keterangan item pertama muncul sebagai keterangan album di Telegram.",
       "step4Title": "Tetapkan foto profil baru",
       "step4Desc": "Katakan: \"Jadikan ini foto profil Telegram saya\" dengan uploadId atau URL. AI memanggil telegram-set-profile-photo. Gambar maupun MP4 pendek sama-sama berfungsi. Gunakan fallback:true bila Anda ingin foto ditampilkan saat akun Anda dalam mode privat.",
       "promptsHeading": "Coba prompt berikut",
@@ -425,11 +452,11 @@
       "prompt3": "Tetapkan foto profil baru saya dari uploadId abc123",
       "troubleshootHeading": "Pemecahan masalah",
       "troubleshoot1Title": "Pengambilan URL gagal dengan \"address not allowed\"",
-      "troubleshoot1Desc": "Pengaman SSRF memblokir URL yang resolve ke alamat IP privat, link-local, loopback, atau metadata. Gunakan URL https:// publik, atau unggah file terlebih dahulu via /my/upload dan rujuk uploadId-nya.",
+      "troubleshoot1Desc": "Pelindung SSRF memblokir URL yang mengarah ke alamat IP privat, link-local, loopback, atau metadata. Gunakan URL https:// publik, atau unggah file terlebih dahulu di {uploadsUrl} dan rujuk uploadId-nya.",
       "troubleshoot2Title": "File terlalu besar",
-      "troubleshoot2Desc": "Unggahan cloud dibatasi sekitar 50 MB. Untuk file yang lebih besar, host di server publik dan kirim URL https://-nya — Telegram sendiri mendukung hingga 2 GB, batas cloud hanya berlaku pada tahap upload.",
+      "troubleshoot2Desc": "Unggahan melalui browser dibatasi hingga 50 MB. Untuk file yang lebih besar, berikan URL https:// publik yang servernya melaporkan ukuran file, atau minta tautan unggah sekali pakai (telegram-create-upload-link): keduanya mendukung hingga 2000 MB, yang juga merupakan batas Telegram sendiri.",
       "troubleshoot3Title": "uploadId kedaluwarsa atau tidak ditemukan",
-      "troubleshoot3Desc": "Unggahan yang menunggu hanya disimpan dalam jangka waktu pendek setelah /my/upload. Jika Anda terlalu lama menggunakannya, unggah lagi dan gunakan uploadId yang baru."
+      "troubleshoot3Desc": "File yang diunggah disimpan selama 15 menit hingga alat mengirimkannya. Jika sudah kedaluwarsa, unggah file lagi dan gunakan uploadId yang baru."
     }
   },
   "consent": {
@@ -443,7 +470,7 @@
     "title": "Kebijakan Privasi",
     "metaDescription": "Kebijakan privasi untuk konektor MCP Telegram yang dihosting {brand}.",
     "lastUpdated": "Terakhir diperbarui: {date}",
-    "updatedDate": "7 September 2026",
+    "updatedDate": "12 Desember 2026",
     "overview": {
       "heading": "Ikhtisar",
       "body": "{brand} (<host>{hostLabel}</host>) adalah konektor terhosting yang memungkinkan asisten AI (Claude, ChatGPT) mengakses akun Telegram Anda melalui protokol MCP. Privasi Anda penting bagi kami. Kebijakan ini menjelaskan apa yang dapat dijangkau konektor, apa yang kami simpan, dan hak-hak Anda."
@@ -492,6 +519,10 @@
         "3": {
           "term": "Audit tindakan yang tidak dapat dibatalkan",
           "desc": "Jika Anda mengaktifkan tindakan yang tidak dapat dibatalkan, setiap percobaan dicatat: nama alat, hasilnya, dan ringkasan singkat argumen hingga 200 karakter, yang dapat mencakup pengenal obrolan dan karakter pertama dari sebuah pesan. Catatan lengkap dapat Anda lihat di akun Anda, dan dihapus setelah 90 hari."
+        },
+        "4": {
+          "term": "File yang Anda unggah untuk dikirim",
+          "desc": "Berkas yang Anda unggah di peramban atau melalui tautan unggah sekali pakai dialirkan langsung ke Telegram sebagai unggahan dari akun Anda sendiri dan tidak pernah ditulis ke disk kami. Server kami hanya menyimpan referensi Telegram ke berkas tersebut, di memori, paling lama 15 menit hingga sebuah alat mengirimkannya."
         }
       }
     },
@@ -510,6 +541,10 @@
         "2": {
           "term": "Memilih keluar",
           "desc": "Tolak banner persetujuan, hapus cookie/localStorage <strong>mcpt-consent</strong> agar ditanya lagi, atau blokir domain analitik di browser Anda."
+        },
+        "3": {
+          "term": "Video tersemat",
+          "desc": "Beberapa halaman dokumentasi menampilkan video YouTube sebagai gambar pratinjau yang dimuat dari situs kami sendiri. Tidak ada yang dimuat dari YouTube sampai Anda mengeklik putar; setelah itu pemutar dimuat dari youtube-nocookie.com (mode privasi yang ditingkatkan milik YouTube), dan kebijakan privasi YouTube berlaku untuk pemutaran tersebut."
         }
       }
     },
@@ -531,7 +566,7 @@
       "items": {
         "0": {
           "term": "Token sesi",
-          "desc": "Dihapus saat Anda memutuskan koneksi atau setelah tidak aktif."
+          "desc": "Disimpan selama Anda tetap terhubung, tanpa batas waktu tidak aktif. Dihapus saat Anda memutuskan koneksi (lihat Hak-hak Anda)."
         },
         "1": {
           "term": "Log penggunaan",
@@ -560,15 +595,15 @@
       "items": {
         "0": {
           "term": "Putuskan koneksi kapan saja",
-          "desc": "Hapus konektor di pengaturan Claude/ChatGPT. Sesi Anda dihapus seketika."
+          "desc": "Akhiri sesi di Telegram → Pengaturan → Perangkat: akses langsung berhenti, dan server kami menghapus sesi yang tersimpan beserta tokennya saat berikutnya server mendeteksi sesi yang telah diakhiri. Menghapus konektor di Claude atau ChatGPT langsung menghapusnya jika klien memberi tahu server kami, yang tidak dilakukan oleh semua klien."
         },
         "1": {
           "term": "Penghapusan data",
-          "desc": "Hubungi kami untuk meminta penghapusan penuh atas data tersimpan apa pun."
+          "desc": "Tulis kepada kami secara pribadi (lihat Kontak di bawah) untuk meminta penghapusan penuh atas data apa pun yang tersimpan. Mohon jangan mencantumkan detail pribadi di issue GitHub publik."
         },
         "2": {
           "term": "Opsi swahosting",
-          "desc": "Gunakan <repo>versi sumber terbuka</repo> untuk menjalankan semuanya di mesin Anda sendiri tanpa data apa pun meninggalkan perangkat Anda."
+          "desc": "Gunakan <repo>versi sumber terbuka</repo> untuk menjalankan server di mesin Anda sendiri, sehingga tidak ada server pihak ketiga di antara Telegram dan klien AI Anda. Data Anda tetap dikirim ke Telegram dan ke penyedia klien AI Anda."
         }
       }
     },
@@ -588,7 +623,7 @@
     "metaDescription": "{brand} adalah klien tidak resmi untuk Telegram: setiap orang masuk ke akunnya sendiri melalui API publik Telegram. Apa yang ditambahkannya di atas API, dan bagaimana ia mematuhi aturan Telegram untuk aplikasi pihak ketiga.",
     "title": "Cara {brand} mengakses Telegram",
     "lastUpdated": "Terakhir diperbarui: {date}",
-    "updatedDate": "30 September 2026",
+    "updatedDate": "10 Desember 2026",
     "intro": "{brand} adalah klien tidak resmi untuk Telegram. Ini bukan bot dan tidak melakukan scraping terhadap Telegram: setiap orang masuk ke akun Telegram miliknya sendiri, dan asisten yang ia hubungkan hanya bekerja dengan akun tersebut. Halaman ini menjelaskan cara kerja akses tersebut, apa yang ditambahkan {brand} di atas API Telegram, dan bagaimana {brand} mematuhi aturan Telegram untuk aplikasi pihak ketiga.",
     "access": {
       "heading": "Cara kerja akses",
@@ -620,11 +655,11 @@
         },
         "1": {
           "term": "Tindakan yang tidak dapat dibatalkan nonaktif secara default",
-          "desc": "Menghapus pesan, keluar dari grup, memblokir anggota, dan tindakan serupa tetap nonaktif sampai Anda mengaktifkannya di pengaturan Anda. Bahkan setelah itu, tindakan tersebut dibatasi 20 kali sehari, dan setiap percobaan dicatat dalam log yang dapat Anda baca."
+          "desc": "Menghapus pesan, keluar dari grup, memblokir anggota, dan tindakan serupa tetap nonaktif hingga Anda mengaktifkannya di <settings>pengaturan akun</settings> Anda (masuk dengan memindai QR). Bahkan setelah diaktifkan, tindakan tersebut dibatasi 20 per hari, dan setiap percobaan dicatat dalam <audit>log</audit> yang dapat Anda baca."
         },
         "2": {
           "term": "Konfirmasi sebelum mengirim",
-          "desc": "Skill {brand} untuk Claude dan ChatGPT menginstruksikan asisten untuk menunjukkan kepada Anda teks persisnya beserta penerimanya, serta menunggu persetujuan Anda sebelum mengirim pesan."
+          "desc": "Klien AI meminta konfirmasi Anda sebelum alat yang mengubah sesuatu dijalankan. Jika {brand} dipasang dari direktori plugin ChatGPT, skill-nya juga menginstruksikan asisten untuk menunjukkan kepada Anda teks dan penerima secara persis serta menunggu persetujuan Anda sebelum mengirim. Jika Anda menambahkan server melalui URL, konfirmasi dari klien AI Anda sendiri yang berlaku."
         },
         "3": {
           "term": "Batasan yang melindungi akun Anda",
@@ -673,5 +708,60 @@
     "title": "Halaman tidak ditemukan",
     "desc": "Sepertinya halaman ini terbang bersama pesawat kertas. Periksa URL — atau mulai dari beranda.",
     "home": "Ke beranda"
+  },
+  "termsPage": {
+    "title": "Ketentuan Layanan",
+    "metaDescription": "Ketentuan layanan untuk konektor Telegram MCP {brand} yang di-hosting.",
+    "lastUpdated": "Terakhir diperbarui: {date}",
+    "updatedDate": "10 Desember 2026",
+    "translationNote": "Ini adalah terjemahan. Jika terdapat perbedaan dengan <en>versi bahasa Inggris</en>, versi bahasa Inggris yang berlaku.",
+    "s1": {
+      "heading": "1. Deskripsi layanan",
+      "body": "{brand} (<host>{hostLabel}</host>) adalah konektor gratis yang di-hosting yang memungkinkan asisten AI (Claude, ChatGPT, dan klien MCP lainnya) bekerja dengan akun Telegram Anda melalui protokol MCP. Atas permintaan Anda, asisten dapat membaca dan mencari pesan, obrolan, dan kontak Anda, serta bertindak di akun Anda: mengirim pesan dan file, memberi reaksi, mengedit pesan yang Anda kirim, dan mengelola obrolan. Tindakan yang tidak dapat dibatalkan (menghapus pesan, memblokir anggota, keluar dari grup, dan sejenisnya) tetap nonaktif hingga Anda mengaktifkannya di pengaturan akun Anda."
+    },
+    "s2": {
+      "heading": "2. Penerimaan",
+      "body": "Dengan menghubungkan akun Telegram Anda ke {brand}, Anda menyetujui ketentuan ini. Jika Anda tidak setuju, segera putuskan koneksi ke layanan."
+    },
+    "s3": {
+      "heading": "3. Akun Anda",
+      "items": {
+        "0": "Anda harus memiliki akun Telegram yang valid untuk menggunakan layanan ini.",
+        "1": "Anda bertanggung jawab untuk menjaga keamanan akun Telegram Anda.",
+        "2": "Koneksi Anda tetap aktif hingga Anda mengakhirinya. Anda dapat memutuskan koneksi kapan saja melalui Telegram → Pengaturan → Perangkat."
+      }
+    },
+    "s4": {
+      "heading": "4. Penggunaan yang diizinkan",
+      "body": "Anda dapat menggunakan {brand} untuk tujuan pribadi yang sah: membaca dan mencari obrolan Anda sendiri, mengakses kontak Anda, serta mengirim pesan dan melakukan tindakan lain di akun Anda melalui asisten AI. Anda bertanggung jawab atas apa yang dikirim atau dilakukan asisten atas nama Anda, jadi periksa setiap tindakan sebelum Anda mengonfirmasinya. Anda tidak boleh menggunakan layanan ini untuk mengirim spam, melanggar Ketentuan Layanan Telegram, melecehkan orang lain, atau mengakses akun yang bukan milik Anda."
+    },
+    "s5": {
+      "heading": "5. Batas penggunaan",
+      "body": "Layanan yang di-hosting gratis dengan batas penggunaan wajar: hingga {calls, number} panggilan alat per pengguna per hari dan hingga {destructive} tindakan yang tidak dapat dibatalkan per hari. Batas direset pada pukul 00:00 UTC. Kami dapat mengubah batas ini agar layanan tetap tersedia bagi semua orang. Server yang di-host sendiri menggunakan batas yang Anda tetapkan."
+    },
+    "s6": {
+      "heading": "6. Data dan privasi",
+      "body": "Data Anda ditangani sebagaimana dijelaskan dalam <privacy>Kebijakan Privasi</privacy> kami. Isi pesan melewati server kami tetapi tidak disimpan atau dicatat dalam log, kecuali ringkasan singkat argumen yang disimpan dalam log audit tindakan yang tidak dapat dibatalkan. Token sesi dienkripsi dan dihapus saat Anda memutuskan sambungan."
+    },
+    "s7": {
+      "heading": "7. Ketersediaan layanan",
+      "body": "{brand} disediakan \"sebagaimana adanya\" tanpa jaminan. Instans yang di-hosting dijalankan dengan upaya terbaik oleh seorang pengembang tunggal di waktu luangnya: tidak ada SLA dan tidak ada jaminan layanan tanpa gangguan. Kami dapat mengubah, menangguhkan, atau menghentikan layanan yang di-hosting kapan saja dengan pemberitahuan yang wajar. Jika Anda memerlukan jaminan yang lebih kuat, host sendiri kode sumber terbukanya."
+    },
+    "s8": {
+      "heading": "8. Batasan tanggung jawab",
+      "body": "Sejauh maksimal yang diizinkan oleh hukum, {brand} dan operatornya tidak bertanggung jawab atas kerugian tidak langsung, insidental, atau konsekuensial apa pun yang timbul dari penggunaan layanan oleh Anda, termasuk pesan atau tindakan yang dilakukan asisten AI di akun Anda."
+    },
+    "s9": {
+      "heading": "9. Sumber terbuka",
+      "body": "Server ini bersumber terbuka di bawah lisensi MIT di <repo>{repoLabel}</repo>. Anda dapat meng-host server sendiri untuk kendali penuh atas data Anda."
+    },
+    "s10": {
+      "heading": "10. Perubahan",
+      "body": "Kami dapat memperbarui ketentuan ini dari waktu ke waktu. Penggunaan layanan yang berlanjut setelah perubahan merupakan bentuk penerimaan. Perubahan material akan diberitahukan melalui situs web."
+    },
+    "s11": {
+      "heading": "11. Kontak",
+      "body": "Ada pertanyaan tentang ketentuan ini? Hubungi kami melalui <issues>{issuesLabel}</issues>"
+    }
   }
 }

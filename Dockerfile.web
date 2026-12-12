@@ -38,6 +38,16 @@ ARG METRIKA_ID=""
 ARG GA4_ID=""
 ENV METRIKA_ID=${METRIKA_ID}
 ENV GA4_ID=${GA4_ID}
+# Same for the MCP endpoint shown on docs pages (connect URL, OAuth URLs):
+# a hosted deployment whose backend lives on its own host passes MCP_BASE_URL
+# here; empty keeps the apex default (site and backend on one host).
+ARG MCP_BASE_URL=""
+ENV MCP_BASE_URL=${MCP_BASE_URL}
+# Contact links on Privacy/Terms are prerendered too; empty hides them.
+ARG CONTACT_EMAIL=""
+ARG CONTACT_TELEGRAM=""
+ENV CONTACT_EMAIL=${CONTACT_EMAIL}
+ENV CONTACT_TELEGRAM=${CONTACT_TELEGRAM}
 WORKDIR /app/web
 RUN bunx next build
 

@@ -121,9 +121,13 @@ exposed publicly behind an HTTP Basic auth gateway (e.g. Traefik), set
 
 ### What we do **not** protect against (self-hosters read this)
 
-- **Plaintext session storage** — the SQLite DB contains MTProto session
-  strings in plain text. File-system access = account takeover. Mitigations
-  are a hosting concern, see [`docs/self-hosting.md`](./docs/self-hosting.md).
+- **Session storage without a key** — the SQLite DB contains MTProto session
+  strings. With `SESSION_ENCRYPTION_KEY` set (the hosted service always sets
+  it) they are encrypted with AES-256-GCM, so a copied disk or backup is
+  useless without the key; without it they are stored in plain text and
+  file-system access = account takeover. A process on the live host can
+  still decrypt them. Mitigations are a hosting concern, see
+  [`docs/self-hosting.md`](./docs/self-hosting.md).
 - **Malicious admin** — anyone with `ADMIN_TOKEN` can read all users'
   usage stats and import sessions. Rotate it aggressively and keep it out
   of untrusted environments.
