@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "Inicie um novo chat, digite @ e escolha Telegram. Depois pergunte, por exemplo: “Mostre meus 10 chats mais recentes do Telegram”.",
     "chatgptDesktopHeading": "No aplicativo ChatGPT para desktop",
     "chatgptDesktopIntro": "Verificado no aplicativo ChatGPT para Windows, inclusive no plano Free. O aplicativo mantém sua própria lista de servidores, então adicione o servidor aqui mesmo que você já o tenha adicionado em chatgpt.com.",
+    "chatgptVideoCaption": "Tutorial em vídeo: conectar o Telegram ao aplicativo ChatGPT para desktop (Windows, plano Free)",
+    "chatgptVideoDescription": "Como adicionar o servidor MCP do Telegram ao aplicativo ChatGPT para Windows no plano Free, entrar com um código QR e perguntar ao ChatGPT sobre suas conversas. Áudio em inglês, legendas em 9 idiomas.",
+    "chatgptVideoPlay": "Reproduzir vídeo",
     "chatgptDesktopStep1Title": "Abra Plugins",
     "chatgptDesktopStep1Desc": "No aplicativo ChatGPT, abra Settings → Plugins, clique em Add e depois em Add MCP server.",
     "chatgptDesktopStep2Title": "Preencha o formulário",
@@ -467,7 +470,7 @@
     "title": "Política de Privacidade",
     "metaDescription": "Política de privacidade do conector MCP do Telegram hospedado pela {brand}.",
     "lastUpdated": "Última atualização: {date}",
-    "updatedDate": "10 de dezembro de 2026",
+    "updatedDate": "12 de dezembro de 2026",
     "overview": {
       "heading": "Visão geral",
       "body": "{brand} (<host>{hostLabel}</host>) é um conector hospedado que permite que assistentes de IA (Claude, ChatGPT) acessem sua conta do Telegram por meio do protocolo MCP. Sua privacidade é importante para nós. Esta política explica o que o conector pode alcançar, o que armazenamos e quais são os seus direitos."
@@ -538,6 +541,10 @@
         "2": {
           "term": "Cancelar",
           "desc": "Recuse o banner de consentimento, limpe o cookie/localStorage <strong>mcpt-consent</strong> para ser perguntado novamente, ou bloqueie os domínios de análise no seu navegador."
+        },
+        "3": {
+          "term": "Vídeos incorporados",
+          "desc": "Algumas páginas da documentação mostram um vídeo do YouTube como imagem de prévia servida pelo nosso próprio site. Nada é carregado do YouTube até você clicar em reproduzir; então o player é carregado de youtube-nocookie.com (modo de privacidade aprimorada do YouTube) e a política de privacidade do YouTube se aplica à reprodução."
         }
       }
     },

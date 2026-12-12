@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "開始新的聊天，輸入 @ 並選擇 Telegram。接著提問，例如：「顯示我最近的 10 個 Telegram 聊天」。",
     "chatgptDesktopHeading": "在 ChatGPT 桌面應用程式中",
     "chatgptDesktopIntro": "已在 Windows 版 ChatGPT 應用程式中驗證，包括 Free 方案。此應用程式有自己的伺服器清單，因此即使您已在 chatgpt.com 新增過此伺服器，仍需在這裡新增。",
+    "chatgptVideoCaption": "影片教學：將 Telegram 連接到 ChatGPT 桌面應用程式（Windows，Free 方案）",
+    "chatgptVideoDescription": "說明如何在 Free 方案下將 Telegram MCP 伺服器新增到 Windows 版 ChatGPT 應用程式、透過 QR 碼登入，並向 ChatGPT 詢問您的聊天內容。英語語音，提供 9 種語言字幕。",
+    "chatgptVideoPlay": "播放影片",
     "chatgptDesktopStep1Title": "開啟 Plugins",
     "chatgptDesktopStep1Desc": "在 ChatGPT 應用程式中開啟 Settings → Plugins，點選 Add，然後點選 Add MCP server。",
     "chatgptDesktopStep2Title": "填寫表單",
@@ -467,7 +470,7 @@
     "title": "隱私權政策",
     "metaDescription": "{brand} 託管 Telegram MCP 連接器的隱私權政策。",
     "lastUpdated": "最後更新：{date}",
-    "updatedDate": "2026 年 12 月 10 日",
+    "updatedDate": "2026 年 12 月 12 日",
     "overview": {
       "heading": "概觀",
       "body": "{brand}（<host>{hostLabel}</host>）是一項託管連接器，可讓 AI 助理（Claude、ChatGPT）透過 MCP 協定存取您的 Telegram 帳號。您的隱私對我們非常重要。本政策說明連接器可存取的內容、我們儲存的內容，以及您的權利。"
@@ -538,6 +541,10 @@
         "2": {
           "term": "選擇退出",
           "desc": "拒絕同意橫幅，清除 <strong>mcpt-consent</strong> Cookie／localStorage 以便再次被詢問，或在您的瀏覽器中封鎖分析網域。"
+        },
+        "3": {
+          "term": "嵌入的影片",
+          "desc": "部分文件頁面會以預覽圖的形式顯示 YouTube 影片，該圖片由我們自己的網站提供。在您點擊播放之前，不會從 YouTube 載入任何內容；點擊後，播放器會從 youtube-nocookie.com（YouTube 的隱私強化模式）載入，播放過程適用 YouTube 的隱私權政策。"
         }
       }
     },

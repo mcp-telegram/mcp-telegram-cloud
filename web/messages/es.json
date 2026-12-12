@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "Inicie un chat nuevo, escriba @ y elija Telegram. Luego pregunte, por ejemplo: «Muestra mis 10 chats de Telegram más recientes».",
     "chatgptDesktopHeading": "En la app de escritorio de ChatGPT",
     "chatgptDesktopIntro": "Comprobado en la app de ChatGPT para Windows, también con el plan Free. La app tiene su propia lista de servidores, así que añada aquí el servidor aunque ya lo haya añadido en chatgpt.com.",
+    "chatgptVideoCaption": "Videotutorial: conecta Telegram a la app de escritorio de ChatGPT (Windows, plan Free)",
+    "chatgptVideoDescription": "Cómo añadir el servidor MCP de Telegram a la app de ChatGPT para Windows con el plan Free, iniciar sesión con un código QR y preguntarle a ChatGPT por tus chats. Audio en inglés, subtítulos en 9 idiomas.",
+    "chatgptVideoPlay": "Reproducir video",
     "chatgptDesktopStep1Title": "Abra Plugins",
     "chatgptDesktopStep1Desc": "En la app de ChatGPT abra Settings → Plugins, haga clic en Add y luego en Add MCP server.",
     "chatgptDesktopStep2Title": "Rellene el formulario",
@@ -467,7 +470,7 @@
     "title": "Política de privacidad",
     "metaDescription": "Política de privacidad del conector MCP de Telegram alojado de {brand}.",
     "lastUpdated": "Última actualización: {date}",
-    "updatedDate": "10 de diciembre de 2026",
+    "updatedDate": "12 de diciembre de 2026",
     "overview": {
       "heading": "Resumen",
       "body": "{brand} (<host>{hostLabel}</host>) es un conector alojado que permite a los asistentes de IA (Claude, ChatGPT) acceder a tu cuenta de Telegram mediante el protocolo MCP. Tu privacidad es importante para nosotros. Esta política explica a qué puede acceder el conector, qué almacenamos y cuáles son tus derechos."
@@ -538,6 +541,10 @@
         "2": {
           "term": "Cómo darte de baja",
           "desc": "Rechaza el banner de consentimiento, borra la cookie/el localStorage <strong>mcpt-consent</strong> para que se te vuelva a preguntar, o bloquea los dominios de analítica en tu navegador."
+        },
+        "3": {
+          "term": "Videos incrustados",
+          "desc": "Algunas páginas de la documentación muestran un video de YouTube como imagen de vista previa servida desde nuestro propio sitio. No se carga nada de YouTube hasta que pulsas reproducir; entonces el reproductor se carga desde youtube-nocookie.com (modo de privacidad mejorada de YouTube) y a la reproducción se aplica la política de privacidad de YouTube."
         }
       }
     },

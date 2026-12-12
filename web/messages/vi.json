@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "Bắt đầu cuộc chat mới, gõ @ và chọn Telegram. Sau đó hỏi, ví dụ: “Hiển thị 10 cuộc chat Telegram gần đây nhất của tôi”.",
     "chatgptDesktopHeading": "Trong ứng dụng ChatGPT cho máy tính",
     "chatgptDesktopIntro": "Đã kiểm tra trong ứng dụng ChatGPT cho Windows, kể cả trên gói Free. Ứng dụng giữ danh sách máy chủ riêng, vì vậy hãy thêm máy chủ tại đây ngay cả khi bạn đã thêm nó trên chatgpt.com.",
+    "chatgptVideoCaption": "Video hướng dẫn: kết nối Telegram với ứng dụng ChatGPT cho máy tính (Windows, gói Free)",
+    "chatgptVideoDescription": "Cách thêm máy chủ MCP Telegram vào ứng dụng ChatGPT cho Windows trên gói Free, đăng nhập bằng mã QR và hỏi ChatGPT về các cuộc trò chuyện của bạn. Âm thanh tiếng Anh, phụ đề 9 ngôn ngữ.",
+    "chatgptVideoPlay": "Phát video",
     "chatgptDesktopStep1Title": "Mở Plugins",
     "chatgptDesktopStep1Desc": "Trong ứng dụng ChatGPT, mở Settings → Plugins, nhấn Add, rồi chọn Add MCP server.",
     "chatgptDesktopStep2Title": "Điền biểu mẫu",
@@ -467,7 +470,7 @@
     "title": "Chính sách quyền riêng tư",
     "metaDescription": "Chính sách quyền riêng tư cho trình kết nối Telegram MCP được lưu trữ {brand}.",
     "lastUpdated": "Cập nhật lần cuối: {date}",
-    "updatedDate": "10 tháng 12 năm 2026",
+    "updatedDate": "12 tháng 12 năm 2026",
     "overview": {
       "heading": "Tổng quan",
       "body": "{brand} (<host>{hostLabel}</host>) là một trình kết nối được lưu trữ trên máy chủ, cho phép các trợ lý AI (Claude, ChatGPT) truy cập tài khoản Telegram của bạn thông qua giao thức MCP. Quyền riêng tư của bạn rất quan trọng đối với chúng tôi. Chính sách này giải thích trình kết nối có thể tiếp cận những gì, chúng tôi lưu trữ những gì, và các quyền của bạn."
@@ -538,6 +541,10 @@
         "2": {
           "term": "Từ chối",
           "desc": "Từ chối biểu ngữ đồng ý, xóa cookie/localStorage <strong>mcpt-consent</strong> để được hỏi lại, hoặc chặn các tên miền phân tích trong trình duyệt của bạn."
+        },
+        "3": {
+          "term": "Video nhúng",
+          "desc": "Một số trang tài liệu hiển thị video YouTube dưới dạng ảnh xem trước được tải từ chính trang web của chúng tôi. Không có gì được tải từ YouTube cho đến khi bạn nhấn phát; khi đó trình phát được tải từ youtube-nocookie.com (chế độ tăng cường quyền riêng tư của YouTube) và chính sách quyền riêng tư của YouTube áp dụng cho việc phát video."
         }
       }
     },

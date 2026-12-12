@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "Démarrez un nouveau chat, tapez @ et choisissez Telegram. Puis demandez par exemple : « Affiche mes 10 chats Telegram les plus récents ».",
     "chatgptDesktopHeading": "Dans l'application de bureau ChatGPT",
     "chatgptDesktopIntro": "Vérifié dans l'application ChatGPT pour Windows, y compris avec l'offre Free. L'application tient sa propre liste de serveurs : ajoutez donc le serveur ici même si vous l'avez déjà ajouté sur chatgpt.com.",
+    "chatgptVideoCaption": "Tutoriel vidéo : connecter Telegram à l'application de bureau ChatGPT (Windows, offre Free)",
+    "chatgptVideoDescription": "Comment ajouter le serveur MCP Telegram à l'application ChatGPT pour Windows avec l'offre Free, se connecter avec un QR code et interroger ChatGPT sur vos discussions. Audio en anglais, sous-titres en 9 langues.",
+    "chatgptVideoPlay": "Lire la vidéo",
     "chatgptDesktopStep1Title": "Ouvrir les plugins",
     "chatgptDesktopStep1Desc": "Dans l'application ChatGPT, ouvrez Paramètres → Plugins, cliquez sur Ajouter, puis sur Ajouter un serveur MCP.",
     "chatgptDesktopStep2Title": "Remplir le formulaire",
@@ -467,7 +470,7 @@
     "title": "Politique de confidentialité",
     "metaDescription": "Politique de confidentialité du connecteur MCP Telegram hébergé de {brand}.",
     "lastUpdated": "Dernière mise à jour : {date}",
-    "updatedDate": "10 décembre 2026",
+    "updatedDate": "12 décembre 2026",
     "overview": {
       "heading": "Aperçu",
       "body": "{brand} (<host>{hostLabel}</host>) est un connecteur hébergé qui permet aux assistants IA (Claude, ChatGPT) d'accéder à votre compte Telegram via le protocole MCP. Votre vie privée est importante pour nous. Cette politique explique ce à quoi le connecteur peut accéder, ce que nous stockons et vos droits."
@@ -538,6 +541,10 @@
         "2": {
           "term": "Refuser",
           "desc": "Refusez la bannière de consentement, effacez le cookie/le localStorage <strong>mcpt-consent</strong> pour qu'on vous redemande, ou bloquez les domaines d'analyse dans votre navigateur."
+        },
+        "3": {
+          "term": "Vidéos intégrées",
+          "desc": "Certaines pages de la documentation affichent une vidéo YouTube sous forme d'image d'aperçu servie depuis notre propre site. Rien n'est chargé depuis YouTube tant que vous ne cliquez pas sur lecture ; le lecteur est alors chargé depuis youtube-nocookie.com (mode de confidentialité renforcée de YouTube) et la politique de confidentialité de YouTube s'applique à la lecture."
         }
       }
     },

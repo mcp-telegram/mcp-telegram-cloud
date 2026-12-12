@@ -265,6 +265,9 @@
     "chatgptStep5Desc": "Start a new chat, type @ and choose Telegram. Then ask, for example: \"Show my 10 most recent Telegram chats\".",
     "chatgptDesktopHeading": "In the ChatGPT desktop app",
     "chatgptDesktopIntro": "Checked in the ChatGPT app for Windows, including on the Free plan. The app keeps its own list of servers, so add the server here even if you already added it on chatgpt.com.",
+    "chatgptVideoCaption": "Video walkthrough: connect Telegram to the ChatGPT desktop app (Windows, free plan)",
+    "chatgptVideoDescription": "How to add the Telegram MCP server to the ChatGPT app for Windows on the Free plan, sign in with a QR code and ask ChatGPT about your chats. English audio, subtitles in 9 languages.",
+    "chatgptVideoPlay": "Play video",
     "chatgptDesktopStep1Title": "Open Plugins",
     "chatgptDesktopStep1Desc": "In the ChatGPT app open Settings → Plugins, click Add, then Add MCP server.",
     "chatgptDesktopStep2Title": "Fill in the form",
@@ -459,7 +462,7 @@
     "title": "Privacy Policy",
     "metaDescription": "Privacy policy for {brand} hosted Telegram MCP connector.",
     "lastUpdated": "Last updated: {date}",
-    "updatedDate": "December 10, 2026",
+    "updatedDate": "December 12, 2026",
     "overview": {
       "heading": "Overview",
       "body": "{brand} (<host>{hostLabel}</host>) is a hosted connector that lets AI assistants (Claude, ChatGPT) access your Telegram account via the MCP protocol. Your privacy is important to us. This policy explains what the connector can reach, what we store, and your rights."
@@ -530,6 +533,10 @@
         "2": {
           "term": "Opt out",
           "desc": "Decline the consent banner, clear the <strong>mcpt-consent</strong> cookie/localStorage to be asked again, or block analytics domains in your browser."
+        },
+        "3": {
+          "term": "Embedded videos",
+          "desc": "Some documentation pages show a YouTube video as a preview image served from our own site. Nothing is loaded from YouTube until you click play; then the player loads from youtube-nocookie.com (YouTube's privacy-enhanced mode), and YouTube's privacy policy applies to the playback."
         }
       }
     },

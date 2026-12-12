@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "新しいチャットを開始し、@ と入力して Telegram を選びます。次に、たとえば「Telegram の最近のチャットを10件表示して」と尋ねます。",
     "chatgptDesktopHeading": "ChatGPTデスクトップアプリの場合",
     "chatgptDesktopIntro": "Windows版ChatGPTアプリで動作を確認済みです（Freeプランを含む）。アプリは独自のサーバー一覧を保持しているため、chatgpt.comですでに追加済みの場合でも、ここでサーバーを追加してください。",
+    "chatgptVideoCaption": "動画ガイド：TelegramをChatGPTデスクトップアプリに接続する（Windows、Freeプラン）",
+    "chatgptVideoDescription": "FreeプランのWindows版ChatGPTアプリにTelegram MCPサーバーを追加し、QR コードでログインして、ChatGPTにチャットについて質問する方法を紹介します。音声は英語、字幕は9言語に対応しています。",
+    "chatgptVideoPlay": "動画を再生",
     "chatgptDesktopStep1Title": "Plugins を開く",
     "chatgptDesktopStep1Desc": "ChatGPTアプリで Settings → Plugins を開き、Add をクリックしてから Add MCP server をクリックします。",
     "chatgptDesktopStep2Title": "フォームに入力する",
@@ -467,7 +470,7 @@
     "title": "プライバシーポリシー",
     "metaDescription": "{brand} がホストする Telegram MCP コネクターのプライバシーポリシー。",
     "lastUpdated": "最終更新: {date}",
-    "updatedDate": "2026年12月10日",
+    "updatedDate": "2026年12月12日",
     "overview": {
       "heading": "概要",
       "body": "{brand}(<host>{hostLabel}</host>)は、AIアシスタント(Claude、ChatGPT)がMCPプロトコルを介してお客様のTelegramアカウントにアクセスできるようにするホスト型コネクターです。当社はお客様のプライバシーを重視しています。本ポリシーでは、コネクターがアクセスできる情報、当社が保存する情報、およびお客様の権利について説明します。"
@@ -538,6 +541,10 @@
         "2": {
           "term": "オプトアウト",
           "desc": "同意バナーを拒否する、再度確認を求められるように <strong>mcpt-consent</strong> の Cookie/localStorage を消去する、またはブラウザで分析ドメインをブロックしてください。"
+        },
+        "3": {
+          "term": "埋め込み動画",
+          "desc": "一部のドキュメントページでは、YouTube動画を当サイトから配信するプレビュー画像として表示しています。再生をクリックするまでYouTubeからは何も読み込まれません。クリックするとプレーヤーがyoutube-nocookie.com（YouTubeのプライバシー強化モード）から読み込まれ、再生にはYouTubeのプライバシーポリシーが適用されます。"
         }
       }
     },

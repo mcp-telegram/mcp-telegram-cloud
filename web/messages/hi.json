@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "नई चैट शुरू करें, @ टाइप करें और Telegram चुनें। फिर पूछें, उदाहरण के लिए: “मेरी 10 सबसे हाल की Telegram चैट दिखाओ”।",
     "chatgptDesktopHeading": "ChatGPT डेस्कटॉप ऐप में",
     "chatgptDesktopIntro": "Windows के लिए ChatGPT ऐप में जाँचा गया, Free प्लान पर भी। ऐप सर्वरों की अपनी अलग सूची रखता है, इसलिए सर्वर को यहाँ जोड़ें, भले ही आप उसे chatgpt.com पर पहले ही जोड़ चुके हों।",
+    "chatgptVideoCaption": "वीडियो गाइड: Telegram को ChatGPT डेस्कटॉप ऐप से जोड़ें (Windows, Free प्लान)",
+    "chatgptVideoDescription": "Free प्लान पर Windows के लिए ChatGPT ऐप में Telegram MCP सर्वर कैसे जोड़ें, QR कोड से साइन इन करें और ChatGPT से अपनी चैट के बारे में पूछें। आवाज़ अंग्रेज़ी में, उपशीर्षक 9 भाषाओं में।",
+    "chatgptVideoPlay": "वीडियो चलाएँ",
     "chatgptDesktopStep1Title": "Plugins खोलें",
     "chatgptDesktopStep1Desc": "ChatGPT ऐप में Settings → Plugins खोलें, Add पर क्लिक करें, फिर Add MCP server पर।",
     "chatgptDesktopStep2Title": "फ़ॉर्म भरें",
@@ -467,7 +470,7 @@
     "title": "गोपनीयता नीति",
     "metaDescription": "{brand} के होस्टेड Telegram MCP कनेक्टर के लिए गोपनीयता नीति।",
     "lastUpdated": "अंतिम बार अपडेट किया गया: {date}",
-    "updatedDate": "10 दिसंबर 2026",
+    "updatedDate": "12 दिसंबर 2026",
     "overview": {
       "heading": "अवलोकन",
       "body": "{brand} (<host>{hostLabel}</host>) एक होस्टेड कनेक्टर है जो AI सहायकों (Claude, ChatGPT) को MCP प्रोटोकॉल के माध्यम से आपके Telegram खाते तक पहुँचने देता है। आपकी गोपनीयता हमारे लिए महत्वपूर्ण है। यह नीति बताती है कि कनेक्टर किस डेटा तक पहुँच सकता है, हम क्या संग्रहीत करते हैं, और आपके अधिकार क्या हैं।"
@@ -538,6 +541,10 @@
         "2": {
           "term": "ऑप्ट आउट",
           "desc": "सहमति बैनर को अस्वीकार करें, दोबारा पूछे जाने के लिए <strong>mcpt-consent</strong> कुकी/localStorage साफ़ करें, या अपने ब्राउज़र में एनालिटिक्स डोमेन को ब्लॉक करें।"
+        },
+        "3": {
+          "term": "एम्बेड किए गए वीडियो",
+          "desc": "दस्तावेज़ के कुछ पेज YouTube वीडियो को एक प्रीव्यू इमेज के रूप में दिखाते हैं, जो हमारी अपनी साइट से लोड होती है। जब तक आप प्ले पर क्लिक नहीं करते, YouTube से कुछ भी लोड नहीं होता; क्लिक करने पर प्लेयर youtube-nocookie.com (YouTube का बेहतर गोपनीयता मोड) से लोड होता है और वीडियो चलाने पर YouTube की गोपनीयता नीति लागू होती है।"
         }
       }
     },

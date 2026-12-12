@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "새 채팅을 시작하고 @를 입력한 뒤 Telegram을 선택하세요. 그다음 예를 들어 “최근 Telegram 채팅 10개를 보여 줘”라고 물어보세요.",
     "chatgptDesktopHeading": "ChatGPT 데스크톱 앱에서",
     "chatgptDesktopIntro": "Free 플랜을 포함해 Windows용 ChatGPT 앱에서 확인했습니다. 앱은 자체 서버 목록을 따로 관리하므로, chatgpt.com에서 이미 서버를 추가했더라도 여기에서 다시 추가하세요.",
+    "chatgptVideoCaption": "동영상 가이드: Telegram을 ChatGPT 데스크톱 앱에 연결하기(Windows, Free 플랜)",
+    "chatgptVideoDescription": "Free 플랜에서 Windows용 ChatGPT 앱에 Telegram MCP 서버를 추가하고, QR 코드로 로그인한 뒤 ChatGPT에 내 채팅에 대해 묻는 방법입니다. 음성은 영어, 자막은 9개 언어로 제공됩니다.",
+    "chatgptVideoPlay": "동영상 재생",
     "chatgptDesktopStep1Title": "Plugins 열기",
     "chatgptDesktopStep1Desc": "ChatGPT 앱에서 Settings → Plugins를 열고 Add를 클릭한 다음 Add MCP server를 클릭하세요.",
     "chatgptDesktopStep2Title": "양식 작성",
@@ -467,7 +470,7 @@
     "title": "개인정보 처리방침",
     "metaDescription": "{brand} 호스팅 Telegram MCP 커넥터에 대한 개인정보 처리방침입니다.",
     "lastUpdated": "마지막 업데이트: {date}",
-    "updatedDate": "2026년 12월 10일",
+    "updatedDate": "2026년 12월 12일",
     "overview": {
       "heading": "개요",
       "body": "{brand}(<host>{hostLabel}</host>)는 AI 어시스턴트(Claude, ChatGPT)가 MCP 프로토콜을 통해 사용자의 Telegram 계정에 접근할 수 있도록 하는 호스팅형 커넥터입니다. 저희는 사용자의 개인정보를 중요하게 생각합니다. 이 정책은 커넥터가 접근할 수 있는 항목, 저희가 저장하는 항목, 그리고 사용자의 권리를 설명합니다."
@@ -538,6 +541,10 @@
         "2": {
           "term": "수신 거부",
           "desc": "동의 배너를 거부하거나, 다시 묻도록 <strong>mcpt-consent</strong> 쿠키/localStorage를 삭제하거나, 브라우저에서 분석 도메인을 차단하세요."
+        },
+        "3": {
+          "term": "삽입된 동영상",
+          "desc": "일부 문서 페이지는 YouTube 동영상을 당사 사이트에서 제공하는 미리보기 이미지로 표시합니다. 재생을 클릭하기 전까지는 YouTube에서 아무것도 불러오지 않습니다. 클릭하면 플레이어가 youtube-nocookie.com(YouTube의 개인정보 보호 강화 모드)에서 로드되며, 재생에는 YouTube의 개인정보처리방침이 적용됩니다."
         }
       }
     },

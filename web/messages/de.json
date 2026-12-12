@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "Starten Sie einen neuen Chat, tippen Sie @ und wählen Sie Telegram. Fragen Sie dann zum Beispiel: „Zeig meine 10 neuesten Telegram-Chats“.",
     "chatgptDesktopHeading": "In der ChatGPT-Desktop-App",
     "chatgptDesktopIntro": "Geprüft in der ChatGPT-App für Windows, auch im Free-Tarif. Die App führt eine eigene Serverliste. Fügen Sie den Server daher hier hinzu, auch wenn Sie ihn bereits auf chatgpt.com hinzugefügt haben.",
+    "chatgptVideoCaption": "Video-Anleitung: Telegram mit der ChatGPT-Desktop-App verbinden (Windows, Free-Tarif)",
+    "chatgptVideoDescription": "So fügen Sie den Telegram-MCP-Server im Free-Tarif zur ChatGPT-App für Windows hinzu, melden sich per QR-Code an und fragen ChatGPT nach Ihren Chats. Ton auf Englisch, Untertitel in 9 Sprachen.",
+    "chatgptVideoPlay": "Video abspielen",
     "chatgptDesktopStep1Title": "Plugins öffnen",
     "chatgptDesktopStep1Desc": "Öffnen Sie in der ChatGPT-App Einstellungen → Plugins, klicken Sie auf Hinzufügen und dann auf MCP-Server hinzufügen.",
     "chatgptDesktopStep2Title": "Formular ausfüllen",
@@ -467,7 +470,7 @@
     "title": "Datenschutzerklärung",
     "metaDescription": "Datenschutzerklärung für den gehosteten Telegram-MCP-Connector von {brand}.",
     "lastUpdated": "Zuletzt aktualisiert: {date}",
-    "updatedDate": "10. Dezember 2026",
+    "updatedDate": "12. Dezember 2026",
     "overview": {
       "heading": "Überblick",
       "body": "{brand} (<host>{hostLabel}</host>) ist ein gehosteter Connector, der KI-Assistenten (Claude, ChatGPT) über das MCP-Protokoll Zugriff auf Ihr Telegram-Konto ermöglicht. Ihre Privatsphäre ist uns wichtig. Diese Richtlinie erläutert, worauf der Connector zugreifen kann, was wir speichern und welche Rechte Sie haben."
@@ -538,6 +541,10 @@
         "2": {
           "term": "Widerspruch",
           "desc": "Lehnen Sie das Einwilligungsbanner ab, löschen Sie das Cookie/den localStorage <strong>mcpt-consent</strong>, um erneut gefragt zu werden, oder blockieren Sie die Analyse-Domains in Ihrem Browser."
+        },
+        "3": {
+          "term": "Eingebettete Videos",
+          "desc": "Einige Dokumentationsseiten zeigen ein YouTube-Video als Vorschaubild, das von unserer eigenen Website geladen wird. Erst wenn Sie auf Abspielen klicken, wird etwas von YouTube geladen: Der Player kommt dann von youtube-nocookie.com (erweiterter Datenschutzmodus von YouTube), und für die Wiedergabe gilt die Datenschutzerklärung von YouTube."
         }
       }
     },
