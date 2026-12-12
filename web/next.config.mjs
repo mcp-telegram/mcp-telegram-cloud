@@ -53,6 +53,8 @@ const nextConfig = {
           "img-src 'self' data: https:",
           "font-src 'self' data:",
           `connect-src 'self'${connectExtra}`,
+          // Docs video player, inserted only after the visitor presses play.
+          "frame-src https://www.youtube-nocookie.com",
           "frame-ancestors 'none'",
           "base-uri 'self'",
           "form-action 'self'",

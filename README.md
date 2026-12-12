@@ -31,6 +31,10 @@ This is the **cloud / multi-user** flavour. For the single-user CLI
    Telegram (Settings → Devices → Link Desktop Device).
 4. Done. Ask Claude to read your unread messages, search chats, etc.
 
+ChatGPT: follow the [ChatGPT guide](https://mcp-telegram.com/docs/quickstart/chatgpt)
+or watch the [video walkthrough for the ChatGPT desktop app](https://youtu.be/IAyP2NJ9Jp8)
+(Windows, free plan, 5:34, subtitles in 9 languages).
+
 Directory listings for Claude and ChatGPT (as **Chatroost**) are in
 progress. Until then, add `https://mcp.mcp-telegram.com/mcp` manually as a
 custom MCP server.

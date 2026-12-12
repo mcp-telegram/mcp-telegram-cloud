@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "ابدأ محادثة جديدة، واكتب @ واختر Telegram. ثم اسأل مثلًا: «اعرض أحدث 10 محادثات لي في Telegram».",
     "chatgptDesktopHeading": "في تطبيق ChatGPT لسطح المكتب",
     "chatgptDesktopIntro": "تم التحقق من ذلك في تطبيق ChatGPT لنظام Windows، بما في ذلك الخطة المجانية (Free). يحتفظ التطبيق بقائمة خوادم خاصة به، لذا أضف الخادم هنا حتى لو كنت قد أضفته مسبقًا على chatgpt.com.",
+    "chatgptVideoCaption": "شرح بالفيديو: ربط Telegram بتطبيق ChatGPT لسطح المكتب (Windows، الخطة المجانية Free)",
+    "chatgptVideoDescription": "كيفية إضافة خادم MCP الخاص بـ Telegram إلى تطبيق ChatGPT لنظام Windows على الخطة المجانية (Free)، وتسجيل الدخول برمز QR، وسؤال ChatGPT عن محادثاتك. الصوت بالإنجليزية مع ترجمة إلى 9 لغات.",
+    "chatgptVideoPlay": "تشغيل الفيديو",
     "chatgptDesktopStep1Title": "افتح Plugins",
     "chatgptDesktopStep1Desc": "في تطبيق ChatGPT افتح Settings → Plugins، وانقر على Add، ثم Add MCP server.",
     "chatgptDesktopStep2Title": "املأ النموذج",
@@ -467,7 +470,7 @@
     "title": "سياسة الخصوصية",
     "metaDescription": "سياسة الخصوصية لموصّل Telegram MCP المُستضاف من {brand}.",
     "lastUpdated": "آخر تحديث: {date}",
-    "updatedDate": "10 ديسمبر 2026",
+    "updatedDate": "12 ديسمبر 2026",
     "overview": {
       "heading": "نظرة عامة",
       "body": "{brand} (<host>{hostLabel}</host>) هو موصّل مستضاف يتيح لمساعدي الذكاء الاصطناعي (Claude وChatGPT) الوصول إلى حساب Telegram الخاص بك عبر بروتوكول MCP. خصوصيتك مهمة بالنسبة لنا. توضّح هذه السياسة ما يمكن للموصّل الوصول إليه، وما نخزّنه، وحقوقك."
@@ -538,6 +541,10 @@
         "2": {
           "term": "إلغاء الاشتراك",
           "desc": "ارفض شريط الموافقة، أو امسح ملف تعريف الارتباط <strong>mcpt-consent</strong> / التخزين المحلي ليُطلب منك مجدداً، أو احجب نطاقات التحليلات في متصفحك."
+        },
+        "3": {
+          "term": "مقاطع الفيديو المضمّنة",
+          "desc": "تعرض بعض صفحات التوثيق مقطع فيديو من YouTube على شكل صورة معاينة تُحمَّل من موقعنا. لا يُحمَّل أي شيء من YouTube حتى تضغط على زر التشغيل؛ عندها يُحمَّل المشغّل من youtube-nocookie.com (وضع الخصوصية المحسّنة في YouTube)، وتنطبق سياسة خصوصية YouTube على التشغيل."
         }
       }
     },

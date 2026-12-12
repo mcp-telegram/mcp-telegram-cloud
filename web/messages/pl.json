@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "Rozpocznij nowy czat, wpisz @ i wybierz Telegram. Potem zapytaj na przykład: „Pokaż moje 10 ostatnich czatów w Telegramie”.",
     "chatgptDesktopHeading": "W aplikacji desktopowej ChatGPT",
     "chatgptDesktopIntro": "Sprawdzone w aplikacji ChatGPT dla Windows, także w planie Free. Aplikacja ma własną listę serwerów, więc dodaj serwer tutaj, nawet jeśli został już dodany na chatgpt.com.",
+    "chatgptVideoCaption": "Instrukcja wideo: podłączanie Telegrama do aplikacji desktopowej ChatGPT (Windows, plan Free)",
+    "chatgptVideoDescription": "Jak dodać serwer MCP Telegrama do aplikacji ChatGPT dla Windows w planie Free, zalogować się kodem QR i zapytać ChatGPT o swoje czaty. Dźwięk po angielsku, napisy w 9 językach.",
+    "chatgptVideoPlay": "Odtwórz wideo",
     "chatgptDesktopStep1Title": "Otwórz Plugins",
     "chatgptDesktopStep1Desc": "W aplikacji ChatGPT otwórz Settings → Plugins, kliknij Add, a następnie Add MCP server.",
     "chatgptDesktopStep2Title": "Wypełnij formularz",
@@ -467,7 +470,7 @@
     "title": "Polityka prywatności",
     "metaDescription": "Polityka prywatności hostowanego konektora Telegram MCP {brand}.",
     "lastUpdated": "Ostatnia aktualizacja: {date}",
-    "updatedDate": "10 grudnia 2026",
+    "updatedDate": "12 grudnia 2026",
     "overview": {
       "heading": "Przegląd",
       "body": "{brand} (<host>{hostLabel}</host>) to hostowany konektor, który umożliwia asystentom AI (Claude, ChatGPT) dostęp do Twojego konta Telegram za pośrednictwem protokołu MCP. Twoja prywatność jest dla nas ważna. Niniejsza polityka wyjaśnia, do czego konektor ma dostęp, co przechowujemy i jakie masz prawa."
@@ -538,6 +541,10 @@
         "2": {
           "term": "Rezygnacja",
           "desc": "Odrzuć baner zgody, wyczyść plik cookie/localStorage <strong>mcpt-consent</strong>, aby zostać zapytanym ponownie, lub zablokuj domeny analityczne w swojej przeglądarce."
+        },
+        "3": {
+          "term": "Osadzone filmy",
+          "desc": "Niektóre strony dokumentacji pokazują film z YouTube jako obraz podglądu wczytywany z naszej strony. Nic nie jest pobierane z YouTube, dopóki nie klikniesz odtwarzania; wtedy odtwarzacz ładuje się z youtube-nocookie.com (tryb rozszerzonej prywatności YouTube), a do odtwarzania stosuje się polityka prywatności YouTube."
         }
       }
     },

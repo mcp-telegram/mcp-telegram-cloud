@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "新建一个聊天，输入 @ 并选择 Telegram。然后提问，例如：“显示我最近的 10 个 Telegram 聊天”。",
     "chatgptDesktopHeading": "在 ChatGPT 桌面应用中",
     "chatgptDesktopIntro": "已在 Windows 版 ChatGPT 应用中验证，包括 Free 套餐。该应用单独维护自己的服务器列表，因此即使您已在 chatgpt.com 上添加过该服务器，也需要在此处再添加一次。",
+    "chatgptVideoCaption": "视频教程：将 Telegram 连接到 ChatGPT 桌面应用（Windows，Free 套餐）",
+    "chatgptVideoDescription": "介绍如何在 Free 套餐下将 Telegram MCP 服务器添加到 Windows 版 ChatGPT 应用、通过二维码登录，并向 ChatGPT 询问您的聊天内容。英语配音，提供 9 种语言字幕。",
+    "chatgptVideoPlay": "播放视频",
     "chatgptDesktopStep1Title": "打开 Plugins",
     "chatgptDesktopStep1Desc": "在 ChatGPT 应用中打开 Settings → Plugins，点击 Add，然后点击 Add MCP server。",
     "chatgptDesktopStep2Title": "填写表单",
@@ -467,7 +470,7 @@
     "title": "隐私政策",
     "metaDescription": "{brand} 托管 Telegram MCP 连接器的隐私政策。",
     "lastUpdated": "最后更新：{date}",
-    "updatedDate": "2026 年 12 月 10 日",
+    "updatedDate": "2026 年 12 月 12 日",
     "overview": {
       "heading": "概述",
       "body": "{brand}（<host>{hostLabel}</host>）是一个托管连接器，可让 AI 助手（Claude、ChatGPT）通过 MCP 协议访问您的 Telegram 账号。您的隐私对我们非常重要。本政策说明连接器可以访问的内容、我们存储的内容以及您的权利。"
@@ -538,6 +541,10 @@
         "2": {
           "term": "选择退出",
           "desc": "拒绝同意横幅，清除 <strong>mcpt-consent</strong> Cookie/localStorage 以便再次被询问，或在您的浏览器中屏蔽分析域名。"
+        },
+        "3": {
+          "term": "嵌入的视频",
+          "desc": "部分文档页面会以预览图的形式展示 YouTube 视频，该图片由我们自己的网站提供。在您点击播放之前，不会从 YouTube 加载任何内容；点击后，播放器将从 youtube-nocookie.com（YouTube 的隐私增强模式）加载，播放过程适用 YouTube 的隐私政策。"
         }
       }
     },

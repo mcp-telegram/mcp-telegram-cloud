@@ -7,6 +7,20 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.68.11] - 2026-12-12
+
+### Added
+
+- **Video walkthrough for the ChatGPT desktop app.** The ChatGPT guide shows
+  a 5-minute video (Windows, Free plan) above the desktop app steps, in every
+  site language. Subtitles switch on in the page language when the video has
+  them (Spanish, Portuguese, German, French, Hindi, Indonesian, Russian,
+  Japanese).
+- The page shows a preview image from our own site and loads nothing from
+  YouTube until you press play; the player then loads from
+  youtube-nocookie.com. The Privacy Policy describes this under "Embedded
+  videos".
+
 ## [2.68.6] - 2026-12-10
 
 ### Changed

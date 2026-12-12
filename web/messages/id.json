@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "Mulai chat baru, ketik @ dan pilih Telegram. Lalu tanyakan, misalnya: “Tampilkan 10 chat Telegram terbaru saya”.",
     "chatgptDesktopHeading": "Di aplikasi desktop ChatGPT",
     "chatgptDesktopIntro": "Sudah diperiksa di aplikasi ChatGPT untuk Windows, termasuk pada paket Free. Aplikasi ini menyimpan daftar servernya sendiri, jadi tambahkan server di sini meskipun Anda sudah menambahkannya di chatgpt.com.",
+    "chatgptVideoCaption": "Panduan video: hubungkan Telegram ke aplikasi desktop ChatGPT (Windows, paket Free)",
+    "chatgptVideoDescription": "Cara menambahkan server MCP Telegram ke aplikasi ChatGPT untuk Windows pada paket Free, masuk dengan kode QR, lalu bertanya kepada ChatGPT tentang chat Anda. Audio berbahasa Inggris, subtitle dalam 9 bahasa.",
+    "chatgptVideoPlay": "Putar video",
     "chatgptDesktopStep1Title": "Buka Plugins",
     "chatgptDesktopStep1Desc": "Di aplikasi ChatGPT, buka Settings → Plugins, klik Add, lalu Add MCP server.",
     "chatgptDesktopStep2Title": "Isi formulir",
@@ -467,7 +470,7 @@
     "title": "Kebijakan Privasi",
     "metaDescription": "Kebijakan privasi untuk konektor MCP Telegram yang dihosting {brand}.",
     "lastUpdated": "Terakhir diperbarui: {date}",
-    "updatedDate": "10 Desember 2026",
+    "updatedDate": "12 Desember 2026",
     "overview": {
       "heading": "Ikhtisar",
       "body": "{brand} (<host>{hostLabel}</host>) adalah konektor terhosting yang memungkinkan asisten AI (Claude, ChatGPT) mengakses akun Telegram Anda melalui protokol MCP. Privasi Anda penting bagi kami. Kebijakan ini menjelaskan apa yang dapat dijangkau konektor, apa yang kami simpan, dan hak-hak Anda."
@@ -538,6 +541,10 @@
         "2": {
           "term": "Memilih keluar",
           "desc": "Tolak banner persetujuan, hapus cookie/localStorage <strong>mcpt-consent</strong> agar ditanya lagi, atau blokir domain analitik di browser Anda."
+        },
+        "3": {
+          "term": "Video tersemat",
+          "desc": "Beberapa halaman dokumentasi menampilkan video YouTube sebagai gambar pratinjau yang dimuat dari situs kami sendiri. Tidak ada yang dimuat dari YouTube sampai Anda mengeklik putar; setelah itu pemutar dimuat dari youtube-nocookie.com (mode privasi yang ditingkatkan milik YouTube), dan kebijakan privasi YouTube berlaku untuk pemutaran tersebut."
         }
       }
     },

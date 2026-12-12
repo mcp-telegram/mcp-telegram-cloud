@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "เริ่มแชทใหม่ พิมพ์ @ แล้วเลือก Telegram จากนั้นถาม เช่น “แสดง 10 แชท Telegram ล่าสุดของฉัน”",
     "chatgptDesktopHeading": "ในแอป ChatGPT บนเดสก์ท็อป",
     "chatgptDesktopIntro": "ตรวจสอบแล้วในแอป ChatGPT สำหรับ Windows รวมถึงในแพ็กเกจ Free แอปเก็บรายการเซิร์ฟเวอร์ของตัวเองแยกต่างหาก ดังนั้นให้เพิ่มเซิร์ฟเวอร์ที่นี่ด้วย แม้ว่าคุณจะเพิ่มไว้แล้วบน chatgpt.com",
+    "chatgptVideoCaption": "วิดีโอสอนการใช้งาน: เชื่อมต่อ Telegram กับแอป ChatGPT บนเดสก์ท็อป (Windows, แพ็กเกจ Free)",
+    "chatgptVideoDescription": "วิธีเพิ่มเซิร์ฟเวอร์ MCP ของ Telegram ในแอป ChatGPT สำหรับ Windows บนแพ็กเกจ Free ลงชื่อเข้าใช้ด้วยรหัส QR แล้วถาม ChatGPT เกี่ยวกับแชตของคุณ เสียงภาษาอังกฤษ พร้อมคำบรรยาย 9 ภาษา",
+    "chatgptVideoPlay": "เล่นวิดีโอ",
     "chatgptDesktopStep1Title": "เปิด Plugins",
     "chatgptDesktopStep1Desc": "ในแอป ChatGPT เปิด Settings → Plugins คลิก Add แล้วคลิก Add MCP server",
     "chatgptDesktopStep2Title": "กรอกแบบฟอร์ม",
@@ -467,7 +470,7 @@
     "title": "นโยบายความเป็นส่วนตัว",
     "metaDescription": "นโยบายความเป็นส่วนตัวสำหรับ {brand} ตัวเชื่อมต่อ Telegram MCP แบบโฮสต์",
     "lastUpdated": "อัปเดตล่าสุด: {date}",
-    "updatedDate": "10 ธันวาคม 2026",
+    "updatedDate": "12 ธันวาคม 2026",
     "overview": {
       "heading": "ภาพรวม",
       "body": "{brand} (<host>{hostLabel}</host>) คือตัวเชื่อมต่อแบบโฮสต์ที่ช่วยให้ผู้ช่วย AI (Claude, ChatGPT) เข้าถึงบัญชี Telegram ของคุณผ่านโปรโตคอล MCP ความเป็นส่วนตัวของคุณมีความสำคัญต่อเรา นโยบายนี้อธิบายว่าตัวเชื่อมต่อสามารถเข้าถึงสิ่งใดได้บ้าง เราจัดเก็บอะไรบ้าง และสิทธิ์ของคุณ"
@@ -538,6 +541,10 @@
         "2": {
           "term": "การเลือกไม่เข้าร่วม",
           "desc": "ปฏิเสธแบนเนอร์ความยินยอม ล้างคุกกี้/localStorage <strong>mcpt-consent</strong> เพื่อให้ระบบถามอีกครั้ง หรือบล็อกโดเมนวิเคราะห์ในเบราว์เซอร์ของคุณ"
+        },
+        "3": {
+          "term": "วิดีโอที่ฝังไว้",
+          "desc": "หน้าเอกสารบางหน้าแสดงวิดีโอ YouTube เป็นภาพตัวอย่างที่โหลดจากเว็บไซต์ของเราเอง จะไม่มีการโหลดสิ่งใดจาก YouTube จนกว่าคุณจะคลิกเล่น เมื่อคลิกแล้ว เครื่องเล่นจะโหลดจาก youtube-nocookie.com (โหมดความเป็นส่วนตัวขั้นสูงของ YouTube) และนโยบายความเป็นส่วนตัวของ YouTube จะมีผลกับการเล่นวิดีโอ"
         }
       }
     },

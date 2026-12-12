@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { TbInfoCircle } from "react-icons/tb";
 import { CopyableUrl } from "@/components/docs/CopyableUrl";
 import { StepCard, Stepper } from "@/components/docs/StepCard";
 import { Troubleshooting } from "@/components/docs/Troubleshooting";
+import { VideoEmbed } from "@/components/docs/VideoEmbed";
 import { Link } from "@/i18n/navigation";
 import { config } from "@/lib/config";
 import { canonicalForLocale, languageAlternates, socialMetadata, socialTitle } from "@/lib/seo";
@@ -18,6 +19,12 @@ const IMG = "/docs/chatgpt";
 const STEPS = [1, 2, 3, 4, 5] as const;
 // Desktop app path: verified in the ChatGPT app for Windows, no screenshots yet.
 const DESKTOP_STEPS = [1, 2, 3, 4, 5] as const;
+// Desktop app walkthrough on YouTube (English audio). The cover is self-hosted
+// so the page makes no YouTube requests until the visitor presses play.
+const VIDEO_ID = "IAyP2NJ9Jp8";
+const VIDEO_COVER = `${IMG}/video-desktop-cover.webp`;
+// Subtitle tracks the video has besides English; codes match our locales.
+const VIDEO_SUBTITLES = new Set(["es", "pt-BR", "de", "fr", "hi", "id", "ru", "ja"]);
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale } = await params;
@@ -47,6 +54,7 @@ export default async function QuickstartChatGPTPage({ params }: PageProps) {
 
 function Body() {
   const t = useTranslations("quickstart");
+  const locale = useLocale();
   const mcpUrl = `${config.mcpBaseUrl}/mcp`;
 
   const howTo = JSON.stringify({
@@ -63,6 +71,18 @@ function Body() {
     })),
   }).replace(/</g, "\\u003c");
 
+  const video = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: t("chatgptVideoCaption"),
+    description: t("chatgptVideoDescription"),
+    thumbnailUrl: `${config.issuer}${VIDEO_COVER}`,
+    uploadDate: "2026-12-08",
+    duration: "PT5M34S",
+    embedUrl: `https://www.youtube-nocookie.com/embed/${VIDEO_ID}`,
+    inLanguage: "en",
+  }).replace(/</g, "\\u003c");
+
   return (
     <main className={s.container}>
       <Link href="/docs/quickstart" className={s.backLink}>
@@ -71,6 +91,8 @@ function Body() {
 
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD payload, manually escaped above. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: howTo }} />
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD payload, manually escaped above. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: video }} />
 
       <h1 className={s.h1}>{t("chatgptHeading")}</h1>
       <p className={s.lead}>{t("chatgptIntro")}</p>
@@ -119,6 +141,13 @@ function Body() {
 
       <h2 className={s.h2}>{t("chatgptDesktopHeading")}</h2>
       <p className={s.lead}>{t("chatgptDesktopIntro")}</p>
+      <VideoEmbed
+        videoId={VIDEO_ID}
+        cover={VIDEO_COVER}
+        caption={t("chatgptVideoCaption")}
+        playLabel={t("chatgptVideoPlay")}
+        captionLang={VIDEO_SUBTITLES.has(locale) ? locale : undefined}
+      />
       <Stepper>
         {DESKTOP_STEPS.map((n) => (
           <StepCard

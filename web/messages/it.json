@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "Avvia una nuova chat, digita @ e scegli Telegram. Poi chiedi, per esempio: «Mostra le mie 10 chat di Telegram più recenti».",
     "chatgptDesktopHeading": "Nell'app desktop di ChatGPT",
     "chatgptDesktopIntro": "Verificato nell'app ChatGPT per Windows, anche con il piano Free. L'app mantiene un proprio elenco di server, quindi aggiungi il server qui anche se l'hai già aggiunto su chatgpt.com.",
+    "chatgptVideoCaption": "Video tutorial: collegare Telegram all'app desktop di ChatGPT (Windows, piano Free)",
+    "chatgptVideoDescription": "Come aggiungere il server MCP di Telegram all'app ChatGPT per Windows con il piano Free, accedere con un codice QR e chiedere a ChatGPT delle tue chat. Audio in inglese, sottotitoli in 9 lingue.",
+    "chatgptVideoPlay": "Riproduci video",
     "chatgptDesktopStep1Title": "Apri Plugins",
     "chatgptDesktopStep1Desc": "Nell'app ChatGPT apri Settings → Plugins, fai clic su Add, poi su Add MCP server.",
     "chatgptDesktopStep2Title": "Compila il modulo",
@@ -467,7 +470,7 @@
     "title": "Informativa sulla privacy",
     "metaDescription": "Informativa sulla privacy per il connettore MCP Telegram ospitato {brand}.",
     "lastUpdated": "Ultimo aggiornamento: {date}",
-    "updatedDate": "10 dicembre 2026",
+    "updatedDate": "12 dicembre 2026",
     "overview": {
       "heading": "Panoramica",
       "body": "{brand} (<host>{hostLabel}</host>) è un connettore in hosting che consente agli assistenti AI (Claude, ChatGPT) di accedere al tuo account Telegram tramite il protocollo MCP. La tua privacy è importante per noi. Questa informativa spiega a cosa può accedere il connettore, cosa conserviamo e quali sono i tuoi diritti."
@@ -538,6 +541,10 @@
         "2": {
           "term": "Disattivazione",
           "desc": "Rifiuta il banner di consenso, cancella il cookie/localStorage <strong>mcpt-consent</strong> per ricevere nuovamente la richiesta, oppure blocca i domini di analisi nel tuo browser."
+        },
+        "3": {
+          "term": "Video incorporati",
+          "desc": "Alcune pagine della documentazione mostrano un video di YouTube come immagine di anteprima servita dal nostro sito. Da YouTube non viene caricato nulla finché non premi play; a quel punto il player viene caricato da youtube-nocookie.com (modalità di privacy avanzata di YouTube) e alla riproduzione si applica l'informativa sulla privacy di YouTube."
         }
       }
     },

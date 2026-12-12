@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "Yeni bir sohbet başlatın, @ yazın ve Telegram'ı seçin. Sonra örneğin şunu sorun: “En son 10 Telegram sohbetimi göster”.",
     "chatgptDesktopHeading": "ChatGPT masaüstü uygulamasında",
     "chatgptDesktopIntro": "Windows için ChatGPT uygulamasında, Free planı da dahil olmak üzere denendi. Uygulama kendi sunucu listesini tutar, bu nedenle sunucuyu chatgpt.com'da daha önce eklemiş olsanız bile burada da ekleyin.",
+    "chatgptVideoCaption": "Video anlatım: Telegram'ı ChatGPT masaüstü uygulamasına bağlama (Windows, Free planı)",
+    "chatgptVideoDescription": "Telegram MCP sunucusunu Free planında Windows için ChatGPT uygulamasına ekleme, QR koduyla giriş yapma ve ChatGPT'ye sohbetlerinizi sorma. İngilizce ses, 9 dilde altyazı.",
+    "chatgptVideoPlay": "Videoyu oynat",
     "chatgptDesktopStep1Title": "Plugins bölümünü açın",
     "chatgptDesktopStep1Desc": "ChatGPT uygulamasında Settings → Plugins bölümünü açın, Add'e, ardından Add MCP server'a tıklayın.",
     "chatgptDesktopStep2Title": "Formu doldurun",
@@ -467,7 +470,7 @@
     "title": "Gizlilik Politikası",
     "metaDescription": "{brand} barındırılan Telegram MCP bağlayıcısı için gizlilik politikası.",
     "lastUpdated": "Son güncelleme: {date}",
-    "updatedDate": "10 Aralık 2026",
+    "updatedDate": "12 Aralık 2026",
     "overview": {
       "heading": "Genel bakış",
       "body": "{brand} (<host>{hostLabel}</host>), yapay zeka asistanlarının (Claude, ChatGPT) MCP protokolü üzerinden Telegram hesabınıza erişmesini sağlayan barındırılan bir bağlayıcıdır. Gizliliğiniz bizim için önemlidir. Bu politika, bağlayıcının nelere ulaşabildiğini, neleri sakladığımızı ve haklarınızı açıklar."
@@ -538,6 +541,10 @@
         "2": {
           "term": "Vazgeçme",
           "desc": "Onay banner'ını reddedin, tekrar sorulması için <strong>mcpt-consent</strong> çerezini/localStorage'ı temizleyin veya tarayıcınızda analitik alan adlarını engelleyin."
+        },
+        "3": {
+          "term": "Gömülü videolar",
+          "desc": "Bazı dokümantasyon sayfaları bir YouTube videosunu kendi sitemizden yüklenen bir önizleme görseli olarak gösterir. Oynat'a tıklayana kadar YouTube'dan hiçbir şey yüklenmez; tıkladığınızda oynatıcı youtube-nocookie.com adresinden (YouTube'un gelişmiş gizlilik modu) yüklenir ve oynatma için YouTube'un gizlilik politikası geçerli olur."
         }
       }
     },

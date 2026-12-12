@@ -273,6 +273,9 @@
     "chatgptStep5Desc": "Start een nieuwe chat, typ @ en kies Telegram. Vraag dan bijvoorbeeld: “Toon mijn 10 meest recente Telegram-chats”.",
     "chatgptDesktopHeading": "In de ChatGPT-desktopapp",
     "chatgptDesktopIntro": "Getest in de ChatGPT-app voor Windows, ook met het Free-abonnement. De app houdt een eigen lijst met servers bij. Voeg de server dus hier toe, ook als je hem al op chatgpt.com hebt toegevoegd.",
+    "chatgptVideoCaption": "Video-uitleg: Telegram koppelen aan de ChatGPT-desktopapp (Windows, Free-abonnement)",
+    "chatgptVideoDescription": "Zo voeg je de Telegram MCP-server toe aan de ChatGPT-app voor Windows met het Free-abonnement, log je in met een QR-code en vraag je ChatGPT naar je chats. Engelse audio, ondertiteling in 9 talen.",
+    "chatgptVideoPlay": "Video afspelen",
     "chatgptDesktopStep1Title": "Open Plugins",
     "chatgptDesktopStep1Desc": "Open in de ChatGPT-app Settings → Plugins, klik op Add en daarna op Add MCP server.",
     "chatgptDesktopStep2Title": "Vul het formulier in",
@@ -467,7 +470,7 @@
     "title": "Privacybeleid",
     "metaDescription": "Privacybeleid voor de gehoste Telegram MCP-connector van {brand}.",
     "lastUpdated": "Laatst bijgewerkt: {date}",
-    "updatedDate": "10 december 2026",
+    "updatedDate": "12 december 2026",
     "overview": {
       "heading": "Overzicht",
       "body": "{brand} (<host>{hostLabel}</host>) is een gehoste connector waarmee AI-assistenten (Claude, ChatGPT) via het MCP-protocol toegang krijgen tot je Telegram-account. Je privacy is belangrijk voor ons. Dit beleid legt uit wat de connector kan bereiken, wat we opslaan en welke rechten je hebt."
@@ -538,6 +541,10 @@
         "2": {
           "term": "Afmelden",
           "desc": "Weiger de toestemmingsbanner, wis de cookie/localStorage <strong>mcpt-consent</strong> om opnieuw gevraagd te worden, of blokkeer analysedomeinen in je browser."
+        },
+        "3": {
+          "term": "Ingesloten video's",
+          "desc": "Sommige documentatiepagina's tonen een YouTube-video als voorbeeldafbeelding die van onze eigen site wordt geladen. Er wordt niets van YouTube geladen tot je op afspelen klikt; daarna laadt de speler van youtube-nocookie.com (de modus voor verbeterde privacy van YouTube) en geldt voor het afspelen het privacybeleid van YouTube."
         }
       }
     },
