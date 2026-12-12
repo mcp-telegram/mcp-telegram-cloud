@@ -228,6 +228,24 @@ setTimeout(() => {
         event: "oauth.hash_backfill_failed",
       });
     }
+    // usage_log(user_id, created_at) for the per-call daily count. Holds the write lock for
+    // about a second per million rows, hence here, past the old task's drain.
+    try {
+      const startedAt = performance.now();
+      const { created, legacyDropped } = usage.ensureUserTimeIndex();
+      if (created || legacyDropped) {
+        logger.info(`usage_log index: created=${created}, legacy dropped=${legacyDropped}`, {
+          component: "usage",
+          event: "usage.index_migrated",
+          durationMs: Math.round(performance.now() - startedAt),
+        });
+      }
+    } catch (e) {
+      logger.error(`usage_log index migration failed: ${(e as Error).message}`, {
+        component: "usage",
+        event: "usage.index_migration_failed",
+      });
+    }
     // One-time rewrite of the file after the backfills above: pages freed before
     // `secure_delete` was enabled may still hold plaintext session strings. Past the old
     // task's drain; if something still holds the database, retry a few times.

@@ -15,7 +15,6 @@ export class UsageTracker {
         client TEXT NOT NULL DEFAULT '',
         created_at TEXT DEFAULT (datetime('now'))
       );
-      CREATE INDEX IF NOT EXISTS idx_usage_user ON usage_log(user_id);
       CREATE INDEX IF NOT EXISTS idx_usage_created ON usage_log(created_at);
     `);
     // Add client column if missing (migration from older schema)
@@ -24,7 +23,43 @@ export class UsageTracker {
     } catch {
       // Column already exists — expected
     }
+    // An empty table indexes instantly; a populated one waits for the deferred call in
+    // server.tsx, past the old container's drain (see ensureUserTimeIndex).
+    if (this.db.prepare("SELECT 1 FROM usage_log LIMIT 1").all().length === 0) this.ensureUserTimeIndex();
     this.insertStmt = this.db.prepare("INSERT INTO usage_log (user_id, tool_name, client) VALUES (?, ?, ?)");
+  }
+
+  /**
+   * Index `usage_log(user_id, created_at)` and drop the old `(user_id)` one it supersedes.
+   *
+   * `getTodayCount` runs on every tool call. With only `(user_id)` SQLite walked the user's
+   * whole history to filter by date (113k rows for the busiest user, tens of milliseconds
+   * with a warm cache), synchronously on the event loop. The composite index answers it
+   * from the index alone and also covers the per-user GROUP BY / DISTINCT queries.
+   *
+   * Building it over a populated table takes about a second per million rows and holds the
+   * write lock meanwhile, so the server calls this after the old container's drain: during
+   * a `start-first` update the old task shares the file and has no busy timeout.
+   *
+   * The drop is best effort: SQLite refuses DROP INDEX (SQLITE_LOCKED) while another
+   * statement on this connection is still active, which a long-running process cannot rule
+   * out. The leftover index only costs write time, and the next start retries.
+   */
+  ensureUserTimeIndex(): { created: boolean; legacyDropped: boolean } {
+    const hasIndex = (name: string) =>
+      this.db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = ?").all(name).length > 0;
+    const created = !hasIndex("idx_usage_user_created");
+    if (created) this.db.exec("CREATE INDEX IF NOT EXISTS idx_usage_user_created ON usage_log(user_id, created_at)");
+    let legacyDropped = false;
+    if (hasIndex("idx_usage_user")) {
+      try {
+        this.db.exec("DROP INDEX IF EXISTS idx_usage_user");
+        legacyDropped = true;
+      } catch {
+        // SQLITE_LOCKED: an unfinished statement on this connection; retried on next start
+      }
+    }
+    return { created, legacyDropped };
   }
 
   /** Log a single tool call (synchronous, fast) */
