@@ -95,20 +95,22 @@ describe("database durability policy", () => {
     });
   });
 
-  /** Pool "alice" with a client whose current string is `pooled`, store `stored`, disconnect. */
+  /** Pool "alice" with a client built from `stored` whose string is now `pooled`, disconnect. */
   async function disconnectLevels(stored: string, pooled: string): Promise<{ levels: number[]; row: string }> {
     const dir = mkdtempSync(join(tmpdir(), "db-synchronous-"));
     const sm = new SessionManager(join(dir, "cloud.db"), () => ({}) as unknown as TelegramService);
     try {
       const db = sm.getDb();
+      let current = stored;
       const client = {
-        getSessionString: () => pooled,
+        getSessionString: () => current,
         isConnected: () => true,
         disconnect: async () => {},
         logOut: async () => true,
       };
       await sm.adoptSession("alice", client as unknown as TelegramService);
       sm.saveSessionString("alice", stored);
+      current = pooled;
       const levels = recordWriteLevels(db, "user_sessions");
       sm.disconnectUser("alice");
       await new Promise((r) => setTimeout(r, 20));
@@ -131,10 +133,11 @@ describe("database durability policy", () => {
   });
 
   it("the idle disconnect of a changed session string keeps the durable save", async () => {
-    // A DC migration, or a pool entry older than a QR login that already stored a new string.
-    const { levels, row } = await disconnectLevels("stored-session", "pooled-session");
+    // The client this row was loaded into now holds a new string (defensive branch: the core
+    // keeps it fixed today, a DC migration written back would look like this).
+    const { levels, row } = await disconnectLevels("stored-session", "migrated-session");
     assert.deepEqual(levels, [2]);
-    assert.equal(row, "pooled-session");
+    assert.equal(row, "migrated-session");
   });
 
   it("frequent bookkeeping writes skip the fsync, invalidations keep it", () => {
