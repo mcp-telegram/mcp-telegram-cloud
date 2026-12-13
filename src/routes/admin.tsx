@@ -6,7 +6,7 @@ import { logger, logUser } from "../logger.js";
 import type { OAuthProvider } from "../oauth.js";
 import { ObservabilityPage } from "../pages/ObservabilityPage.js";
 import { detectRequestLocale, islandScripts, reactPagesAvailable, renderReactPage } from "../react-pages.js";
-import type { SessionManager } from "../session-manager.js";
+import { ImportConflictError, isImportableSessionString, type SessionManager } from "../session-manager.js";
 import { getRecentErrors } from "../telemetry/error-buffer.js";
 import { snapshot } from "../telemetry/metrics.js";
 import { recentSpans } from "../telemetry/tracer.js";
@@ -159,11 +159,20 @@ export function createAdminRoutes({ oauth, sessions, usage }: AdminRoutesDeps): 
     const body = (await c.req.json().catch(() => null)) as { userId?: unknown; sessionString?: unknown } | null;
     const userId = typeof body?.userId === "string" ? body.userId : "";
     if (!userId) return c.json({ error: "userId required" }, 400);
+    // Secondary accounts are pooled as `owner#id`; a primary id never contains '#'.
+    if (userId.includes("#")) return c.json({ error: "invalid userId" }, 400);
     const sessionString = typeof body?.sessionString === "string" ? body.sessionString : "";
     if (!sessionString) return c.json({ error: "sessionString required" }, 400);
+    if (!(await isImportableSessionString(sessionString))) return c.json({ error: "invalid sessionString" }, 400);
 
-    // Whose session this is is unknown until the next QR login verifies it.
-    sessions.saveSessionString(userId, sessionString, null);
+    // Stored with the owner unknown until the next QR login verifies it, and the live
+    // client of the previous session leaves the pool, so the next request uses the import.
+    try {
+      await sessions.importSession(userId, sessionString);
+    } catch (e) {
+      if (e instanceof ImportConflictError) return c.json({ error: e.message }, 409);
+      throw e;
+    }
     return c.json({ ok: true, userId });
   });
 

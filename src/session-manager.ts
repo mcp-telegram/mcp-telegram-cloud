@@ -1,6 +1,7 @@
 import { Database } from "bun:sqlite";
 import { createHash, randomBytes } from "node:crypto";
 import { TelegramService } from "@overpod/mcp-telegram/service";
+import { StringSession } from "telegram/sessions/index.js";
 import { isAuthErrorMessage } from "./auth-errors.js";
 import { CLOUD_CLIENT_INFO } from "./cloud-client-info.js";
 import { config } from "./config.js";
@@ -16,11 +17,57 @@ interface UserSession {
   lastActivity: Date;
   /** Fingerprint of the session string this client was built from (primary entries). */
   sessionFp?: string;
+  /** Background disconnect started by an idle disconnect, for a later replacement to await. */
+  closing?: Promise<void>;
+  /** Reconnects abandoned at their deadline that may still finish (issue #19); each leaves once settled. */
+  connecting?: Set<Promise<void>>;
 }
 
 /** Stable, non-reversible identity of a session string — fences dead-session cleanup (cloud#42). */
 function sessionFingerprint(sessionString: string): string {
   return createHash("sha256").update(sessionString).digest("hex");
+}
+
+/**
+ * Identity of the Telegram auth key inside a session string. Two strings can differ (server
+ * address, port) and still carry one key, and one key may only have one live client. A
+ * GramJS StringSession is "1" + base64(dc id, address, port, 256-byte key); anything else
+ * falls back to the whole string.
+ */
+function authKeyId(sessionString: string): string {
+  if (sessionString.startsWith("1")) {
+    const raw = Buffer.from(sessionString.slice(1), "base64");
+    if (raw.length > 256)
+      return createHash("sha256")
+        .update(raw.subarray(raw.length - 256))
+        .digest("hex");
+  }
+  return sessionFingerprint(sessionString);
+}
+
+/**
+ * Whether `sessionString` is a GramJS StringSession carrying a full auth key. An import
+ * takes the live client out of the pool at once, so a truncated or foreign string would
+ * leave the user with no working session until someone imports again. Only the canonical
+ * GramJS form is taken (it must encode back to itself): the parser also reads 352-character
+ * strings as Telethon sessions, so damaged input of that length would pass as a session
+ * with a made-up server address.
+ */
+export async function isImportableSessionString(sessionString: string): Promise<boolean> {
+  try {
+    const session = new StringSession(sessionString);
+    await session.load();
+    return session.authKey?.getKey()?.length === 256 && session.save() === sessionString;
+  } catch {
+    return false;
+  }
+}
+
+/** The stored session changed while an import waited for the user's lock (a QR login). */
+export class ImportConflictError extends Error {
+  constructor() {
+    super("The stored session changed while the import was waiting; import again");
+  }
 }
 
 export interface TelegramAccount {
@@ -78,6 +125,9 @@ export class SessionManager {
 
   /** cloud#42 — wired by the server: drop the session and revoke OAuth. See {@link reportDeadSession}. */
   private onSessionDead: ((userId: string, sessionFp: string) => Promise<void>) | null = null;
+  /** Teardowns of clients that left the pool (an import), by auth key (see authKeyId). */
+  private closingKeys = new Map<string, Promise<void>>();
+
   /** Users whose dead-session handler is in flight, so a burst of requests fires it once. */
   private deadPending = new Set<string>();
 
@@ -288,10 +338,12 @@ export class SessionManager {
         // issue #19: this await runs INSIDE the per-user lock. Unbounded, a half-open
         // socket pinned the lock chain forever and every later call for this user queued
         // behind a promise that never settled.
+        let attempt: Promise<boolean> | undefined;
         try {
-          const ok = await withDeadline("ensureConnected", config.telegramConnectTimeoutMs, () =>
-            existing.telegram.ensureConnected(),
-          );
+          const ok = await withDeadline("ensureConnected", config.telegramConnectTimeoutMs, () => {
+            attempt = existing.telegram.ensureConnected();
+            return attempt;
+          });
           // cloud#42: a pooled client whose reconnect Telegram refused, for any caller —
           // including tools that skip requireConnection (telegram-status).
           if (!ok && existing.sessionFp && isAuthErrorMessage(existing.telegram.lastError)) {
@@ -307,6 +359,21 @@ export class SessionManager {
           // (destroy the dead sender) and rebuilds from the same session string, one client
           // throughout. That next attempt is itself bounded by the caller's deadline.
           existing.telegram.markUnhealthy(`ensureConnected exceeded ${e.timeoutMs}ms`);
+          // The abandoned attempt may still connect later; a replacement must wait for it.
+          // Kept with any earlier abandoned attempt that is still pending.
+          if (attempt) {
+            const pending = existing.connecting ?? new Set<Promise<void>>();
+            existing.connecting = pending;
+            const settled: Promise<void> = attempt.then(
+              () => {
+                pending.delete(settled);
+              },
+              () => {
+                pending.delete(settled);
+              },
+            );
+            pending.add(settled);
+          }
           console.error(
             `[sessions] ensureConnected timed out for ${logUser(userId)} — client marked unhealthy, next call rebuilds it`,
           );
@@ -325,6 +392,7 @@ export class SessionManager {
     const stored = row?.session_string ? decryptSecret(row.session_string) : undefined;
     if (stored) telegram.setSessionString(stored);
     const sessionFp = stored ? sessionFingerprint(stored) : undefined;
+    if (stored) await this.waitForClosingKey(userId, stored);
 
     const outcome = await this.connectBounded(telegram, userId);
 
@@ -611,10 +679,13 @@ export class SessionManager {
       // Save session string before disconnecting (in case it wasn't saved yet)
       const ss = session.telegram.getSessionString();
       if (ss) this.persistPooledSession(userId, session, ss);
-      // NOT awaited: a stuck network teardown should not pin the userId queue.
-      session.telegram.disconnect().catch((err: unknown) => {
+      // NOT awaited: a stuck network teardown should not pin the userId queue. Kept on the
+      // entry: if an import replaces this client, the real teardown is this one.
+      // Chained, not replaced: a second idle disconnect may return before the first one ends.
+      const closing = session.telegram.disconnect().catch((err: unknown) => {
         console.error(`[sessions] disconnect failed for ${logUser(userId)}:`, err);
       });
+      session.closing = session.closing ? Promise.all([session.closing, closing]).then(() => undefined) : closing;
       // Keep in pool! So adoptSession can logOut, and getOrCreateSession can reuse same auth key
       console.log(`[sessions] Disconnected ${logUser(userId)} (kept in pool, session string preserved in SQLite)`);
     }).catch((err: unknown) => {
@@ -747,6 +818,125 @@ export class SessionManager {
     });
   }
 
+  /**
+   * Admin import: store `sessionString` for `userId` and have the next request use it.
+   *
+   * The pooled client was built from the previous string. Left in place it kept serving the
+   * old session until a restart, and a dead one was never cleaned up, because the row no
+   * longer matched it. So it leaves the pool and is disconnected; the next request builds a
+   * client from the imported row (getOrCreateSession waits for a client on the same key to
+   * finish closing first). Its key is not logged out: an import never touched Telegram-side
+   * state. The import itself opens no Telegram connection. Runs under the per-user lock, so
+   * a queued disconnect or adoption runs before or after it, never in between.
+   */
+  async importSession(userId: string, sessionString: string): Promise<void> {
+    // `owner#id` is how secondary accounts are keyed in the pool: importing under such a
+    // key would replace someone's secondary client with an unrelated session.
+    if (userId.includes("#")) throw new Error("A primary account id cannot contain '#'");
+    // The row as it was when the import arrived. The write used to land right away; under
+    // the lock it may run after a QR login stored in the meantime, which must not lose to
+    // an import that came first.
+    const rawAt = () =>
+      (
+        this.db.prepare("SELECT session_string FROM user_sessions WHERE user_id = ?").get(userId) as {
+          session_string: string;
+        } | null
+      )?.session_string ?? null;
+    const arrived = rawAt();
+    return this.withLock(userId, async () => {
+      // IMMEDIATE: another container sharing the database during a rolling update must not
+      // store a session (and hand out links for it) between this read and the write.
+      this.db
+        .transaction(() => {
+          const row = this.db.prepare("SELECT session_string FROM user_sessions WHERE user_id = ?").get(userId) as {
+            session_string: string;
+          } | null;
+          if ((row?.session_string ?? null) !== arrived) throw new ImportConflictError();
+          let previous: string | undefined;
+          try {
+            previous = row ? decryptSecret(row.session_string) : undefined;
+          } catch {
+            // Unreadable: treated as a different session below.
+          }
+          // Whose session this is is unknown until the next QR login verifies it.
+          this.saveSessionString(userId, sessionString, null);
+          // A different session may be another Telegram account: a new attachment ID voids
+          // every media ticket and upload bound to the previous one (see accountBinding).
+          if (row && previous !== sessionString) {
+            this.db
+              .prepare("UPDATE user_sessions SET attachment_id = lower(hex(randomblob(16))) WHERE user_id = ?")
+              .run(userId);
+          }
+        })
+        .immediate();
+      const pooled = this.sessions.get(userId);
+      // Re-importing the string the live client uses: that client already is the import.
+      if (
+        !pooled ||
+        pooled.sessionFp === sessionFingerprint(sessionString) ||
+        pooled.telegram.getSessionString() === sessionString
+      ) {
+        console.log(`[sessions] Imported session for ${logUser(userId)}`);
+        return;
+      }
+      this.sessions.delete(userId);
+      this.closeReplacedClient(userId, pooled);
+      console.log(`[sessions] Imported session for ${logUser(userId)}: the previous client left the pool`);
+    });
+  }
+
+  /**
+   * Disconnect a client that left the pool, and remember its key until the teardown really
+   * ends: a new client on the same key while this one still runs or closes is what Telegram
+   * answers with AUTH_KEY_DUPLICATED (see waitForClosingKey).
+   */
+  private closeReplacedClient(userId: string, entry: UserSession): void {
+    const fp = authKeyId(entry.telegram.getSessionString() ?? "");
+    // A second disconnect() may return before a teardown already under way (idle disconnect)
+    // ends, and a reconnect abandoned at its deadline may still finish and connect after it,
+    // so all of them are awaited, and each late reconnect is disconnected again as it lands.
+    const disconnect = () =>
+      entry.telegram.disconnect().catch((err: unknown) => {
+        console.error(`[sessions] disconnect of a replaced client for ${logUser(userId)}:`, err);
+      });
+    const teardown = Promise.all([
+      entry.closing,
+      disconnect(),
+      ...[...(entry.connecting ?? [])].map((p) => p.then(disconnect)),
+    ])
+      .then(() => undefined)
+      .finally(() => this.forgetClosingKey(fp, teardown));
+    this.closingKeys.set(fp, teardown);
+    // A teardown that never ends is a dead socket: stop holding new clients back after the
+    // deadline, whether or not anyone waited on it. No deadline configured (0): wait for it.
+    const deadline = config.telegramConnectTimeoutMs;
+    if (Number.isFinite(deadline) && deadline > 0) {
+      const cap = setTimeout(() => this.forgetClosingKey(fp, teardown), deadline);
+      cap.unref?.();
+    }
+  }
+
+  private forgetClosingKey(fp: string, teardown: Promise<void>): void {
+    if (this.closingKeys.get(fp) === teardown) this.closingKeys.delete(fp);
+  }
+
+  /**
+   * Before a client is built on the key of `sessionString`, wait for a replaced client on
+   * that key to finish closing. Bounded: a teardown that hangs past the connect deadline is
+   * a dead socket by then, and the user is not kept waiting longer.
+   */
+  private async waitForClosingKey(userId: string, sessionString: string): Promise<void> {
+    const fp = authKeyId(sessionString);
+    const teardown = this.closingKeys.get(fp);
+    if (!teardown) return;
+    try {
+      await withDeadline("closing", config.telegramConnectTimeoutMs, () => teardown);
+    } catch {
+      this.forgetClosingKey(fp, teardown);
+      console.warn(`[sessions] a replaced client of ${logUser(userId)} is still closing; connecting anyway`);
+    }
+  }
+
   async destroyUserSession(userId: string): Promise<{ loggedOut: boolean }> {
     return this.withLock(userId, () => this.destroyUserSessionImpl(userId));
   }
@@ -799,6 +989,19 @@ export class SessionManager {
     return this.telegramFactory(this.apiId, this.apiHash);
   }
 
+  /** Decrypted primary session string stored for `userId`, or undefined (missing or unreadable). */
+  private storedSessionString(userId: string): string | undefined {
+    const row = this.db.prepare("SELECT session_string FROM user_sessions WHERE user_id = ?").get(userId) as {
+      session_string: string;
+    } | null;
+    if (!row) return undefined;
+    try {
+      return decryptSecret(row.session_string);
+    } catch {
+      return undefined;
+    }
+  }
+
   /**
    * Adopt an already-connected TelegramService into the session pool.
    * Only disconnect() the old instance (stops GramJS) — does NOT logOut().
@@ -824,13 +1027,16 @@ export class SessionManager {
     });
     // A request that ran between the QR save and this adoption may have pooled a second
     // client built from the same new string. Logging that one out would revoke the login
-    // just made, so a client on the same key is only disconnected.
+    // just made, so a client on the same key is only disconnected. The same goes for a
+    // client on the key stored right now (an admin import that ran in between): logOut
+    // would leave a revoked session in the database.
+    const existingString = existing?.telegram.getSessionString();
     const sameKey =
       existing !== undefined &&
-      adoptedSession !== undefined &&
-      adoptedSession !== "" &&
-      (existing.sessionFp === sessionFingerprint(adoptedSession) ||
-        existing.telegram.getSessionString() === adoptedSession);
+      ((adoptedSession !== undefined &&
+        adoptedSession !== "" &&
+        (existing.sessionFp === sessionFingerprint(adoptedSession) || existingString === adoptedSession)) ||
+        (existingString !== undefined && existingString !== "" && existingString === this.storedSessionString(userId)));
     if (existing && existing.telegram !== telegram && sameKey) {
       void withDeadline("disconnect", config.telegramConnectTimeoutMs, () => existing.telegram.disconnect()).catch(
         (err: unknown) => {
@@ -921,6 +1127,7 @@ export class SessionManager {
       const telegram = this.telegramFactory(this.apiId, this.apiHash);
       const stored = decryptSecret(row.session_string);
       telegram.setSessionString(stored);
+      await this.waitForClosingKey(userId, stored);
       const outcome = await this.connectBounded(telegram, userId);
 
       if (telegram.isConnected()) {
