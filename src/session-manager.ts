@@ -610,31 +610,7 @@ export class SessionManager {
       if (!session) return;
       // Save session string before disconnecting (in case it wasn't saved yet)
       const ss = session.telegram.getSessionString();
-      if (ss) {
-        // Runs for every idle session the reaper disconnects. Usually the row already holds
-        // this string, so only the last-used time changes and that write may skip the fsync
-        // (see relaxedWrite). A different string (DC migration, or a pool entry older than a
-        // new login) changes the stored credentials, so it keeps the durable save, and so does
-        // a legacy plaintext row, which the save re-encrypts.
-        const row = this.db.prepare("SELECT session_string FROM user_sessions WHERE user_id = ?").get(userId) as
-          | { session_string: string }
-          | undefined;
-        let unchanged = false;
-        if (row && isEncrypted(row.session_string) === encryptionEnabled()) {
-          try {
-            unchanged = decryptSecret(row.session_string) === ss;
-          } catch {
-            // Unreadable row: overwrite it, as before.
-          }
-        }
-        if (unchanged) {
-          relaxedWrite(this.db, () =>
-            this.db.prepare("UPDATE user_sessions SET updated_at = datetime('now') WHERE user_id = ?").run(userId),
-          );
-        } else {
-          this.saveSessionString(userId, ss);
-        }
-      }
+      if (ss) this.persistPooledSession(userId, session, ss);
       // NOT awaited: a stuck network teardown should not pin the userId queue.
       session.telegram.disconnect().catch((err: unknown) => {
         console.error(`[sessions] disconnect failed for ${logUser(userId)}:`, err);
@@ -644,6 +620,70 @@ export class SessionManager {
     }).catch((err: unknown) => {
       console.error(`[sessions] disconnectUser lock-handler failed for ${logUser(userId)}:`, err);
     });
+  }
+
+  /**
+   * Store a pooled client's session string on idle disconnect, unless the row moved on.
+   *
+   * A QR login or an import saves new credentials WITHOUT the per-user lock and adopts the
+   * new client only afterwards, so a disconnect queued in between still sees the old client.
+   * Writing its string back would replace the new login with the old key, which adoptSession
+   * then revokes: on the next restart the stored session is dead and the user is signed out.
+   * The pool entry remembers the stored string its client was built from (`sessionFp`), so
+   * the row is replaced only while it still holds that string. A client with no known origin
+   * never replaces anything, and a missing row (logout, dead-session cleanup) is not restored.
+   */
+  private persistPooledSession(userId: string, entry: UserSession, ss: string): void {
+    const row = this.db.prepare("SELECT session_string FROM user_sessions WHERE user_id = ?").get(userId) as
+      | { session_string: string }
+      | undefined;
+    if (!row) {
+      console.log(`[sessions] disconnect save skipped for ${logUser(userId)}: no stored session`);
+      return;
+    }
+    const raw = row.session_string;
+    let stored: string | undefined;
+    try {
+      stored = decryptSecret(raw);
+    } catch {
+      // Unreadable here (e.g. an old container without the key during a rolling update):
+      // its origin cannot be checked, so it is left alone below.
+    }
+    if (stored === ss) {
+      entry.sessionFp = sessionFingerprint(ss);
+      // Usually nothing changed, so only the last-used time moves and that write may skip
+      // the fsync (see relaxedWrite). A legacy plaintext row falls through to be re-encrypted.
+      if (isEncrypted(raw) === encryptionEnabled()) {
+        relaxedWrite(this.db, () =>
+          this.db
+            .prepare("UPDATE user_sessions SET updated_at = datetime('now') WHERE user_id = ? AND session_string = ?")
+            .run(userId, raw),
+        );
+        return;
+      }
+    }
+    const builtFromRow =
+      entry.sessionFp !== undefined && stored !== undefined && sessionFingerprint(stored) === entry.sessionFp;
+    if (!builtFromRow) {
+      console.log(`[sessions] disconnect save skipped for ${logUser(userId)}: newer credentials are stored`);
+      return;
+    }
+    // Defensive: the core keeps a client's string fixed today, but if it ever changes (e.g. a
+    // DC migration written back) it is new credentials: durable write, and only over the
+    // value just read, because another container sharing the database during a rolling
+    // update may store a new login between the read and this write.
+    const changed = this.db
+      .prepare(
+        "UPDATE user_sessions SET session_string = ?, updated_at = datetime('now') WHERE user_id = ? AND session_string = ?",
+      )
+      .run(encryptSecret(ss), userId, raw).changes;
+    if (changed === 0) {
+      console.log(`[sessions] disconnect save skipped for ${logUser(userId)}: the stored session changed meanwhile`);
+      return;
+    }
+    // The row now holds this client's string: later disconnects and the dead-session fence
+    // compare against it.
+    entry.sessionFp = sessionFingerprint(ss);
   }
 
   /**
@@ -667,8 +707,7 @@ export class SessionManager {
     return this.withLock(userId, async () => {
       const pooled = this.sessions.get(userId);
       // A pooled client built from other credentials means a QR login was adopted since the
-      // rejection — the user is signed in again, whatever the row says right now (a stale
-      // disconnectUser save can briefly put the old string back).
+      // rejection — the user is signed in again, whatever the row says right now.
       if (pooled && pooled.sessionFp !== sessionFp) {
         console.log(`[sessions] dead-session cleanup skipped for ${logUser(userId)}: a new login is active`);
         return false;
@@ -783,7 +822,22 @@ export class SessionManager {
       lastActivity: new Date(),
       ...(adoptedSession && { sessionFp: sessionFingerprint(adoptedSession) }),
     });
-    if (existing && existing.telegram !== telegram) {
+    // A request that ran between the QR save and this adoption may have pooled a second
+    // client built from the same new string. Logging that one out would revoke the login
+    // just made, so a client on the same key is only disconnected.
+    const sameKey =
+      existing !== undefined &&
+      adoptedSession !== undefined &&
+      adoptedSession !== "" &&
+      (existing.sessionFp === sessionFingerprint(adoptedSession) ||
+        existing.telegram.getSessionString() === adoptedSession);
+    if (existing && existing.telegram !== telegram && sameKey) {
+      void withDeadline("disconnect", config.telegramConnectTimeoutMs, () => existing.telegram.disconnect()).catch(
+        (err: unknown) => {
+          console.error(`[sessions] disconnect of duplicate client for ${logUser(userId)}:`, err);
+        },
+      );
+    } else if (existing && existing.telegram !== telegram) {
       // QR login created a NEW auth key on Telegram's side → the old one must be revoked.
       // Fire-and-forget so callers (notably routes/oauth.tsx after a fresh QR flow) get a
       // fast response. logOut failures fall back to a best-effort disconnect.
