@@ -5,6 +5,7 @@ import { isAuthErrorMessage } from "./auth-errors.js";
 import { CLOUD_CLIENT_INFO } from "./cloud-client-info.js";
 import { config } from "./config.js";
 import { decryptSecret, encryptionEnabled, encryptSecret, hashToken, isEncrypted, isHashedToken } from "./crypto.js";
+import { relaxedWrite } from "./db-durability.js";
 import { isDeadlineError, withDeadline } from "./deadline.js";
 import { logUser } from "./logger.js";
 import { incr, SESSION_DEAD } from "./telemetry/metrics.js";
@@ -95,6 +96,9 @@ export class SessionManager {
   ) {
     this.db = new Database(dbPath);
     this.db.exec("PRAGMA journal_mode = WAL");
+    // FULL on purpose (also SQLite's default): revocations and deletions must survive a
+    // host power loss. Frequent bookkeeping writes opt out through relaxedWrite.
+    this.db.exec("PRAGMA synchronous = FULL");
     // Zero freed pages: without this, a session string replaced by its encrypted form (or
     // a deleted row) stays readable in the file's free pages, i.e. in any disk snapshot.
     this.db.exec("PRAGMA secure_delete = ON");
@@ -607,7 +611,29 @@ export class SessionManager {
       // Save session string before disconnecting (in case it wasn't saved yet)
       const ss = session.telegram.getSessionString();
       if (ss) {
-        this.saveSessionString(userId, ss);
+        // Runs for every idle session the reaper disconnects. Usually the row already holds
+        // this string, so only the last-used time changes and that write may skip the fsync
+        // (see relaxedWrite). A different string (DC migration, or a pool entry older than a
+        // new login) changes the stored credentials, so it keeps the durable save, and so does
+        // a legacy plaintext row, which the save re-encrypts.
+        const row = this.db.prepare("SELECT session_string FROM user_sessions WHERE user_id = ?").get(userId) as
+          | { session_string: string }
+          | undefined;
+        let unchanged = false;
+        if (row && isEncrypted(row.session_string) === encryptionEnabled()) {
+          try {
+            unchanged = decryptSecret(row.session_string) === ss;
+          } catch {
+            // Unreadable row: overwrite it, as before.
+          }
+        }
+        if (unchanged) {
+          relaxedWrite(this.db, () =>
+            this.db.prepare("UPDATE user_sessions SET updated_at = datetime('now') WHERE user_id = ?").run(userId),
+          );
+        } else {
+          this.saveSessionString(userId, ss);
+        }
       }
       // NOT awaited: a stuck network teardown should not pin the userId queue.
       session.telegram.disconnect().catch((err: unknown) => {
@@ -1283,9 +1309,11 @@ export class SessionManager {
     if (!row) return null;
     if (row.revoked === 1) return null;
     if (row.expires_at < Math.floor(Date.now() / 1000)) return null;
-    this.db
-      .prepare("UPDATE review_tokens SET uses = uses + 1, last_used_at = datetime('now') WHERE token_hash = ?")
-      .run(hash);
+    relaxedWrite(this.db, () =>
+      this.db
+        .prepare("UPDATE review_tokens SET uses = uses + 1, last_used_at = datetime('now') WHERE token_hash = ?")
+        .run(hash),
+    );
     return { userId: row.user_id, uses: row.uses + 1, note: row.note };
   }
 

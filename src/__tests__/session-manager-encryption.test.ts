@@ -112,6 +112,24 @@ describe("SessionManager at-rest encryption", () => {
     assert.equal(decryptSecret(a.session_string), "plain-secondary");
   });
 
+  it("the idle disconnect re-encrypts a legacy plaintext row even when the string is unchanged", async () => {
+    const sm = new SessionManager(":memory:", () => {
+      const t = new StubTelegramService();
+      t.setSessionString("legacy-plain");
+      return t as unknown as TelegramService;
+    });
+    const db = sm.getDb();
+    db.prepare("INSERT INTO user_sessions (user_id, session_string) VALUES (?, ?)").run("alice", "legacy-plain");
+    await sm.getOrCreateSession("alice");
+    sm.disconnectUser("alice");
+    await new Promise((r) => setTimeout(r, 20));
+    const row = db.prepare("SELECT session_string FROM user_sessions WHERE user_id = 'alice'").get() as {
+      session_string: string;
+    };
+    assert.ok(isEncrypted(row.session_string), "the disconnect save must still migrate plaintext");
+    assert.equal(decryptSecret(row.session_string), "legacy-plain");
+  });
+
   it("migratePlaintextSessions is idempotent — already-encrypted rows untouched", () => {
     const sm = makeManager();
     sm.saveSessionString("alex", "already-secret"); // encrypted on write

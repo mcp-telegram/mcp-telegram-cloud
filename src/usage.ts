@@ -1,4 +1,5 @@
 import type { Database, Statement } from "bun:sqlite";
+import { relaxedWrite } from "./db-durability.js";
 
 /** Lightweight usage tracking — logs every MCP tool call for analytics & future rate limiting */
 export class UsageTracker {
@@ -64,7 +65,8 @@ export class UsageTracker {
 
   /** Log a single tool call (synchronous, fast) */
   logToolCall(userId: string, toolName: string, client = ""): void {
-    this.insertStmt.run(userId, toolName, client);
+    // Every tool call: no fsync on the event loop (see relaxedWrite).
+    relaxedWrite(this.db, () => this.insertStmt.run(userId, toolName, client));
   }
 
   /** Delete rows older than `days`. Returns number of rows removed. No-op if days <= 0. */
