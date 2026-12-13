@@ -16,6 +16,8 @@ process.env.TELEGRAM_API_ID ??= "12345";
 process.env.TELEGRAM_API_HASH ??= "test-hash";
 process.env.ADMIN_TOKEN = "admin-users-api-test-token";
 process.env.SESSION_ENCRYPTION_KEY = Buffer.alloc(32, 9).toString("base64");
+// Short connect deadline: every Telegram double here answers at once, except the hung teardown.
+process.env.TELEGRAM_CONNECT_TIMEOUT_MS = "300";
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -29,7 +31,9 @@ const { OAuthProvider } = await import("../oauth.js");
 const { UsageTracker } = await import("../usage.js");
 const { createAdminRoutes } = await import("../routes/admin.js");
 const { listUsers, checkIntegrity } = await import("../admin-inspect.js");
-const { hashToken } = await import("../crypto.js");
+const { decryptSecret, hashToken } = await import("../crypto.js");
+const { accountBinding } = await import("../media-access.js");
+const { config } = await import("../config.js");
 
 class StubTelegramService {
   private connected = false;
@@ -261,6 +265,18 @@ describe("POST /import-session", () => {
     db.prepare("SELECT session_string, telegram_id FROM user_sessions WHERE user_id = ?").get(userId) as
       | { session_string: string; telegram_id: string | null }
       | undefined;
+  /** A GramJS StringSession: "1" + base64(dc id, address length + address, port, 256-byte key). */
+  const gramjs = (keyByte: number, address = "149.154.167.50") => {
+    const addr = Buffer.from(address);
+    const head = Buffer.alloc(3);
+    head.writeUInt8(2, 0);
+    head.writeInt16BE(addr.length, 1);
+    const port = Buffer.alloc(2);
+    port.writeUInt16BE(443, 0);
+    return `1${Buffer.concat([head, addr, port, Buffer.alloc(256, keyByte)]).toString("base64")}`;
+  };
+  const DEMO = gramjs(1);
+  const NEW = gramjs(2);
 
   it("refuses an OAuth token: only the admin token may replace a stored session", async () => {
     const { sessions, db, oauth, app } = makeFixture();
@@ -288,10 +304,421 @@ describe("POST /import-session", () => {
     const { sessions, db, app } = makeFixture();
     sessions.saveSessionString("demo", "demo-session", "777");
 
-    const res = await post(app, ADMIN_HEADER, JSON.stringify({ userId: "demo", sessionString: "new-session" }));
+    const res = await post(app, ADMIN_HEADER, JSON.stringify({ userId: "demo", sessionString: NEW }));
 
     assert.equal(res.status, 200);
     assert.equal(stored(db, "demo")?.telegram_id, null);
+  });
+
+  /** SessionManager whose Telegram doubles are recorded, plus the admin app over it. */
+  function recorded(make: (c: StubTelegramService, n: number) => void = () => {}) {
+    const clients: StubTelegramService[] = [];
+    const sessions = new SessionManager(":memory:", () => {
+      const c = new StubTelegramService();
+      clients.push(c);
+      make(c, clients.length);
+      return c as unknown as TelegramService;
+    });
+    const app = createAdminRoutes({
+      oauth: new OAuthProvider({ issuer: "https://test.example.com", db: sessions.getDb() }),
+      sessions,
+      usage: new UsageTracker(sessions.getDb()),
+    });
+    return { clients, sessions, app };
+  }
+
+  // 13.12.2026: the pooled client of the previous session kept serving until a restart.
+  it("applies at once: the next request runs on the imported session", async () => {
+    const { sessions, app } = recorded();
+    sessions.saveSessionString("demo", "demo-session", "777");
+    const before = (await sessions.getOrCreateSession("demo")) as unknown as StubTelegramService;
+
+    const res = await post(app, ADMIN_HEADER, JSON.stringify({ userId: "demo", sessionString: NEW }));
+    assert.equal(res.status, 200);
+    assert.equal(sessions.getSession("demo"), undefined, "the previous client left the pool");
+
+    const after = (await sessions.getOrCreateSession("demo")) as unknown as StubTelegramService;
+    assert.notEqual(after, before);
+    assert.equal(after.getSessionString(), NEW);
+    assert.equal(before.isConnected(), false, "the previous client is disconnected");
+    assert.equal(before.loggedOut, false, "an import does not log the previous key out");
+  });
+
+  it("the import itself opens no Telegram connection", async () => {
+    const { clients, sessions, app } = recorded();
+    sessions.saveSessionString("demo", "demo-session", "777");
+    await sessions.getOrCreateSession("demo");
+    await post(app, ADMIN_HEADER, JSON.stringify({ userId: "demo", sessionString: NEW }));
+    assert.equal(clients.length, 1, "no client built for the import");
+  });
+
+  it("importing a different session voids media links bound to the previous one", async () => {
+    const { sessions, app } = makeFixture();
+    // Owner already unknown (an earlier import): only the attachment ID can tell them apart.
+    await post(app, ADMIN_HEADER, JSON.stringify({ userId: "demo", sessionString: gramjs(3) }));
+    const attachment = sessions.getAccountAttachmentId("demo", 0) ?? undefined;
+    const binding = accountBinding(sessions, "demo", 0, attachment);
+    assert.equal(binding.canRead(), true);
+
+    await post(app, ADMIN_HEADER, JSON.stringify({ userId: "demo", sessionString: gramjs(4) }));
+    assert.equal(binding.canRead(), false, "a link of the previous session must not reach the new one");
+
+    // Re-importing the same string is not a new attachment.
+    const same = accountBinding(sessions, "demo", 0, sessions.getAccountAttachmentId("demo", 0) ?? undefined);
+    await post(app, ADMIN_HEADER, JSON.stringify({ userId: "demo", sessionString: gramjs(4) }));
+    assert.equal(same.canRead(), true);
+  });
+
+  it("refuses a secondary-account pool key", async () => {
+    const { sessions, db, app } = makeFixture();
+    sessions.saveSessionString("alice", "alice-session", "1");
+    const res = await post(app, ADMIN_HEADER, JSON.stringify({ userId: "alice#1", sessionString: "other" }));
+    assert.equal(res.status, 400);
+    assert.ok(!stored(db, "alice#1"), "nothing stored under the secondary key");
+    await assert.rejects(sessions.importSession("alice#1", "other"));
+  });
+
+  it("re-importing the string the live client uses keeps that client, never a second one", async () => {
+    const { clients, sessions, app } = recorded();
+    sessions.saveSessionString("demo", DEMO, "777");
+    const live = await sessions.getOrCreateSession("demo");
+    await post(app, ADMIN_HEADER, JSON.stringify({ userId: "demo", sessionString: DEMO }));
+    assert.equal(sessions.getSession("demo"), live);
+    assert.equal(clients.length, 1);
+  });
+
+  it("the next client on a key waits for the replaced client on it to finish closing", async () => {
+    const events: string[] = [];
+    let release = () => {};
+    const { sessions } = recorded((c, n) => {
+      const connect = c.connect.bind(c);
+      c.connect = async () => {
+        events.push(`connect:${c.getSessionString()}`);
+        return connect();
+      };
+      c.disconnect = async () => {
+        // The first client on A is slow to close.
+        if (n === 1) await new Promise<void>((r) => (release = r));
+        events.push(`closed:${c.getSessionString()}`);
+      };
+    });
+    sessions.saveSessionString("demo", "session-A", "777");
+    await sessions.getOrCreateSession("demo");
+    await sessions.importSession("demo", "session-B");
+    await sessions.getOrCreateSession("demo");
+    await sessions.importSession("demo", "session-A");
+    const next = sessions.getOrCreateSession("demo");
+    await new Promise((r) => setTimeout(r, 20));
+    release();
+    await next;
+    // Never two live clients on one key: A reconnects only after the first A closed.
+    assert.deepEqual(
+      events.filter((e) => e.endsWith("session-A")),
+      ["connect:session-A", "closed:session-A", "connect:session-A"],
+    );
+  });
+
+  it("with no connect deadline configured (0) the next client still waits for the closing one", async () => {
+    const saved = config.telegramConnectTimeoutMs;
+    config.telegramConnectTimeoutMs = 0;
+    try {
+      const events: string[] = [];
+      let release = () => {};
+      const { sessions } = recorded((c, n) => {
+        const connect = c.connect.bind(c);
+        c.connect = async () => {
+          events.push(`connect:${c.getSessionString()}`);
+          return connect();
+        };
+        c.disconnect = async () => {
+          if (n === 1) await new Promise<void>((r) => (release = r));
+          events.push(`closed:${c.getSessionString()}`);
+        };
+      });
+      sessions.saveSessionString("demo", "session-A", "777");
+      await sessions.getOrCreateSession("demo");
+      await sessions.importSession("demo", "session-B");
+      await sessions.getOrCreateSession("demo");
+      await sessions.importSession("demo", "session-A");
+      await new Promise((r) => setTimeout(r, 5));
+      const next = sessions.getOrCreateSession("demo");
+      await new Promise((r) => setTimeout(r, 20));
+      release();
+      await next;
+      assert.deepEqual(
+        events.filter((e) => e.endsWith("session-A")),
+        ["connect:session-A", "closed:session-A", "connect:session-A"],
+      );
+    } finally {
+      config.telegramConnectTimeoutMs = saved;
+    }
+  });
+
+  it("a teardown that hangs past the deadline does not block the user for good", async () => {
+    const { sessions } = recorded((c, n) => {
+      if (n === 1) c.disconnect = () => new Promise<void>(() => {});
+    });
+    sessions.saveSessionString("demo", "session-A", "777");
+    await sessions.getOrCreateSession("demo");
+    await sessions.importSession("demo", "session-B");
+    await sessions.importSession("demo", "session-A");
+    const t0 = Date.now();
+    const client = (await sessions.getOrCreateSession("demo")) as unknown as StubTelegramService;
+    assert.equal(client.getSessionString(), "session-A");
+    assert.ok(Date.now() - t0 >= 250, "it waited for the closing client up to the deadline");
+  });
+
+  it("an idle disconnect already under way is awaited when an import replaces that client", async () => {
+    const events: string[] = [];
+    let release = () => {};
+    const { sessions } = recorded((c, n) => {
+      const connect = c.connect.bind(c);
+      c.connect = async () => {
+        events.push(`connect:${c.getSessionString()}`);
+        return connect();
+      };
+      if (n === 1) {
+        // The first teardown is slow; a second disconnect() call returns at once.
+        let first = true;
+        c.disconnect = async () => {
+          if (!first) return;
+          first = false;
+          await new Promise<void>((r) => (release = r));
+          events.push(`closed:${c.getSessionString()}`);
+        };
+      }
+    });
+    sessions.saveSessionString("demo", "session-A", "777");
+    await sessions.getOrCreateSession("demo");
+    sessions.disconnectUser("demo");
+    await new Promise((r) => setTimeout(r, 5));
+    // A second idle disconnect (another MCP session closing) returns at once.
+    sessions.disconnectUser("demo");
+    await new Promise((r) => setTimeout(r, 5));
+    await sessions.importSession("demo", "session-B");
+    await sessions.getOrCreateSession("demo");
+    await sessions.importSession("demo", "session-A");
+    const next = sessions.getOrCreateSession("demo");
+    await new Promise((r) => setTimeout(r, 20));
+    release();
+    await next;
+    assert.deepEqual(
+      events.filter((e) => e.endsWith("session-A")),
+      ["connect:session-A", "closed:session-A", "connect:session-A"],
+    );
+  });
+
+  it("waits for a closing client on the same key even when the session string differs", async () => {
+    // GramJS StringSession: "1" + base64(dc id, address length + address, port, 256-byte key).
+    const key = Buffer.alloc(256, 7);
+    const stringFor = (address: string) => {
+      const addr = Buffer.from(address);
+      const head = Buffer.alloc(3);
+      head.writeUInt8(2, 0);
+      head.writeInt16BE(addr.length, 1);
+      const port = Buffer.alloc(2);
+      port.writeUInt16BE(443, 0);
+      return `1${Buffer.concat([head, addr, port, key]).toString("base64")}`;
+    };
+    const first = stringFor("149.154.167.50");
+    const sameKey = stringFor("149.154.167.51");
+    const events: string[] = [];
+    let release = () => {};
+    const { sessions } = recorded((c, n) => {
+      const connect = c.connect.bind(c);
+      c.connect = async () => {
+        events.push(`connect:${n}`);
+        return connect();
+      };
+      if (n === 1)
+        c.disconnect = async () => {
+          await new Promise<void>((r) => (release = r));
+          events.push("closed:1");
+        };
+    });
+    sessions.saveSessionString("demo", first, "777");
+    await sessions.getOrCreateSession("demo");
+    await sessions.importSession("demo", sameKey);
+    const next = sessions.getOrCreateSession("demo");
+    await new Promise((r) => setTimeout(r, 20));
+    release();
+    await next;
+    assert.deepEqual(events, ["connect:1", "closed:1", "connect:2"], "one key, one live client at a time");
+  });
+
+  it("a reconnect abandoned at its deadline is disconnected again before the key is reused", async () => {
+    const events: string[] = [];
+    let finishLate = () => {};
+    const { clients, sessions } = recorded((c, n) => {
+      const connect = c.connect.bind(c);
+      c.connect = async () => {
+        events.push(`connect:${n}`);
+        return connect();
+      };
+      const disconnect = c.disconnect.bind(c);
+      c.disconnect = async () => {
+        events.push(`closed:${n}`);
+        return disconnect();
+      };
+      (c as unknown as { markUnhealthy: (r: string) => void }).markUnhealthy = () => {};
+      if (n === 1) {
+        // Its reconnect hangs past the deadline and only connects later.
+        c.ensureConnected = () =>
+          new Promise<boolean>((r) => {
+            finishLate = () => {
+              events.push("late-connected:1");
+              void connect().then(() => r(true));
+            };
+          });
+      }
+    });
+    sessions.saveSessionString("demo", "session-A", "777");
+    await sessions.getOrCreateSession("demo");
+    const first = clients[0] as StubTelegramService;
+    await first.disconnect(); // idle socket: the next call reconnects
+    await sessions.getOrCreateSession("demo"); // reconnect abandoned at the deadline
+    await sessions.importSession("demo", "session-B");
+    await sessions.getOrCreateSession("demo");
+    await sessions.importSession("demo", "session-A");
+    events.length = 0;
+    const next = sessions.getOrCreateSession("demo");
+    await new Promise((r) => setTimeout(r, 30));
+    finishLate();
+    await next;
+    assert.deepEqual(
+      events.filter((e) => e.endsWith(":1") || e === "connect:3"),
+      ["late-connected:1", "closed:1", "connect:3"],
+      "the late client on A is closed before another client connects on A",
+    );
+  });
+
+  it("an earlier abandoned reconnect that lands late is closed too, even if a later one never ends", async () => {
+    const events: string[] = [];
+    let finishFirst = () => {};
+    const { clients, sessions } = recorded((c, n) => {
+      const connect = c.connect.bind(c);
+      c.connect = async () => {
+        events.push(`connect:${n}`);
+        return connect();
+      };
+      const disconnect = c.disconnect.bind(c);
+      c.disconnect = async () => {
+        events.push(`closed:${n}`);
+        return disconnect();
+      };
+      (c as unknown as { markUnhealthy: (r: string) => void }).markUnhealthy = () => {};
+      if (n === 1) {
+        let calls = 0;
+        // Both reconnects hang past the deadline; only the first one ever connects.
+        c.ensureConnected = () =>
+          new Promise<boolean>((r) => {
+            if (++calls === 1)
+              finishFirst = () => {
+                events.push("late-connected:1");
+                void connect().then(() => r(true));
+              };
+          });
+      }
+    });
+    sessions.saveSessionString("demo", "session-A", "777");
+    await sessions.getOrCreateSession("demo");
+    await (clients[0] as StubTelegramService).disconnect(); // idle socket: the next call reconnects
+    await sessions.getOrCreateSession("demo"); // first reconnect abandoned at the deadline
+    await sessions.getOrCreateSession("demo"); // second one too
+    await sessions.importSession("demo", "session-B");
+    events.length = 0;
+    finishFirst();
+    await new Promise((r) => setTimeout(r, 20));
+    assert.deepEqual(
+      events.filter((e) => e.endsWith(":1")),
+      ["late-connected:1", "closed:1"],
+      "the late client is disconnected as soon as it lands",
+    );
+  });
+
+  it("a hung teardown delays the next connect on its key once, not every time", async () => {
+    const { sessions } = recorded((c, n) => {
+      if (n === 1) c.disconnect = () => new Promise<void>(() => {});
+    });
+    sessions.saveSessionString("demo", "session-A", "777");
+    await sessions.getOrCreateSession("demo");
+    await sessions.importSession("demo", "session-B");
+    await sessions.importSession("demo", "session-A");
+    await sessions.getOrCreateSession("demo"); // waits up to the deadline
+    // The client drops out of the pool (as after a failed reconnect) and is built again on
+    // the same key, with no new replacement in between.
+    (sessions as unknown as { sessions: Map<string, unknown> }).sessions.delete("demo");
+    const t0 = Date.now();
+    await sessions.getOrCreateSession("demo");
+    assert.ok(Date.now() - t0 < 150, "the hung teardown no longer holds this key back");
+  });
+
+  it("a QR adoption after a queued import does not log the imported key out", async () => {
+    const { clients, sessions } = recorded();
+    sessions.saveSessionString("demo", "demo-session", "777");
+    await sessions.getOrCreateSession("demo");
+    // QR route: string stored without the lock; the import and a request run before the
+    // adoption, so the pool holds a client on the imported (stored) key.
+    sessions.saveSessionString("demo", "qr-session", "777");
+    const imported = sessions.importSession("demo", "imported-session");
+    const request = sessions.getOrCreateSession("demo");
+    const qrClient = new StubTelegramService();
+    qrClient.setSessionString("qr-session");
+    await sessions.adoptSession("demo", qrClient as unknown as TelegramService);
+    await imported;
+    await request;
+    await new Promise((r) => setTimeout(r, 20));
+
+    const importedClient = clients.find((c) => c.getSessionString() === "imported-session");
+    assert.ok(importedClient, "the request built a client on the imported key");
+    assert.equal(importedClient.loggedOut, false, "the stored key must stay valid");
+  });
+
+  // Audit 13.12.2026: the import takes the live client out of the pool at once, so a
+  // truncated string left the user with no working session.
+  it("refuses a string that is not a full session, before touching anything", async () => {
+    const { sessions, app } = recorded();
+    sessions.saveSessionString("demo", DEMO, "777");
+    const live = await sessions.getOrCreateSession("demo");
+    // Damaged GramJS data of Telethon length (352 characters) parses with a made-up address.
+    const telethonShaped = `1${Buffer.from(NEW.slice(1), "base64").subarray(0, 263).toString("base64")}`;
+    assert.equal(telethonShaped.length, 353);
+    for (const bad of ["new-session", NEW.slice(0, 200), NEW.slice(0, 40), telethonShaped]) {
+      const res = await post(app, ADMIN_HEADER, JSON.stringify({ userId: "demo", sessionString: bad }));
+      assert.equal(res.status, 400, bad.slice(0, 12));
+    }
+    assert.equal(sessions.getSession("demo"), live, "the live client stays");
+    assert.equal(stored(sessions.getDb(), "demo")?.telegram_id, "777", "the stored session is untouched");
+  });
+
+  // Audit 13.12.2026: an import queued behind the user's lock ran after a QR login stored
+  // meanwhile and overwrote it, leaving the pool on the QR key and the database on the import.
+  it("an import that waited for the lock does not overwrite a login stored meanwhile", async () => {
+    let finish = () => {};
+    const { sessions, app } = recorded((c, n) => {
+      if (n === 2) {
+        const connect = c.connect.bind(c);
+        c.connect = () =>
+          new Promise((r) => {
+            finish = () => void connect().then(r);
+          });
+      }
+    });
+    sessions.saveSessionString("demo", DEMO, "777");
+    await sessions.getOrCreateSession("demo");
+    (sessions as unknown as { sessions: Map<string, unknown> }).sessions.delete("demo");
+    const slow = sessions.getOrCreateSession("demo"); // holds the lock while it connects
+    await new Promise((r) => setTimeout(r, 5));
+    const importing = post(app, ADMIN_HEADER, JSON.stringify({ userId: "demo", sessionString: NEW }));
+    await new Promise((r) => setTimeout(r, 5));
+    const qr = gramjs(5);
+    sessions.saveSessionString("demo", qr, "777"); // QR login: stored without the lock
+    finish();
+    await slow;
+    const res = await importing;
+    assert.equal(res.status, 409);
+    const row = stored(sessions.getDb(), "demo");
+    assert.equal(row && decryptSecret(row.session_string), qr, "the later login stays stored");
   });
 
   it("answers 400, not 500, to a malformed body", async () => {
