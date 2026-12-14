@@ -40,6 +40,11 @@ export const es: Messages = {
     accountCheck: "No se pudo confirmar de qué cuenta de Telegram se trata. Inténtalo de nuevo en un minuto.",
     alreadyPrimary: "Esta ya es tu cuenta principal ({account}). Escanea con otra cuenta de Telegram.",
   },
+  unknownClient: {
+    title: "Vuelve a configurar la conexión",
+    body: "Tu app inicia sesión con un registro que este servidor ya no tiene. Elimina el conector de Telegram en tu app, vuelve a añadirlo e inicia sesión con el código QR.",
+    hint: "Si esta página sigue apareciendo, borra en tu app el inicio de sesión guardado para este servidor y vuelve a conectarte.",
+  },
   settings: {
     title: "Ajustes",
     subtitle: "Gestiona tu conexión",

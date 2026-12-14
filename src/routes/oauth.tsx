@@ -14,6 +14,7 @@ import { contentSecurityPolicy, formActionSource } from "../middleware/security-
 import { type OAuthProvider, parsedUris } from "../oauth.js";
 import { AuthorizePage } from "../pages/AuthorizePage.js";
 import { ConsentPage } from "../pages/ConsentPage.js";
+import { UnknownClientPage } from "../pages/UnknownClientPage.js";
 import { handleOAuthQrLogin } from "../qr-login.js";
 import { oauthRateLimit, qrLoginRateLimit, registerRateLimit, reviewRateLimit } from "../rate-limit.js";
 import { detectRequestLocale, islandScripts, reactPagesAvailable, renderReactPage } from "../react-pages.js";
@@ -54,6 +55,11 @@ function setBrowserSession(c: Context, oauth: OAuthProvider, userId: string, max
 function allowFormRedirectTo(c: Context, redirectUri: string): void {
   const source = formActionSource(redirectUri);
   if (source) c.header("Content-Security-Policy", contentSecurityPolicy([source]));
+}
+
+/** 400 for a client_id we do not have: a page telling the human to re-add the connector. */
+function unknownClient(c: Context): Response | Promise<Response> {
+  return c.html(<UnknownClientPage locale={detectRequestLocale(c)} />, 400);
 }
 
 /**
@@ -219,7 +225,7 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
     const client = oauth.getClient(clientId);
     if (!client) {
       incr(OAUTH_FLOW, { step: "authorize", outcome: "unknown_client" });
-      return c.text("Unknown client", 400);
+      return unknownClient(c);
     }
 
     const allowedUris = parsedUris(client.redirect_uris);
@@ -336,7 +342,7 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
 
     const client = oauth.getClient(clientId);
     if (!client) {
-      return c.text("Unknown client", 400);
+      return unknownClient(c);
     }
 
     const allowedUris = parsedUris(client.redirect_uris);
@@ -412,7 +418,7 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
     const client = oauth.getClient(clientId);
     if (!client) {
       incr(OAUTH_FLOW, { step: "approve", outcome: "unknown_client" });
-      return c.text("Unknown client", 400);
+      return unknownClient(c);
     }
     if (!matchRedirectUri(parsedUris(client.redirect_uris), redirectUri)) {
       incr(OAUTH_FLOW, { step: "approve", outcome: "bad_redirect" });
@@ -498,7 +504,7 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
     const client = oauth.getClient(clientId);
     if (!client) {
       incr(OAUTH_FLOW, { step: "review_code", outcome: "unknown_client" });
-      return c.text("Unknown client", 400);
+      return unknownClient(c);
     }
     if (!matchRedirectUri(parsedUris(client.redirect_uris), redirectUri)) {
       incr(OAUTH_FLOW, { step: "review_code", outcome: "bad_redirect" });

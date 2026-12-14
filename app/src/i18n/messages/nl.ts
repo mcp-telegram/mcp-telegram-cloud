@@ -39,6 +39,11 @@ export const nl: Messages = {
     accountCheck: "We konden nu niet vaststellen welk Telegram-account dit is. Probeer het over een minuut opnieuw.",
     alreadyPrimary: "Dit is al je hoofdaccount ({account}). Scan met een ander Telegram-account.",
   },
+  unknownClient: {
+    title: "Stel de verbinding opnieuw in",
+    body: "Je app meldt zich aan met een registratie die deze server niet meer heeft. Verwijder de Telegram-connector in je app, voeg hem opnieuw toe en meld je aan met de QR-code.",
+    hint: "Blijft deze pagina terugkomen? Wis in je app de opgeslagen aanmelding voor deze server en maak opnieuw verbinding.",
+  },
   settings: {
     title: "Instellingen",
     subtitle: "Beheer je verbinding",

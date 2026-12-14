@@ -50,6 +50,14 @@ export const en = {
     accountCheck: "Could not confirm which Telegram account this is right now. Please try again in a minute.",
     alreadyPrimary: "This is already your primary account ({account}). Scan a different Telegram account.",
   },
+  unknownClient: {
+    /** Shown by /oauth/authorize when the app's client_id is not registered (it was
+     * pruned or never existed). The app holds the old id and will not register again
+     * by itself, so the user has to remove and re-add the connector. */
+    title: "Set up the connection again",
+    body: "Your app is signing in with a registration this server no longer has. Remove the Telegram connector in your app, add it again and sign in with the QR code.",
+    hint: "If this page keeps coming back, clear the saved sign-in for this server in your app, then connect again.",
+  },
   settings: {
     title: "Settings",
     subtitle: "Manage your connection",

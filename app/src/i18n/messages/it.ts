@@ -39,6 +39,11 @@ export const it: Messages = {
     accountCheck: "Non è stato possibile confermare di quale account Telegram si tratti. Riprova tra un minuto.",
     alreadyPrimary: "Questo è già il tuo account principale ({account}). Scansiona con un altro account Telegram.",
   },
+  unknownClient: {
+    title: "Configura di nuovo la connessione",
+    body: "La tua app accede con una registrazione che questo server non ha più. Rimuovi il connettore Telegram nella tua app, aggiungilo di nuovo e accedi con il codice QR.",
+    hint: "Se questa pagina continua a comparire, cancella nella tua app l'accesso salvato per questo server e connettiti di nuovo.",
+  },
   settings: {
     title: "Impostazioni",
     subtitle: "Gestisci la tua connessione",

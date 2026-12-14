@@ -39,6 +39,11 @@ export const vi: Messages = {
     accountCheck: "Hiện không thể xác nhận đây là tài khoản Telegram nào. Vui lòng thử lại sau một phút.",
     alreadyPrimary: "Đây đã là tài khoản chính của bạn ({account}). Hãy quét bằng một tài khoản Telegram khác.",
   },
+  unknownClient: {
+    title: "Thiết lập lại kết nối",
+    body: "Ứng dụng của bạn đang đăng nhập bằng một đăng ký mà máy chủ này không còn lưu. Hãy xóa trình kết nối Telegram trong ứng dụng, thêm lại và đăng nhập bằng mã QR.",
+    hint: "Nếu trang này cứ xuất hiện lại, hãy xóa thông tin đăng nhập đã lưu cho máy chủ này trong ứng dụng rồi kết nối lại.",
+  },
   settings: {
     title: "Cài đặt",
     subtitle: "Quản lý kết nối của bạn",

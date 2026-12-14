@@ -39,6 +39,11 @@ export const tr: Messages = {
     accountCheck: "Bunun hangi Telegram hesabı olduğu şu anda doğrulanamadı. Bir dakika sonra tekrar dene.",
     alreadyPrimary: "Bu zaten ana hesabın ({account}). Başka bir Telegram hesabıyla tara.",
   },
+  unknownClient: {
+    title: "Bağlantıyı yeniden kur",
+    body: "Uygulaman, bu sunucuda artık bulunmayan bir kayıtla giriş yapmaya çalışıyor. Uygulamadaki Telegram bağlayıcısını kaldır, yeniden ekle ve QR koduyla giriş yap.",
+    hint: "Bu sayfa tekrar tekrar açılıyorsa, uygulamada bu sunucu için kayıtlı girişi temizle ve yeniden bağlan.",
+  },
   settings: {
     title: "Ayarlar",
     subtitle: "Bağlantınızı yönetin",

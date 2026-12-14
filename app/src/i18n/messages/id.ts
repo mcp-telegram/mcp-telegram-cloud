@@ -39,6 +39,11 @@ export const id: Messages = {
     accountCheck: "Saat ini tidak dapat memastikan akun Telegram mana ini. Silakan coba lagi dalam satu menit.",
     alreadyPrimary: "Ini sudah akun utama Anda ({account}). Pindai dengan akun Telegram lain.",
   },
+  unknownClient: {
+    title: "Siapkan koneksi lagi",
+    body: "Aplikasi Anda masuk dengan pendaftaran yang sudah tidak ada di server ini. Hapus konektor Telegram di aplikasi, tambahkan lagi, lalu masuk dengan kode QR.",
+    hint: "Jika halaman ini terus muncul, hapus info masuk yang tersimpan untuk server ini di aplikasi, lalu sambungkan lagi.",
+  },
   settings: {
     title: "Pengaturan",
     subtitle: "Kelola koneksi Anda",

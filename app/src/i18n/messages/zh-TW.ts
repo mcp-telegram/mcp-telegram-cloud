@@ -39,6 +39,11 @@ export const zhTW: Messages = {
     accountCheck: "暫時無法確認這是哪個 Telegram 帳號，請一分鐘後重試。",
     alreadyPrimary: "這已經是你的主帳號（{account}）。請用其他 Telegram 帳號掃描。",
   },
+  unknownClient: {
+    title: "請重新設定連線",
+    body: "你的應用程式正在使用此伺服器上已不存在的註冊資訊登入。請在應用程式中移除 Telegram 連接器，重新加入，然後掃描 QR 碼登入。",
+    hint: "如果此頁面反覆出現，請在應用程式中清除此伺服器已儲存的登入資訊，然後重新連線。",
+  },
   settings: {
     title: "設定",
     subtitle: "管理你的連線",

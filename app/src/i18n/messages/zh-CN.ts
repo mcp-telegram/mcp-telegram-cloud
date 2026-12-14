@@ -39,6 +39,11 @@ export const zhCN: Messages = {
     accountCheck: "暂时无法确认这是哪个 Telegram 账号，请一分钟后重试。",
     alreadyPrimary: "这已经是你的主账号（{account}）。请用其他 Telegram 账号扫描。",
   },
+  unknownClient: {
+    title: "请重新设置连接",
+    body: "你的应用正在使用此服务器上已不存在的注册信息登录。请在应用中删除 Telegram 连接器，重新添加，然后扫描二维码登录。",
+    hint: "如果此页面反复出现，请在应用中清除此服务器保存的登录信息，然后重新连接。",
+  },
   settings: {
     title: "设置",
     subtitle: "管理你的连接",
