@@ -219,6 +219,17 @@ export const config = {
    * and gets "Unknown client" on reconnect once the row is gone. 0 keeps such clients for good.
    */
   authorizedClientTtlDays: intOr(process.env.AUTHORIZED_CLIENT_TTL_DAYS, 365),
+  /**
+   * /oauth/authorize re-creates a lost client only this long after the process started.
+   * During a start-first rollout the previous version still serves /oauth/token for a while,
+   * and it redeems a code without checking that the client row still accepts the code's
+   * redirect URI; a row recovered meanwhile could take over that trust. The old container
+   * is gone within its stop grace period (90 s); 10 min leaves room.
+   *
+   * Also the off switch: a value larger than any uptime disables recovery without a
+   * rollback. Prefer it to rolling back to v2.68.17, whose /oauth/token has no such check.
+   */
+  clientRecoveryDelayMs: intOr(process.env.CLIENT_RECOVERY_DELAY_MS, 600_000),
 
   /** Per-token rate-limit on /mcp: max requests per window per Bearer token. 0 disables. */
   mcpRateLimit: intOr(process.env.MCP_RATE_LIMIT, 240),

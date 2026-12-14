@@ -11,7 +11,7 @@ import {
 } from "../cookie-handler.js";
 import { logger, logUser } from "../logger.js";
 import { contentSecurityPolicy, formActionSource } from "../middleware/security-headers.js";
-import { type OAuthProvider, parsedUris } from "../oauth.js";
+import { type OAuthProvider, parsedUris, RECOVERABLE_CLIENT_ID } from "../oauth.js";
 import { AuthorizePage } from "../pages/AuthorizePage.js";
 import { ConsentPage } from "../pages/ConsentPage.js";
 import { UnknownClientPage } from "../pages/UnknownClientPage.js";
@@ -215,6 +215,39 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
     return c.json(client, 201);
   });
 
+  /**
+   * An app arriving with a client_id we lost (see OAuthProvider.recoverClient). Recovered
+   * only for a request that could have registered: a redirect URI registration accepts, PKCE
+   * S256, room under the client ceiling, and the same per-IP budget as POST /register. Not in
+   * the first CLIENT_RECOVERY_DELAY_MS of the process (see config).
+   */
+  async function recoverClient(
+    c: Context,
+    clientId: string,
+    redirectUri: string,
+    codeChallenge: string,
+    codeChallengeMethod: string,
+  ): Promise<ReturnType<OAuthProvider["getClient"]>> {
+    if (!RECOVERABLE_CLIENT_ID.test(clientId) || !isAllowedRedirectUri(redirectUri)) return undefined;
+    if (!codeChallenge || codeChallengeMethod !== "S256") return undefined;
+    if (process.uptime() * 1000 < config.clientRecoveryDelayMs) return undefined;
+    // The limiter answers with a 429 response when the budget is spent (dropped here, the
+    // caller shows the Unknown client page) and sets Retry-After, which does not belong on it.
+    if (await registerRateLimit(c, async () => {})) {
+      c.header("Retry-After", undefined);
+      return undefined;
+    }
+    if (config.maxOauthClients > 0 && oauth.pendingClientCount() >= config.maxOauthClients) return undefined;
+    try {
+      return oauth.recoverClient(clientId, redirectUri);
+    } catch (err) {
+      // Another container holds the write lock: no recovery this time, the plain page instead
+      // of a 500. The app retries on the user's next attempt.
+      if (String((err as { code?: string }).code ?? "").startsWith("SQLITE_BUSY")) return undefined;
+      throw err;
+    }
+  }
+
   app.get("/authorize", async (c) => {
     const clientId = c.req.query("client_id") ?? "";
     const redirectUri = c.req.query("redirect_uri") ?? "";
@@ -222,10 +255,14 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
     const codeChallenge = c.req.query("code_challenge") ?? "";
     const codeChallengeMethod = c.req.query("code_challenge_method") ?? "S256";
 
-    const client = oauth.getClient(clientId);
+    let client = oauth.getClient(clientId);
     if (!client) {
-      incr(OAUTH_FLOW, { step: "authorize", outcome: "unknown_client" });
-      return unknownClient(c);
+      client = await recoverClient(c, clientId, redirectUri, codeChallenge, codeChallengeMethod);
+      if (!client) {
+        incr(OAUTH_FLOW, { step: "authorize", outcome: "unknown_client" });
+        return unknownClient(c);
+      }
+      incr(OAUTH_FLOW, { step: "authorize", outcome: "client_recovered" });
     }
 
     const allowedUris = parsedUris(client.redirect_uris);
