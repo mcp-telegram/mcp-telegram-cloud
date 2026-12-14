@@ -35,6 +35,8 @@ permissions), see [`docs/self-hosting.md`](./self-hosting.md).
 | `DATABASE_PATH` | | `./data/cloud.db` | SQLite file path |
 | `USAGE_LOG_RETENTION_DAYS` | | `90` | Daily purge of `usage_log`. `0` = keep forever |
 | `FREE_TIER_LIMIT` | | `100` | Per-user daily tool-call quota. `0` = unlimited |
+| `HEAVY_CALL_LIMIT` | | `200` | Listing tools (`read-messages`, `search-messages`, `list-chats`, `get-contacts`, `get-chat-members` and similar) with a larger `limit` run one at a time per user; later ones wait. `0` disables |
+| `HEAVY_CALL_WAIT_MS` | | `120000` | How long such a call waits for the user's previous one before it is refused without reaching Telegram. A listing that never finishes gives up its turn after twice `TOOL_TIMEOUT_MS` (10 minutes when that is `0`) |
 | `OAUTH_RATE_LIMIT` | | `30` | Requests per IP per window on `/oauth/*`. `0` disables |
 | `OAUTH_RATE_WINDOW_MS` | | `60000` | Window duration in milliseconds |
 | `UPLOAD_RATE_LIMIT` | | `20` | Uploads per issued Bearer token (IP otherwise) per window on `/my/upload`. `0` disables |

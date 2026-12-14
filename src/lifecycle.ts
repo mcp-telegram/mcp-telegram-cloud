@@ -27,6 +27,7 @@
  * read-side trivially testable without touching either entry point.
  */
 
+import { heavyCallGate } from "./heavy-call-gate.js";
 import { getActiveSessionsByClient, getInFlightMcpRequests } from "./mcp-handler.js";
 import { CLIENT_CLASSES } from "./middleware/classify-client.js";
 import { DRAIN_OUTCOME, incr } from "./telemetry/metrics.js";
@@ -41,6 +42,7 @@ export function isDraining(): boolean {
 /** Test-only reset — exposed so unit tests can run drain twice in one process. */
 export function _resetDrainingFlagForTest(): void {
   draining = false;
+  heavyCallGate._reopenForTest();
 }
 
 export function getActiveMcpSessionsTotal(): number {
@@ -100,6 +102,8 @@ export async function startDrain(opts: DrainOptions): Promise<{ outcome: "draine
     return { outcome: "drained", remaining: readInFlight() };
   }
   draining = true;
+  // Calls queued behind a large listing would hold the drain for up to HEAVY_CALL_WAIT_MS.
+  heavyCallGate.close();
   onProgress?.("start", readInFlight(), readSessions());
 
   await sleep(opts.healthDelayMs);

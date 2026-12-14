@@ -8,6 +8,7 @@ process.env.ISSUER ??= "https://example.com";
 
 const { _resetDrainingFlagForTest, isDraining, startDrain } = await import("../lifecycle.js");
 const { _resetMetricsForTest, snapshot } = await import("../telemetry/metrics.js");
+const { heavyCallGate, HeavyCallBusyError } = await import("../heavy-call-gate.js");
 
 /** Fake clock — accumulates virtual ms instead of really sleeping, so the
  *  60s default timeout doesn't slow the test suite. */
@@ -26,6 +27,18 @@ describe("lifecycle.startDrain", () => {
   afterEach(() => {
     _resetDrainingFlagForTest();
     _resetMetricsForTest();
+  });
+
+  it("draining refuses calls queued behind a large listing", async () => {
+    // A queued call would otherwise hold the drain for up to HEAVY_CALL_WAIT_MS.
+    const opts = { waitMs: 60_000, holdMaxMs: 0 };
+    const owner = "lifecycle-heavy-owner";
+    const slot = await heavyCallGate.acquire(owner, opts);
+    const waiting = heavyCallGate.acquire(owner, opts);
+    const clock = fakeSleeper();
+    await startDrain({ healthDelayMs: 0, timeoutMs: 0, pollMs: 1, inFlightRequests: () => 0, sleep: clock.sleep });
+    await assert.rejects(waiting, (e: unknown) => e instanceof HeavyCallBusyError && e.reason === "draining");
+    slot.releaseIfIdle();
   });
 
   it("isDraining flips to true once startDrain begins", async () => {

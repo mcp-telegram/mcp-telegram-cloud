@@ -266,6 +266,15 @@ export const config = {
    */
   toolTimeoutSlowMs: intOr(process.env.TOOL_TIMEOUT_SLOW_MS, 900_000),
   /**
+   * A listing tool (see `HEAVY_TOOLS` in heavy-call-gate) with `limit` above this runs one at
+   * a time per user; 0 disables the gate. On 13.12.2026 parallel `read-messages` with limits
+   * of 1000-5000 from one user blocked the event loop for up to 77s and restarted the
+   * container twice; ordinary calls ask for 10-100.
+   */
+  heavyCallLimit: intOr(process.env.HEAVY_CALL_LIMIT, 200),
+  /** How long a large listing waits for the user's previous one before giving up (ms). */
+  heavyCallWaitMs: intOr(process.env.HEAVY_CALL_WAIT_MS, 120_000),
+  /**
    * Deadline for connect / ensureConnected / session materialisation (ms). 0 disables.
    * This is the one that keeps `SessionManager.withLock` from being pinned forever, so it
    * is short: a healthy MTProto connect is sub-second, and anything past this is a
