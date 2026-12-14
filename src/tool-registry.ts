@@ -7,6 +7,14 @@ import { isTelegramAuthError } from "./auth-errors.js";
 import { config as appConfig } from "./config.js";
 import { isDeadlineError, withDeadline } from "./deadline.js";
 import type { DownloadStore } from "./download-store.js";
+import {
+  HeavyCallBusyError,
+  type HeavySlot,
+  heavyBusyMessage,
+  heavyCallGate,
+  heavyHoldMaxMs,
+  isHeavyCall,
+} from "./heavy-call-gate.js";
 import { logger, logUser } from "./logger.js";
 import {
   confirmSessionRevoked,
@@ -342,6 +350,13 @@ export interface RegisterAllOptions {
   baseUrl?: string;
 }
 
+/** Active account of a user plus its session generation, for "did it change while waiting". */
+function activeAccountKey(sessions: SessionManager | undefined, userId: string): string | undefined {
+  if (!sessions) return undefined;
+  const accountId = sessions.getActiveAccountId(userId);
+  return `${accountId}:${sessions.getAccountAttachmentId?.(userId, accountId) ?? ""}`;
+}
+
 /**
  * Wire a list of ToolDefinition entries onto an MCP server, applying common cross-cutting concerns
  * (rate-limit check → onToolCall logging → connection check → handler invocation → duration logging
@@ -393,7 +408,7 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
     // host's confirmation prompt but must not require the destructive opt-in.
     const isDestructive = isGuardedDestructive(tool.annotations);
 
-    const invoke = async (rawArgs: unknown): Promise<CallToolResult> => {
+    const invoke = async (rawArgs: unknown, signal?: AbortSignal): Promise<CallToolResult> => {
       opts.onToolCall?.(tool.name, rawArgs);
       const limitErr = opts.checkRateLimit?.(tool.name);
       if (limitErr) return { content: [{ type: "text", text: limitErr }] };
@@ -409,6 +424,88 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
         if (destErr) return { content: [{ type: "text", text: destErr }], isError: true };
       }
 
+      // One large listing per user at a time (see heavy-call-gate.ts). Taken before the
+      // connection check so a call that gives up waiting never touches Telegram.
+      const limit = numericLimitArg(args);
+      let slot: HeavySlot | undefined;
+      let accountBefore: string | undefined;
+      let waitStart = 0;
+      // The demo account behind a live review link is never queued: directory reviewers
+      // share it, and limits must not cut review accounts (directory-review guardrail 4).
+      if (
+        opts.userId !== undefined &&
+        isHeavyCall(tool.name, limit) &&
+        opts.sessions?.isReviewAccount(opts.userId) !== true
+      ) {
+        waitStart = Date.now();
+        // The call was made for the account active now; waiting must not hand it another one,
+        // whether the user switched accounts or an import replaced the session behind the same
+        // account number (a new session gets a new attachment id).
+        accountBefore = activeAccountKey(opts.sessions, opts.userId);
+        try {
+          slot = await heavyCallGate.acquire(opts.userId, {
+            waitMs: appConfig.heavyCallWaitMs,
+            // Backstop for work that never settles: a wedged fetch must not block this
+            // user's large listings forever (issue #19).
+            holdMaxMs: heavyHoldMaxMs(toolBudgetMs(tool.name)),
+            ...(signal !== undefined && { signal }),
+          });
+        } catch (e) {
+          if (!(e instanceof HeavyCallBusyError)) throw e;
+          logger.warn(`Tool ${tool.name} not started: large listing already running`, {
+            component: "tools",
+            event: "tool.heavy_busy",
+            tool: tool.name,
+            reason: e.reason,
+            durationMs: Date.now() - waitStart,
+            ...(limit !== undefined && { argLimit: limit }),
+            ...caller,
+          });
+          return {
+            content: [{ type: "text", text: heavyBusyMessage(tool.name, appConfig.heavyCallWaitMs, e.reason) }],
+            isError: true,
+          };
+        }
+      }
+      // Everything after the slot was granted runs under this finally, so a throw anywhere
+      // (even re-reading the account) frees the slot at once instead of at the backstop.
+      try {
+        if (slot !== undefined && opts.userId !== undefined) {
+          if (activeAccountKey(opts.sessions, opts.userId) !== accountBefore) {
+            return {
+              content: [
+                {
+                  type: "text",
+                  text: `The active Telegram account changed while this ${tool.name} call was waiting, so it was not started. Call it again.`,
+                },
+              ],
+              isError: true,
+            };
+          }
+          const waited = Date.now() - waitStart;
+          if (waited >= 1000) {
+            logger.info(`Tool ${tool.name} waited ${waited}ms for a previous large listing`, {
+              component: "tools",
+              event: "tool.heavy_wait",
+              tool: tool.name,
+              durationMs: waited,
+              ...(limit !== undefined && { argLimit: limit }),
+              ...caller,
+            });
+          }
+        }
+        return await runTool(args, slot);
+      } finally {
+        // The handler took over the slot if it started; otherwise free it now.
+        slot?.releaseIfIdle();
+      }
+    };
+
+    const runTool = async (
+      // biome-ignore lint/suspicious/noExplicitAny: same opaque args as in invoke.
+      args: any,
+      slot: HeavySlot | undefined,
+    ): Promise<CallToolResult> => {
       const skipConnection = tool.skipRequireConnection || tool.skipConnectionFor?.(args) === true;
       if (!skipConnection) {
         // Bounded even though requireConnection swallows its own errors: it reaches
@@ -491,9 +588,21 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
               ...(opts.sessions !== undefined && { sessions: opts.sessions }),
               ...(opts.baseUrl !== undefined && { baseUrl: opts.baseUrl }),
             };
-            const result = await withDeadline(`tool:${tool.name}`, toolBudgetMs(tool.name), () =>
-              tool.handler(args, deps),
-            );
+            // The slot can expire (backstop) while connecting took unusually long; never start
+            // a large listing next to the one that took the slot over.
+            if (slot !== undefined && !slot.isHeld()) {
+              return {
+                content: [{ type: "text", text: heavyBusyMessage(tool.name, appConfig.heavyCallWaitMs, "lost") }],
+                isError: true,
+              };
+            }
+            const result = await withDeadline(`tool:${tool.name}`, toolBudgetMs(tool.name), () => {
+              const work = tool.handler(args, deps);
+              // The deadline only stops us waiting; the fetch keeps running and keeps the
+              // heap busy, so the slot is freed when the work itself settles.
+              slot?.holdUntil(work);
+              return work;
+            });
             const duration = Date.now() - start;
             const outcome = result.isError === true ? "error" : "ok";
             span.setAttribute("mcp.outcome", outcome);
@@ -548,10 +657,12 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
       );
     };
 
-    server.registerTool(tool.name, config, async (rawArgs: unknown) => {
+    server.registerTool(tool.name, config, async (rawArgs: unknown, extra?: { signal?: AbortSignal }) => {
       toolCallsInFlight++;
       try {
-        return await invoke(rawArgs);
+        // With an input schema the SDK passes (args, extra); without one the only argument
+        // is `extra` itself, and no heavy tool lacks a schema.
+        return await invoke(rawArgs, tool.inputSchema ? extra?.signal : undefined);
       } finally {
         toolCallsInFlight--;
       }
