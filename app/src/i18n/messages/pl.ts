@@ -39,6 +39,11 @@ export const pl: Messages = {
     accountCheck: "Nie udało się teraz ustalić, które to konto Telegram. Spróbuj ponownie za minutę.",
     alreadyPrimary: "To już jest Twoje konto główne ({account}). Zeskanuj innym kontem Telegram.",
   },
+  unknownClient: {
+    title: "Skonfiguruj połączenie ponownie",
+    body: "Aplikacja loguje się przy użyciu rejestracji, której ten serwer już nie ma. Usuń łącznik Telegram w aplikacji, dodaj go ponownie i zaloguj się kodem QR.",
+    hint: "Jeśli ta strona wciąż się pojawia, wyczyść w aplikacji zapisane logowanie do tego serwera i połącz się ponownie.",
+  },
   settings: {
     title: "Ustawienia",
     subtitle: "Zarządzaj połączeniem",

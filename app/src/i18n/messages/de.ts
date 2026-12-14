@@ -41,6 +41,11 @@ export const de: Messages = {
       "Wir konnten gerade nicht feststellen, um welches Telegram-Konto es sich handelt. Versuche es in einer Minute erneut.",
     alreadyPrimary: "Das ist bereits dein Hauptkonto ({account}). Scanne mit einem anderen Telegram-Konto.",
   },
+  unknownClient: {
+    title: "Verbindung neu einrichten",
+    body: "Deine App meldet sich mit einer Registrierung an, die dieser Server nicht mehr kennt. Entferne den Telegram-Connector in deiner App, füge ihn erneut hinzu und melde dich per QR-Code an.",
+    hint: "Wenn diese Seite immer wieder erscheint, lösche in deiner App die gespeicherte Anmeldung für diesen Server und verbinde dich erneut.",
+  },
   settings: {
     title: "Einstellungen",
     subtitle: "Verwalte deine Verbindung",

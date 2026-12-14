@@ -22,6 +22,25 @@ const CONCURRENT_REFRESH_WINDOW_SECONDS = 10;
 // right away; two minutes covers a slow phone without leaving a long-lived secret around.
 const BROWSER_HANDOFF_TTL_SECONDS = 120;
 
+/**
+ * Run a write that must not fail on a lock held by another process sharing the database
+ * (start-first rollout). No busy_timeout is set on this connection, so SQLITE_BUSY comes
+ * back at once; retry for a few seconds. Startup only: it blocks the thread while waiting.
+ */
+function withWriteRetry(write: () => void): void {
+  const deadline = Date.now() + 5_000;
+  for (;;) {
+    try {
+      write();
+      return;
+    } catch (err) {
+      const code = (err as { code?: string }).code ?? "";
+      if (!code.startsWith("SQLITE_BUSY") || Date.now() > deadline) throw err;
+      Bun.sleepSync(50);
+    }
+  }
+}
+
 // Short, irreversible identifier suitable for log correlation across replay events without
 // leaking the secret. SHA-256 truncated to 16 hex chars = 64 bits. Birthday collision
 // probability is ~50% at √(2^64) ≈ 4B tokens — overkill for our forensics audit window
@@ -203,6 +222,44 @@ export class OAuthProvider {
       }
       this.db.exec("CREATE INDEX IF NOT EXISTS idx_oauth_refresh_tokens_chain_id ON oauth_refresh_tokens(chain_id)");
     })();
+
+    // `authorized_at`: when this client last received a token pair. A client that once
+    // authorized is a real user's app, not a registration flood, and it keeps its
+    // client_id after its tokens are gone (a dead Telegram session revokes them all).
+    // Pruning it then strands the app: it retries /oauth/authorize with the old id,
+    // gets "Unknown client" and does not register again.
+    //
+    // Set by a trigger, not by our INSERT: during a start-first rollout (or after a
+    // rollback) an older container shares this database and issues tokens without knowing
+    // the column. The backfill runs on every start for the same reason: it marks clients
+    // that got tokens while the column was unknown to the writer. Clients that lost their
+    // tokens before the column existed cannot be recognised. An older container's hourly
+    // prune still ignores the column while it runs; that is the behaviour being replaced,
+    // for the minutes the versions overlap.
+    withWriteRetry(() =>
+      this.db
+        .transaction(() => {
+          const cols = this.db.prepare("PRAGMA table_info(oauth_clients)").all() as Array<{ name: string }>;
+          if (!cols.some((c) => c.name === "authorized_at")) {
+            this.db.exec("ALTER TABLE oauth_clients ADD COLUMN authorized_at TEXT");
+          }
+          this.db.exec(`
+            CREATE TRIGGER IF NOT EXISTS oauth_tokens_mark_client_authorized
+            AFTER INSERT ON oauth_tokens
+            BEGIN
+              UPDATE oauth_clients SET authorized_at = datetime('now') WHERE client_id = NEW.client_id;
+            END;
+          `);
+          this.db.exec(
+            `UPDATE oauth_clients SET authorized_at = datetime('now')
+              WHERE authorized_at IS NULL
+                AND (EXISTS (SELECT 1 FROM oauth_tokens t WHERE t.client_id = oauth_clients.client_id)
+                  OR EXISTS (SELECT 1 FROM oauth_refresh_tokens r WHERE r.client_id = oauth_clients.client_id)
+                  OR EXISTS (SELECT 1 FROM oauth_codes o WHERE o.client_id = oauth_clients.client_id))`,
+          );
+        })
+        .immediate(),
+    );
   }
 
   /** RFC 8414 — Authorization Server Metadata */
@@ -315,7 +372,8 @@ export class OAuthProvider {
   /**
    * Clients that never obtained a code or token — the only rows an anonymous
    * DCR flood can create, so the registration ceiling counts these and nothing
-   * else (cloud#43).
+   * else (cloud#43). A client that authorized once (`authorized_at`) and lost its
+   * tokens since is a real user's app too, not part of the flood.
    *
    * Counting every row made real usage eat the anti-flood budget: clients
    * re-register on each reconnect and a client with a token is never pruned
@@ -330,7 +388,8 @@ export class OAuthProvider {
           `SELECT COUNT(*) AS n FROM oauth_clients
             WHERE client_id NOT IN (SELECT client_id FROM oauth_tokens)
               AND client_id NOT IN (SELECT client_id FROM oauth_refresh_tokens)
-              AND client_id NOT IN (SELECT client_id FROM oauth_codes)`,
+              AND client_id NOT IN (SELECT client_id FROM oauth_codes)
+              AND authorized_at IS NULL`,
         )
         .get() as { n: number }
     ).n;
@@ -345,25 +404,39 @@ export class OAuthProvider {
    * A client with any live or historical token is kept: a user who authorized
    * months ago and still holds a refresh token must keep their client row.
    *
+   * A client that authorized once and has no token now (its user's Telegram session
+   * died, or they disconnected) is kept for `authorizedOlderThanDays` after its last
+   * token: the app still holds that client_id and reconnects with it, and a pruned id
+   * leaves it stuck on "Unknown client". 0 keeps such clients for good.
+   *
    * `keepOrigins`: clients whose redirect URIs all point at these origins are kept
    * regardless of age, newest first and at most {@link REVIEW_KEEP_MAX}. Used while
    * a directory review is open — a directory app registers its client once and the
    * reviewer may authorize weeks later; a pruned client means the reviewer cannot
    * connect.
    */
-  pruneUnusedClients(olderThanDays: number, keepOrigins: ReadonlySet<string> = new Set()): number {
+  pruneUnusedClients(
+    olderThanDays: number,
+    keepOrigins: ReadonlySet<string> = new Set(),
+    authorizedOlderThanDays = 0,
+  ): number {
     if (olderThanDays <= 0) return 0;
     const cutoff = `-${Math.floor(olderThanDays)} days`;
+    // Never-authorized clients always qualify; once-authorized ones only past their own,
+    // longer window (or never, at 0). Bound as ?2 in both statements below.
+    const authorizedCutoff = authorizedOlderThanDays > 0 ? `-${Math.floor(authorizedOlderThanDays)} days` : null;
+    const pruneable = "(authorized_at IS NULL OR (?2 IS NOT NULL AND authorized_at < datetime('now', ?2)))";
     const candidates = this.db
       .prepare(
         `SELECT client_id, redirect_uris FROM oauth_clients
-         WHERE created_at < datetime('now', ?)
+         WHERE created_at < datetime('now', ?1)
+           AND ${pruneable}
            AND client_id NOT IN (SELECT client_id FROM oauth_tokens)
            AND client_id NOT IN (SELECT client_id FROM oauth_refresh_tokens)
            AND client_id NOT IN (SELECT client_id FROM oauth_codes)
          ORDER BY created_at DESC, rowid DESC`,
       )
-      .all(cutoff) as Array<{ client_id: string; redirect_uris: string }>;
+      .all(cutoff, authorizedCutoff) as Array<{ client_id: string; redirect_uris: string }>;
 
     // Kept: every redirect URI points at a kept origin (a real directory client registers
     // only its own callback; one chatgpt.com entry among others is not enough), newest
@@ -383,19 +456,20 @@ export class OAuthProvider {
     const del = this.db.prepare(
       `DELETE FROM oauth_clients
         WHERE client_id = ?1
+          AND ${pruneable}
           AND NOT EXISTS (SELECT 1 FROM oauth_tokens WHERE client_id = ?1)
           AND NOT EXISTS (SELECT 1 FROM oauth_refresh_tokens WHERE client_id = ?1)
           AND NOT EXISTS (SELECT 1 FROM oauth_codes WHERE client_id = ?1)`,
     );
     let deleted = 0;
     this.db.transaction(() => {
-      for (const c of doomed) deleted += del.run(c.client_id).changes;
+      for (const c of doomed) deleted += del.run(c.client_id, authorizedCutoff).changes;
     })();
 
     const kept = candidates.length - doomed.length;
     if (deleted > 0 || kept > 0) {
       logger.info(
-        `Pruned ${deleted} unused oauth_clients (older than ${olderThanDays}d, never authorized), kept ${kept} for open review`,
+        `Pruned ${deleted} unused oauth_clients (registered over ${olderThanDays}d ago, no token, ${authorizedOlderThanDays > 0 ? `never authorized or last token over ${authorizedOlderThanDays}d ago` : "never authorized"}), kept ${kept} for open review`,
         {
           component: "oauth",
           event: "oauth.clients.pruned",
@@ -774,6 +848,7 @@ export class OAuthProvider {
         "INSERT INTO oauth_refresh_tokens (refresh_token, client_id, user_id, expires_at, chain_id) VALUES (?, ?, ?, 0, ?)",
       )
       .run(hashToken(refreshToken), clientId, userId, chainId);
+    // oauth_clients.authorized_at is set by the oauth_tokens trigger (see initTables).
 
     logger.info(`OAuth token issued for ${logUser(userId)}`, {
       component: "oauth",
@@ -911,7 +986,11 @@ export class OAuthProvider {
     this.db.prepare("DELETE FROM browser_handoffs WHERE expires_at < ?").run(now);
     // Reap abandoned client registrations (DCR flood). Runs after token cleanup
     // so a client whose only tokens just expired becomes eligible immediately.
-    this.pruneUnusedClients(config.unusedClientTtlDays, opts.reviewOpen ? REVIEW_REDIRECT_ORIGINS : undefined);
+    this.pruneUnusedClients(
+      config.unusedClientTtlDays,
+      opts.reviewOpen ? REVIEW_REDIRECT_ORIGINS : undefined,
+      config.authorizedClientTtlDays,
+    );
   }
 
   /**

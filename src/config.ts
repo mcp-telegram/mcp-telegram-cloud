@@ -213,6 +213,12 @@ export const config = {
   maxOauthClients: intOr(process.env.MAX_OAUTH_CLIENTS, 5000),
   /** Prune oauth_clients with zero successful authorizations older than N days. 0 disables. */
   unusedClientTtlDays: intOr(process.env.UNUSED_CLIENT_TTL_DAYS, 30),
+  /**
+   * A client that authorized once and has no token left is pruned only this many days after
+   * its last token, not after UNUSED_CLIENT_TTL_DAYS: the user's app still holds its client_id
+   * and gets "Unknown client" on reconnect once the row is gone. 0 keeps such clients for good.
+   */
+  authorizedClientTtlDays: intOr(process.env.AUTHORIZED_CLIENT_TTL_DAYS, 365),
 
   /** Per-token rate-limit on /mcp: max requests per window per Bearer token. 0 disables. */
   mcpRateLimit: intOr(process.env.MCP_RATE_LIMIT, 240),

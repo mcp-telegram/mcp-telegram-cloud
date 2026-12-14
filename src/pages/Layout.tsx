@@ -9,11 +9,14 @@ interface LayoutProps {
   canonicalUrl?: string;
   children: Child;
   globalCss?: string;
+  /** Page language; omitted pages stay English. */
+  lang?: string;
+  dir?: "rtl" | "ltr";
 }
 
 export const Layout: FC<LayoutProps> = (props) => {
   return (
-    <html lang="en">
+    <html lang={props.lang ?? "en"} dir={props.dir}>
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

@@ -40,6 +40,11 @@ export const ja: Messages = {
     accountCheck: "どの Telegram アカウントかを現在確認できません。1分後にもう一度お試しください。",
     alreadyPrimary: "これはすでにメインのアカウントです（{account}）。別の Telegram アカウントでスキャンしてください。",
   },
+  unknownClient: {
+    title: "接続を設定し直してください",
+    body: "アプリは、このサーバーにもう存在しない登録情報でログインしようとしています。アプリで Telegram コネクタを削除してから追加し直し、QR コードでログインしてください。",
+    hint: "このページが繰り返し表示される場合は、アプリでこのサーバーの保存済みログイン情報を消去してから、もう一度接続してください。",
+  },
   settings: {
     title: "設定",
     subtitle: "接続を管理",

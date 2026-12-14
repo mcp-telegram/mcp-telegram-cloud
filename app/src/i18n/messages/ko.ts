@@ -39,6 +39,11 @@ export const ko: Messages = {
     accountCheck: "지금은 어떤 Telegram 계정인지 확인할 수 없습니다. 1분 후에 다시 시도하세요.",
     alreadyPrimary: "이미 기본 계정입니다({account}). 다른 Telegram 계정으로 스캔하세요.",
   },
+  unknownClient: {
+    title: "연결을 다시 설정하세요",
+    body: "앱이 이 서버에 더 이상 없는 등록 정보로 로그인하고 있습니다. 앱에서 Telegram 커넥터를 삭제한 뒤 다시 추가하고 QR 코드로 로그인하세요.",
+    hint: "이 페이지가 계속 나타나면 앱에서 이 서버에 저장된 로그인 정보를 지운 뒤 다시 연결하세요.",
+  },
   settings: {
     title: "설정",
     subtitle: "연결 관리",
