@@ -4,6 +4,7 @@ import { config } from "./config.js";
 import { hashToken, isHashedToken } from "./crypto.js";
 import { logger, logUser } from "./logger.js";
 import { redirectOrigin } from "./redirect-origin.js";
+import { matchRedirectUri } from "./redirect-uri-matcher.js";
 
 /** OAuth 2.0 Authorization Server for MCP (RFC 8414, RFC 7591, RFC 7636) */
 
@@ -84,6 +85,9 @@ export const REVIEW_REDIRECT_ORIGINS: ReadonlySet<string> = new Set([
  */
 export const REVIEW_KEEP_MAX = 500;
 
+/** A client_id as {@link OAuthProvider.registerClient} issues it: 16 random bytes, hex. */
+export const RECOVERABLE_CLIENT_ID = /^[0-9a-f]{32}$/;
+
 export interface OAuthConfig {
   issuer: string; // public base URL (e.g. "https://your-host.example")
   db: Database;
@@ -94,6 +98,8 @@ interface RegisteredClient {
   client_secret: string | null;
   redirect_uris: string;
   client_name: string;
+  /** Last time the client received a token pair; NULL if it never did. */
+  authorized_at: string | null;
 }
 
 interface AuthCode {
@@ -314,6 +320,41 @@ export class OAuthProvider {
   }
 
   /**
+   * Re-create a client row that the app still holds but this server lost: before v2.68.17
+   * the hourly prune deleted clients whose user's tokens were all revoked, and MCP apps
+   * keep their client_id and never register again. Only an id in the shape this server
+   * issues ({@link RECOVERABLE_CLIENT_ID}) and only when no such row exists: an existing
+   * client is never changed. The row gets the one redirect URI of the request, so it is no
+   * more than what open registration (RFC 7591) hands anyone, with an id of their choice.
+   * The caller applies the registration limits. Returns the row, or undefined if refused.
+   *
+   * Refused while any token, refresh token or code still names the id: hasGrant() trusts
+   * the redirect URIs of the clients a user holds tokens for, so a row re-created with
+   * another URI would inherit that trust. Someone who learns a lost id (it is in the URL
+   * the app opens) can claim it first with their own URI; the real app then gets "Invalid
+   * redirect_uri" instead of "Unknown client" and nothing else.
+   */
+  recoverClient(clientId: string, redirectUri: string): RegisteredClient | undefined {
+    if (!RECOVERABLE_CLIENT_ID.test(clientId)) return undefined;
+    const inserted = this.db
+      .prepare(
+        `INSERT OR IGNORE INTO oauth_clients (client_id, client_secret, redirect_uris, client_name)
+         SELECT ?1, NULL, ?2, ''
+          WHERE NOT EXISTS (SELECT 1 FROM oauth_tokens WHERE client_id = ?1)
+            AND NOT EXISTS (SELECT 1 FROM oauth_refresh_tokens WHERE client_id = ?1)
+            AND NOT EXISTS (SELECT 1 FROM oauth_codes WHERE client_id = ?1)`,
+      )
+      .run(clientId, JSON.stringify([redirectUri])).changes;
+    if (inserted === 0) return undefined;
+    logger.info("OAuth client recovered", {
+      component: "oauth",
+      event: "oauth.client.recovered",
+      clientId,
+    });
+    return this.getClient(clientId);
+  }
+
+  /**
    * Remember that `userId` knowingly connected this callback destination.
    * Called from the explicit-approval route and from every token issue, so the
    * table self-populates for active users instead of needing a data migration.
@@ -450,12 +491,14 @@ export class OAuthProvider {
       return !keep;
     });
     // Re-checked at delete time: during a start-first rollout another container shares this
-    // database and may hand a candidate its first code between the SELECT and here.
+    // database and may hand a candidate its first code between the SELECT and here, or
+    // delete it and re-create it fresh through recoverClient (hence the age, too).
     // Indexed point probes, not NOT IN: those rebuild the whole token sets per row and took
     // ~33 s for 5000 stale clients, blocking the event loop inside the write transaction.
     const del = this.db.prepare(
       `DELETE FROM oauth_clients
         WHERE client_id = ?1
+          AND created_at < datetime('now', ?3)
           AND ${pruneable}
           AND NOT EXISTS (SELECT 1 FROM oauth_tokens WHERE client_id = ?1)
           AND NOT EXISTS (SELECT 1 FROM oauth_refresh_tokens WHERE client_id = ?1)
@@ -463,7 +506,7 @@ export class OAuthProvider {
     );
     let deleted = 0;
     this.db.transaction(() => {
-      for (const c of doomed) deleted += del.run(c.client_id, authorizedCutoff).changes;
+      for (const c of doomed) deleted += del.run(c.client_id, authorizedCutoff, cutoff).changes;
     })();
 
     const kept = candidates.length - doomed.length;
@@ -571,35 +614,56 @@ export class OAuthProvider {
   }): { access_token: string; token_type: string; expires_in: number; refresh_token: string } | null {
     // A value already in stored form is a row copied out of the database, not a code.
     if (isHashedToken(params.code)) return null;
-    // Dual-read: hashed row (current) or legacy plaintext. Client sends the plaintext code.
-    const row = this.db
-      .prepare("SELECT * FROM oauth_codes WHERE code = ? OR code = ?")
-      .get(hashToken(params.code), params.code) as AuthCode | undefined;
-
-    if (!row) return null;
-
-    // Delete used code (one-time use) — by the value actually stored.
-    this.db.prepare("DELETE FROM oauth_codes WHERE code = ?").run(row.code);
-
-    // Check expiry
-    if (row.expires_at < Math.floor(Date.now() / 1000)) return null;
-
-    // Check client_id
-    if (row.client_id !== params.clientId) return null;
-
-    // Check redirect_uri
-    if (row.redirect_uri !== params.redirectUri) return null;
-
-    // Verify PKCE
-    if (!this.verifyPKCE(params.codeVerifier, row.code_challenge, row.code_challenge_method)) {
+    // An unknown or spent code is answered from a read, without the write lock below: while
+    // another container holds that lock it would fail with SQLITE_BUSY instead.
+    if (
+      !this.db.prepare("SELECT 1 FROM oauth_codes WHERE code = ? OR code = ?").get(hashToken(params.code), params.code)
+    ) {
       return null;
     }
+    // One write transaction from reading the code to issuing the pair: with the code gone and
+    // no token yet, a client without an earlier authorization has nothing that keeps the prune
+    // of another container (start-first rollout) from deleting it in between. IMMEDIATE takes
+    // the write lock before the read. A refused code is still consumed: the transaction
+    // commits whatever the outcome, only a throw rolls it back.
+    return this.db
+      .transaction(() => {
+        // Dual-read: hashed row (current) or legacy plaintext. Client sends the plaintext code.
+        const row = this.db
+          .prepare("SELECT * FROM oauth_codes WHERE code = ? OR code = ?")
+          .get(hashToken(params.code), params.code) as AuthCode | undefined;
 
-    // The user completed a full authorization for this destination \u2014 record it so
-    // the next visit takes the silent fast path instead of a confirmation screen.
-    this.recordGrantForRedirect(row.user_id, row.redirect_uri);
+        if (!row) return null;
 
-    return this.issueTokenPair(row.client_id, row.user_id, randomBytes(16).toString("hex"));
+        // Delete used code (one-time use) — by the value actually stored.
+        this.db.prepare("DELETE FROM oauth_codes WHERE code = ?").run(row.code);
+
+        // Check expiry
+        if (row.expires_at < Math.floor(Date.now() / 1000)) return null;
+
+        // Check client_id
+        if (row.client_id !== params.clientId) return null;
+
+        // Check redirect_uri
+        if (row.redirect_uri !== params.redirectUri) return null;
+
+        // Verify PKCE
+        if (!this.verifyPKCE(params.codeVerifier, row.code_challenge, row.code_challenge_method)) {
+          return null;
+        }
+
+        // Never mint tokens for a client row that is gone, nor for one that no longer accepts
+        // the destination the user approved (a row re-created with another redirect URI).
+        const client = this.getClient(row.client_id);
+        if (!client || !matchRedirectUri(parsedUris(client.redirect_uris), row.redirect_uri)) return null;
+
+        // The user completed a full authorization for this destination \u2014 record it so
+        // the next visit takes the silent fast path instead of a confirmation screen.
+        this.recordGrantForRedirect(row.user_id, row.redirect_uri);
+
+        return this.issueTokenPair(row.client_id, row.user_id, randomBytes(16).toString("hex"));
+      })
+      .immediate();
   }
 
   /**
