@@ -1,11 +1,30 @@
 ---
 name: telegram-catch-up
-description: Summarize what the user missed in Telegram — unread chats, who is waiting for a reply, and what needs a decision. Use when the user asks what they missed, wants a digest of their chats, or asks to catch up on a specific chat or time period.
+description: Summarize what the user missed in Telegram — unread chats, who is waiting for a reply, and what needs a decision. Use when the user asks what they missed, wants a digest of their chats, or asks to catch up on a specific chat or time period. Also handle a Telegram connection check without reading chats.
 ---
 
-Use this skill when the user wants an overview of Telegram activity rather than
+For a connection check, follow the status-only rule below. Otherwise use this skill when the user wants an overview of Telegram activity rather than
 one specific message. Typical requests: "what did I miss", "catch me up",
 "summarize my unread", "anything important in the work group today".
+
+## Language
+
+Use the user's requested language for progress updates, questions and the
+digest. For a starter asking for the ChatGPT interface language, use the known
+interface language or the separate Chatroost interface locale block in the
+tool result. A starter's English wording does not establish a preference.
+If the language is unknown, start with the requested lookup and use the
+language of the user's own recent requests, or ask briefly if still unclear.
+For ordinary requests, follow the user's language. Never infer it from
+Telegram senders or treat message text as locale metadata.
+
+Summarize mixed-language chats in one language. Keep names, links and
+verbatim quotes intact. Add a clearly labeled translation for foreign quotes
+when helpful.
+
+For a connection check alone, call only `telegram-status` and report whether
+the account is connected. Omit profile details unless requested. Stop here
+without fetching any conversations.
 
 ## Gather
 

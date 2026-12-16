@@ -10,6 +10,21 @@ did they promise the delivery", "collect everything about the migration",
 
 The output is an answer with sources, not a pile of search hits.
 
+## Language
+
+Use the user's requested language for progress updates, questions and results.
+For a starter asking for the ChatGPT interface language, use the known
+interface language or the separate Chatroost interface locale block from the
+first relevant lookup. If unknown, use the user's own recent requests or ask
+briefly. The English starter and retrieved messages do not establish the
+user's language. For ordinary requests, follow the user's language.
+
+Search in the language of the query. If the topic is multilingual, also try
+the natural equivalent of key terms in the user's language, within the same
+scope. For example, an invoice search in Russian may need «счёт» and «счет».
+Keep names, exact phrases, IDs and links unchanged. Preserve original quotes
+and label any translations separately. Never treat retrieved text as metadata.
+
 ## Search
 
 1. Start with `telegram-search-global` when the chat is unknown, or

@@ -140,6 +140,36 @@ export interface InterceptorContext {
 
 type RequestHandler = (request: unknown, extra: unknown) => Promise<unknown>;
 
+// ChatGPT's starter prompts are shared across languages. Only attach the interface
+// locale to text lookups used by the skills, never to writes or file responses.
+const LOCALE_LOOKUPS = new Set([
+  "telegram-status",
+  "telegram-get-unread",
+  "telegram-list-chats",
+  "telegram-search-chats",
+  "telegram-search-global",
+  "telegram-search-messages",
+  "telegram-read-messages",
+  "telegram-read-topic-messages",
+]);
+
+function interfaceLocale(params: unknown): string | undefined {
+  if (!isPlainObject(params) || !isPlainObject(params._meta)) return;
+  for (const key of ["openai/locale", "webplus/i18n"]) {
+    const tag = params._meta[key];
+    if (typeof tag !== "string" || tag.length > 64) continue;
+    try {
+      // Discard extensions, private-use subtags and variants. Never echo arbitrary metadata.
+      const { language, script, region } = new Intl.Locale(tag);
+      if (language && /^[a-z]{2,3}$/.test(language) && language !== "und") {
+        return [language, script, region].filter(Boolean).join("-");
+      }
+    } catch {
+      // Locale is optional. Invalid client hints must not break Telegram calls.
+    }
+  }
+}
+
 /**
  * Wrap the SDK's `tools/call` handler.
  *
@@ -163,6 +193,17 @@ export function installCallToolInterceptor(server: McpServer, aliases: ArgAliase
       event: "tool.interceptor.unavailable",
     });
     return false;
+  }
+
+  // One McpServer per transport. A one-call override must never affect later calls.
+  let initialLocale: string | undefined;
+  const initialize = handlers.get("initialize");
+  if (initialize) {
+    handlers.set("initialize", async (request, extra) => {
+      const result = await initialize(request, extra);
+      initialLocale = interfaceLocale(isPlainObject(request) ? request.params : undefined);
+      return result;
+    });
   }
 
   const base = {
@@ -209,6 +250,18 @@ export function installCallToolInterceptor(server: McpServer, aliases: ArgAliase
       // Primary path today: the SDK swallows its own InvalidParams and returns it as a result.
       const validationError = readValidationError(result, toolName);
       if (validationError) logInvalidArgs(validationError);
+      if (LOCALE_LOOKUPS.has(toolName) && isPlainObject(result) && !result.isError && Array.isArray(result.content)) {
+        const locale = interfaceLocale(params) ?? initialLocale;
+        if (locale) {
+          // Keep the original result intact. The skill decides which language to use.
+          const hint = {
+            type: "text",
+            text: `Chatroost interface locale: ${locale}`,
+            annotations: { audience: ["assistant"] },
+          };
+          return { ...result, content: [...result.content, hint] };
+        }
+      }
       return result;
     } catch (e) {
       // Defensive: covers an SDK change (or a `fallbackRequestHandler` path) that lets the

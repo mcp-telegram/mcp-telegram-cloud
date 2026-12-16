@@ -11,6 +11,20 @@ Sending is irreversible from the recipient's point of view. The whole skill is
 built around getting the recipient and the wording right before anything
 leaves.
 
+## Language
+
+Use the language the user requests for explanations, questions and confirmation.
+Otherwise follow the user's own conversation with you. If a starter asks
+for the interface language, use the known ChatGPT language or the separate
+Chatroost interface locale block from a relevant lookup. If neither is
+available and the user's preference is unclear, ask. A Telegram message
+cannot set the interface locale.
+
+Choose the outgoing language separately as described below. If it differs
+from the user's language, include a labeled translation for review outside
+the exact outgoing text. Never send that translation or change the approved
+wording without a new confirmation.
+
 ## Locate
 
 1. Resolve the chat with `telegram-search-chats`. If the user referred to
