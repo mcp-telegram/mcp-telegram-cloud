@@ -6,7 +6,6 @@ import { SiClaude } from "react-icons/si";
 import {
   TbBook,
   TbBrandGithub,
-  TbBrandOpenai,
   TbChartBar,
   TbChartPie,
   TbClipboardList,
@@ -21,13 +20,14 @@ import {
   TbUsers,
   TbZoom,
 } from "react-icons/tb";
+import { ChatGPTInstallLink } from "@/components/ChatGPTInstallLink";
 import { GuideLinks } from "@/components/guides/GuideLinks";
 import { ChatDemo } from "@/components/landing/ChatDemo";
 import { FaqAccordion, type FaqEntry } from "@/components/landing/FaqAccordion";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Link } from "@/i18n/navigation";
-import { accountUrls, config, usageLimits } from "@/lib/config";
+import { accountUrls, chatgptPluginUrl, config, usageLimits } from "@/lib/config";
 import { canonicalForLocale, languageAlternates, socialMetadata, socialTitle } from "@/lib/seo";
 import s from "../landing.module.css";
 
@@ -135,11 +135,7 @@ function HomePageContent() {
     { question: tFaq("multiAccountQ"), answer: tFaq("multiAccountA") },
     {
       question: tFaq("chatgptQ"),
-      answer: (
-        <>
-          {tFaq("chatgptAStart")} <code className={s.faqCode}>{mcpUrl}</code> {tFaq("chatgptAEnd")}
-        </>
-      ),
+      answer: tFaq.rich("chatgptA", { plugin: (name) => <a href={chatgptPluginUrl}>{name}</a> }),
     },
     {
       question: tFaq("openSourceQ"),
@@ -162,7 +158,7 @@ function HomePageContent() {
       [tFaq("protocolQ"), tFaq("protocolA")],
       [tFaq("disconnectQ"), tFaq("disconnectA")],
       [tFaq("multiAccountQ"), tFaq("multiAccountA")],
-      [tFaq("chatgptQ"), `${tFaq("chatgptAStart")} ${mcpUrl} ${tFaq("chatgptAEnd")}`],
+      [tFaq("chatgptQ"), tFaq.markup("chatgptA", { plugin: (name) => name })],
       [tFaq("openSourceQ"), `${tFaq("openSourceAStart")} ${repoLabel}${tFaq("openSourceAEnd")}`],
       [tFaq("freeQ"), tFaq("freeA", limits)],
     ].map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })),
@@ -193,16 +189,16 @@ function HomePageContent() {
             <p className={s.heroSubtitle}>{tHero("subtitle")}</p>
 
             <div className={s.ctaRow}>
-              <Link className={s.ctaPrimary} href="/docs/quickstart/chatgpt">
-                <TbBrandOpenai size={20} aria-hidden />
-                {tQuick("tabChatGPTTitle")}
-              </Link>
+              <ChatGPTInstallLink className={s.ctaPrimary} />
               <Link className={s.ctaSecondary} href="/docs/quickstart/claude">
                 <SiClaude size={19} aria-hidden />
                 {tQuick("tabClaudeTitle")}
               </Link>
             </div>
 
+            <Link className={s.setupLink} href="/docs/quickstart/chatgpt">
+              {tQuick("tabChatGPTCta")}
+            </Link>
             <div className={s.clientChips}>
               <span className={s.clientChip}>Cursor</span>
               <span className={s.clientChip}>Hermes CLI</span>

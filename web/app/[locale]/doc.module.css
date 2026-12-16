@@ -70,6 +70,38 @@
   overflow-wrap: anywhere;
 }
 
+.installButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  margin: 6px 0 18px;
+  padding: 13px 20px;
+  border-radius: 14px;
+  background: var(--tg-button);
+  color: var(--tg-button-text);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.installButton:hover {
+  box-shadow: var(--tg-button-shadow);
+}
+
+.manual {
+  margin-top: 24px;
+  padding: 16px 18px;
+  border: 1px solid var(--tg-outline);
+  border-radius: 14px;
+}
+
+.manual summary {
+  cursor: pointer;
+  color: var(--tg-link);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 /* Callout note — bulb/lock/clock icon + body. */
 .note {
   display: flex;

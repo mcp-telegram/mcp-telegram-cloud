@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiClaude } from "react-icons/si";
 import { TbBook, TbBrandOpenai, TbBulb, TbIdBadge2, TbPaperclip } from "react-icons/tb";
+import { ChatGPTInstallLink } from "@/components/ChatGPTInstallLink";
 import { PlatformTabs } from "@/components/docs/PlatformTabs";
 import { GuideLinks } from "@/components/guides/GuideLinks";
 import { Link } from "@/i18n/navigation";
@@ -70,6 +71,7 @@ function Body() {
       />
 
       <div className={s.guideLinks}>
+        <ChatGPTInstallLink />
         <Link href="/docs/access-model">{tFooter("accessModel")}</Link>
         <Link href="/examples">{tExamples("ctaSeeAll")}</Link>
       </div>

@@ -7,7 +7,7 @@
 Search your existing Telegram messages, check which deadline you confirmed,
 or draft a reply. Connect your personal account by QR code without creating a bot.
 
-**[Connect Telegram to ChatGPT](https://mcp-telegram.com/docs/quickstart/chatgpt?utm_source=github&utm_medium=readme&utm_campaign=find_deadline&utm_content=cloud_chatgpt)** · **[Connect Telegram to Claude](https://mcp-telegram.com/docs/quickstart/claude?utm_source=github&utm_medium=readme&utm_campaign=find_deadline&utm_content=cloud_claude)** · [Watch the Windows setup from 3:03](https://www.youtube.com/watch?v=IAyP2NJ9Jp8&t=183s)
+**[Install Chatroost in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6ac8a2e1dc6c8191b02371ae59537f48)** · [ChatGPT guide](https://mcp-telegram.com/docs/quickstart/chatgpt?utm_source=github&utm_medium=readme&utm_campaign=find_deadline&utm_content=cloud_chatgpt) · [Claude setup](https://mcp-telegram.com/docs/quickstart/claude?utm_source=github&utm_medium=readme&utm_campaign=find_deadline&utm_content=cloud_claude) · [Manual setup on Windows](https://www.youtube.com/watch?v=IAyP2NJ9Jp8&t=183s)
 
 For your own deployment, [self-host this multi-user server](#quick-start-self-hosted)
 or [run the single-user CLI locally](https://github.com/mcp-telegram/mcp-telegram#quick-start).
@@ -25,13 +25,12 @@ or [run the single-user CLI locally](https://github.com/mcp-telegram/mcp-telegra
 
 ## Quick start (hosted)
 
-1. On your computer, add a custom MCP server in ChatGPT or a custom connector in Claude.
-2. Enter `https://mcp.mcp-telegram.com/mcp` as the server URL. Choose OAuth if prompted.
-3. Review [how Chatroost accesses Telegram](https://mcp-telegram.com/docs/access-model).
-   The connector can read and send messages across your account. Asking about one chat
-   does not limit the connection to that chat.
-4. Click **Connect**. On your phone, open **Telegram → Settings → Devices → Link Desktop Device**
-   and scan the QR code on your computer.
+1. In ChatGPT, open [Chatroost](https://chatgpt.com/plugins/plugin_asdk_app_6ac8a2e1dc6c8191b02371ae59537f48) and select **Install plugin** if shown.
+   In Claude or a custom MCP client, add `https://mcp.mcp-telegram.com/mcp` with OAuth.
+2. Review [how Chatroost accesses Telegram](https://mcp-telegram.com/docs/access-model). The connection can read and send messages across your account, even if your request mentions just one chat.
+3. Select **Connect**. On your phone, open **Telegram → Settings → Devices → Link Desktop Device**
+   and scan the QR code on the Chatroost sign-in page.
+4. Select Chatroost in ChatGPT and ask “Check my Telegram connection without opening any chats.”
 
 Try this with a project name from your own notes, or [browse 12 example prompts](https://mcp-telegram.com/examples).
 

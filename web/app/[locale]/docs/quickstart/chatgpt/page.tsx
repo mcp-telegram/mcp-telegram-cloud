@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { useLocale, useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { TbInfoCircle } from "react-icons/tb";
+import { ChatGPTInstallLink } from "@/components/ChatGPTInstallLink";
 import { CopyableUrl } from "@/components/docs/CopyableUrl";
 import { StepCard, Stepper } from "@/components/docs/StepCard";
 import { Troubleshooting } from "@/components/docs/Troubleshooting";
 import { VideoEmbed } from "@/components/docs/VideoEmbed";
 import { Link } from "@/i18n/navigation";
-import { config } from "@/lib/config";
+import { chatgptPluginUrl, config } from "@/lib/config";
 import { canonicalForLocale, languageAlternates, socialMetadata, socialTitle } from "@/lib/seo";
 import s from "../../../doc.module.css";
 
@@ -16,7 +16,6 @@ type PageProps = { params: Promise<{ locale: string }> };
 const PATH = "/docs/quickstart/chatgpt";
 // Real ChatGPT screenshots (English UI, shared by all locales).
 const IMG = "/docs/chatgpt";
-const STEPS = [1, 2, 3, 4, 5] as const;
 // Desktop app path: verified in the ChatGPT app for Windows, no screenshots yet.
 const DESKTOP_STEPS = [1, 2, 3, 4, 5] as const;
 // Desktop app walkthrough on YouTube (English audio). The cover is self-hosted
@@ -34,15 +33,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return {
     title: t("chatgptMetaTitle"),
-    description: t("chatgptMetaDescription"),
+    description: t("chatgptIntro"),
     alternates: { canonical, languages: languageAlternates(PATH) },
     openGraph: {
       url: canonical,
       title: socialTitle(t("chatgptMetaTitle")),
-      description: t("chatgptMetaDescription"),
+      description: t("chatgptIntro"),
       images: social.openGraph.images,
     },
-    twitter: { ...social.twitter, title: socialTitle(t("chatgptMetaTitle")), description: t("chatgptMetaDescription") },
+    twitter: { ...social.twitter, title: socialTitle(t("chatgptMetaTitle")), description: t("chatgptIntro") },
   };
 }
 
@@ -58,18 +57,21 @@ function Body() {
   const tFooter = useTranslations("footer");
   const locale = useLocale();
   const mcpUrl = `${config.mcpBaseUrl}/mcp`;
+  const steps = [
+    { name: t("chatgptStep3Title"), text: t("chatgptStep3Desc"), url: chatgptPluginUrl },
+    { name: t("chatgptStep4Title"), text: `${t("chatgptStep4Desc")} ${t("chatgptQrSafety")}` },
+    { name: t("chatgptStep5Title"), text: t("chatgptStep5Desc") },
+  ] as const;
 
   const howTo = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "HowTo",
     name: t("chatgptHeading"),
     description: t("chatgptIntro"),
-    totalTime: "PT1M",
-    step: STEPS.map((n) => ({
+    step: steps.map((step, index) => ({
       "@type": "HowToStep",
-      position: n,
-      name: t(`chatgptStep${n}Title` as "chatgptStep1Title"),
-      text: t(`chatgptStep${n}Desc` as "chatgptStep2Desc", { url: mcpUrl }),
+      position: index + 1,
+      ...step,
     })),
   }).replace(/</g, "\\u003c");
 
@@ -97,7 +99,8 @@ function Body() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: video }} />
 
       <h1 className={s.h1}>{t("chatgptHeading")}</h1>
-      <p className={s.lead}>{t("chatgptIntro")}</p>
+      <p className={s.desc}>{t("chatgptIntro")}</p>
+      <ChatGPTInstallLink className={s.installButton} />
       <div className={s.guideLinks}>
         <a href="#desktop">{t("chatgptDesktopHeading")}</a>
         <Link href="/docs/access-model">{tFooter("accessModel")}</Link>
@@ -105,46 +108,62 @@ function Body() {
       </div>
 
       <Stepper>
-        <StepCard
-          num={1}
-          title={t("chatgptStep1Title")}
-          description={t("chatgptStep1Desc")}
-          image={`${IMG}/01-plugins-add.webp`}
-          imageWidth={445}
-          imageHeight={260}
-          imageAlt={t("chatgptStep1ImageAlt")}
-        />
-        <StepCard
-          num={2}
-          title={t("chatgptStep2Title")}
-          description={t("chatgptStep2Desc", { url: mcpUrl })}
-          image={`${IMG}/02-form.webp`}
-          imageWidth={450}
-          imageHeight={570}
-          imageAlt={t("chatgptStep2ImageAlt")}
-        >
-          <CopyableUrl url={mcpUrl} label={t("urlLabel")} copyLabel={t("copyLabel")} copiedLabel={t("copiedLabel")} />
+        <StepCard num={1} title={steps[0].name} description={steps[0].text}>
+          <p className={s.desc}>{t("needAccount")}</p>
         </StepCard>
         <StepCard
-          num={3}
-          title={t("chatgptStep3Title")}
-          description={t("chatgptStep3Desc")}
-          image={`${IMG}/03-connect.webp`}
-          imageWidth={280}
-          imageHeight={476}
-          imageAlt={t("chatgptStep3ImageAlt")}
-        />
-        <StepCard
-          num={4}
-          title={t("chatgptStep4Title")}
-          description={t("chatgptStep4Desc")}
+          num={2}
+          title={steps[1].name}
+          description={steps[1].text}
           image={`${IMG}/04-qr.webp`}
           imageWidth={320}
           imageHeight={353}
           imageAlt={t("chatgptStep4ImageAlt")}
         />
-        <StepCard num={5} title={t("chatgptStep5Title")} description={t("chatgptStep5Desc")} />
+        <StepCard num={3} title={steps[2].name} description={steps[2].text} />
       </Stepper>
+      <h2 className={s.h2}>{t("chatgptTroubleshootHeading")}</h2>
+      <Troubleshooting
+        items={[
+          { title: t("chatgptTroubleshootAppTitle"), body: t("chatgptTroubleshootAppDesc") },
+          { title: t("chatgptTroubleshootDoubleQRTitle"), body: t("chatgptTroubleshootDoubleQRDesc") },
+        ]}
+      />
+
+      <details className={s.manual} id="manual">
+        <summary>{t("chatgptManual")}</summary>
+        <Stepper>
+          <StepCard
+            num={1}
+            title={t("chatgptStep1Title")}
+            description={t("chatgptStep1Desc")}
+            image={`${IMG}/01-plugins-add.webp`}
+            imageWidth={445}
+            imageHeight={260}
+            imageAlt={t("chatgptStep1ImageAlt")}
+          />
+          <StepCard
+            num={2}
+            title={t("chatgptStep2Title")}
+            description={t("chatgptStep2Desc", { url: mcpUrl })}
+            image={`${IMG}/02-form.webp`}
+            imageWidth={450}
+            imageHeight={570}
+            imageAlt={t("chatgptStep2ImageAlt")}
+          >
+            <CopyableUrl url={mcpUrl} label={t("urlLabel")} copyLabel={t("copyLabel")} copiedLabel={t("copiedLabel")} />
+          </StepCard>
+          <StepCard num={3} title={t("chatgptStep3Title")} description={t("chatgptStep4Desc")} />
+        </Stepper>
+        <Troubleshooting
+          items={[
+            {
+              title: t("chatgptTroubleshootWrongUrlTitle"),
+              body: t("chatgptTroubleshootWrongUrlDesc", { url: mcpUrl }),
+            },
+          ]}
+        />
+      </details>
 
       <h2 id="desktop" className={s.h2}>
         {t("chatgptDesktopHeading")}
@@ -176,36 +195,6 @@ function Body() {
           </StepCard>
         ))}
       </Stepper>
-
-      <div className={s.note}>
-        <TbInfoCircle size={19} color="var(--tg-link)" className={s.noteIcon} aria-hidden />
-        <span>
-          <span className={s.noteTitle}>{t("chatgptLegacyHeading")}</span>
-          {t("chatgptLegacyDesc")}
-        </span>
-      </div>
-
-      <h2 className={s.h2}>{t("chatgptTroubleshootHeading")}</h2>
-      <Troubleshooting
-        items={[
-          {
-            title: t("chatgptTroubleshootWrongUrlTitle"),
-            body: t("chatgptTroubleshootWrongUrlDesc", { url: mcpUrl }),
-          },
-          {
-            title: t("chatgptTroubleshootDoubleQRTitle"),
-            body: t("chatgptTroubleshootDoubleQRDesc"),
-          },
-          {
-            title: t("chatgptTroubleshootLinkNotFoundTitle"),
-            body: t("chatgptTroubleshootLinkNotFoundDesc"),
-          },
-          {
-            title: t("chatgptTroubleshootAppTitle"),
-            body: t("chatgptTroubleshootAppDesc"),
-          },
-        ]}
-      />
     </main>
   );
 }

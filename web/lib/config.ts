@@ -33,6 +33,8 @@ const DEFAULT_ISSUER = "https://mcp-telegram.com";
 // canonical/SEO; only the connect URL shown to users points at the backend.
 const DEFAULT_MCP_BASE_URL = DEFAULT_ISSUER;
 
+export const chatgptPluginUrl = "https://chatgpt.com/plugins/plugin_asdk_app_6ac8a2e1dc6c8191b02371ae59537f48";
+
 const sourceRepoUrl = httpUrl(
   "SOURCE_REPO_URL",
   optional(process.env.SOURCE_REPO_URL, DEFAULT_SOURCE_REPO_URL),
