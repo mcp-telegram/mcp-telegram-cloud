@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ChatGPTInstallLink } from "@/components/ChatGPTInstallLink";
 import { Comparison, SearchGuide, VoiceGuide } from "@/components/guides/Articles";
 import { catalog } from "@/components/guides/catalog";
 import { GuideLinks } from "@/components/guides/GuideLinks";
@@ -77,6 +78,7 @@ export default async function GuidePage(props: Props) {
         <section className={s.setup}>
           <h2>{locale === "ru" ? "Подключить Telegram через Chatroost" : "Connect Telegram with Chatroost"}</h2>
           <div className={docs.guideLinks}>
+            <ChatGPTInstallLink />
             <Link href="/docs/quickstart/chatgpt">{t("tabChatGPTCta")}</Link>
             <Link href="/docs/quickstart/claude">{t("tabClaudeCta")}</Link>
             <Link href="/docs/access-model">{footer("accessModel")}</Link>

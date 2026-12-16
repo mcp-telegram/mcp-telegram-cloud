@@ -550,13 +550,14 @@ a.clientChip:hover {
   color: var(--tg-link);
 }
 
-.faqCode {
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: var(--tg-code-bg);
+.setupLink {
+  display: inline-block;
+  margin-top: 14px;
   color: var(--tg-link);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13.5px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ── Closing CTA ──────────────────────────────────────────────── */

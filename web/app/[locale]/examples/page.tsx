@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ChatGPTInstallLink } from "@/components/ChatGPTInstallLink";
 import { type ExampleItem, FilterableExamples } from "@/components/examples/FilterableExamples";
 import { GuideLinks } from "@/components/guides/GuideLinks";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -88,7 +89,8 @@ function Body() {
         <h1 className={s.h1}>{t("heading")}</h1>
         <p className={s.lead}>{t("subheading")}</p>
         <div className={s.guideLinks}>
-          <Link href="/docs/quickstart/chatgpt">{tQuick("chatgptHeading")}</Link>
+          <ChatGPTInstallLink />
+          <Link href="/docs/quickstart/chatgpt">{tQuick("tabChatGPTCta")}</Link>
           <Link href="/docs/quickstart/claude">{tQuick("claudeHeading")}</Link>
         </div>
 
