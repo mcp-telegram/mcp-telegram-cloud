@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiClaude } from "react-icons/si";
 import { TbBook, TbBrandOpenai, TbBulb, TbIdBadge2, TbPaperclip } from "react-icons/tb";
 import { PlatformTabs } from "@/components/docs/PlatformTabs";
+import { GuideLinks } from "@/components/guides/GuideLinks";
 import { Link } from "@/i18n/navigation";
 import { canonicalForLocale, languageAlternates, socialMetadata, socialTitle } from "@/lib/seo";
 import s from "../../doc.module.css";
@@ -39,6 +40,8 @@ export default async function QuickstartOverviewPage({ params }: PageProps) {
 function Body() {
   const t = useTranslations("quickstart");
   const tDiscover = useTranslations("featureGuides.discover");
+  const tFooter = useTranslations("footer");
+  const tExamples = useTranslations("examples");
 
   return (
     <main className={s.container}>
@@ -65,6 +68,11 @@ function Body() {
           },
         ]}
       />
+
+      <div className={s.guideLinks}>
+        <Link href="/docs/access-model">{tFooter("accessModel")}</Link>
+        <Link href="/examples">{tExamples("ctaSeeAll")}</Link>
+      </div>
 
       <p className={s.note}>
         <TbBulb size={19} color="var(--tg-orange)" className={s.noteIcon} aria-hidden />
@@ -106,6 +114,7 @@ function Body() {
           },
         ]}
       />
+      <GuideLinks />
     </main>
   );
 }

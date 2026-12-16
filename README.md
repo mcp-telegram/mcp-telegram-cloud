@@ -3,14 +3,14 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Hosted](https://img.shields.io/badge/hosted-mcp--telegram.com-2AABEE)](https://mcp-telegram.com)
 
-Open source MCP server that connects a Telegram account to AI assistants
-(Claude.ai, ChatGPT) over OAuth + QR login. Hosted free at
-[mcp-telegram.com](https://mcp-telegram.com), or self-host on your own
-infrastructure.
+**Chatroost** is a free, open-source Telegram MCP server for ChatGPT and Claude.
+Search your existing Telegram messages, check which deadline you confirmed,
+or draft a reply. Connect your personal account by QR code without creating a bot.
 
-This is the **cloud / multi-user** flavour. For the single-user CLI
-(stdio transport, full read+write, all MTProto tools), use the upstream
-[`@overpod/mcp-telegram`](https://github.com/mcp-telegram/mcp-telegram).
+**[Connect Telegram to ChatGPT](https://mcp-telegram.com/docs/quickstart/chatgpt?utm_source=github&utm_medium=readme&utm_campaign=find_deadline&utm_content=cloud_chatgpt)** · **[Connect Telegram to Claude](https://mcp-telegram.com/docs/quickstart/claude?utm_source=github&utm_medium=readme&utm_campaign=find_deadline&utm_content=cloud_claude)** · [Watch the Windows setup from 3:03](https://www.youtube.com/watch?v=IAyP2NJ9Jp8&t=183s)
+
+For your own deployment, [self-host this multi-user server](#quick-start-self-hosted)
+or [run the single-user CLI locally](https://github.com/mcp-telegram/mcp-telegram#quick-start).
 
 ## What it does
 
@@ -25,19 +25,20 @@ This is the **cloud / multi-user** flavour. For the single-user CLI
 
 ## Quick start (hosted)
 
-1. Open Claude.ai → Settings → Connectors → **Add custom connector**.
-2. Server URL: `https://mcp.mcp-telegram.com/mcp`.
-3. Click Connect. You will be redirected to scan a QR code with
-   Telegram (Settings → Devices → Link Desktop Device).
-4. Done. Ask Claude to read your unread messages, search chats, etc.
+1. On your computer, add a custom MCP server in ChatGPT or a custom connector in Claude.
+2. Enter `https://mcp.mcp-telegram.com/mcp` as the server URL. Choose OAuth if prompted.
+3. Review [how Chatroost accesses Telegram](https://mcp-telegram.com/docs/access-model).
+   The connector can read and send messages across your account. Asking about one chat
+   does not limit the connection to that chat.
+4. Click **Connect**. On your phone, open **Telegram → Settings → Devices → Link Desktop Device**
+   and scan the QR code on your computer.
 
-ChatGPT: follow the [ChatGPT guide](https://mcp-telegram.com/docs/quickstart/chatgpt)
-or watch the [video walkthrough for the ChatGPT desktop app](https://youtu.be/IAyP2NJ9Jp8)
-(Windows, free plan, 5:34, subtitles in 9 languages).
+Try this with a project name from your own notes, or [browse 12 example prompts](https://mcp-telegram.com/examples).
 
-Directory listings for Claude and ChatGPT (as **Chatroost**) are in
-progress. Until then, add `https://mcp.mcp-telegram.com/mcp` manually as a
-custom MCP server.
+> Search my Telegram Saved Messages for “Lighthouse”. Which deadline did I confirm?
+> Quote the note and show its timestamp. List tentative dates separately. Don't send anything.
+
+To disconnect, end the Chatroost session under **Telegram → Settings → Devices**.
 
 ## Quick start (self-hosted)
 

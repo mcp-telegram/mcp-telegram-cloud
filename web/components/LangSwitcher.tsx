@@ -7,6 +7,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
+import { isGuideLocale } from "@/lib/guides";
 import { getLocale, switchableLocales } from "@/lib/locales";
 import s from "./LangSwitcher.module.css";
 
@@ -24,7 +25,8 @@ export function LangSwitcher() {
   // controlled <select> can render the matching <option>.
   const inSwitchable = sortedSwitchable.some((l) => l.code === currentLocale);
   const activeMeta = inSwitchable ? null : getLocale(currentLocale);
-  const options = inSwitchable || !activeMeta ? sortedSwitchable : [activeMeta, ...sortedSwitchable];
+  const available = inSwitchable || !activeMeta ? sortedSwitchable : [activeMeta, ...sortedSwitchable];
+  const options = pathname.startsWith("/guides/") ? available.filter((l) => isGuideLocale(l.code)) : available;
 
   return (
     <label className={s.label}>

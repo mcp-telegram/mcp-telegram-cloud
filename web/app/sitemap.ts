@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { guideLocales, guidePath, guideSlugs } from "@/lib/guides";
 import { defaultLocale, indexableLocales } from "@/lib/locales";
 import { canonicalForLocale, languageAlternates } from "@/lib/seo";
 
@@ -8,7 +9,7 @@ import { canonicalForLocale, languageAlternates } from "@/lib/seo";
  * `i18n/request.ts` fallback, so listing them with hreflang alternates would
  * mislead crawlers. They remain reachable via direct URL.
  *
- * Output is 20 indexable locales (Tier 1 + Tier 2) × 12 paths = 240 entries.
+ * The editorial guides add only their published translations to the 240 base URLs.
  * Default locale (en) is at the un-prefixed URL (`/`), others at `/<locale>/...`. */
 
 const PAGES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }[] = [
@@ -27,7 +28,6 @@ const PAGES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["cha
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   const entries: MetadataRoute.Sitemap = [];
 
   for (const page of PAGES) {
@@ -35,7 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     for (const locale of indexableLocales) {
       entries.push({
         url: canonicalForLocale(locale.code, page.path),
-        lastModified: now,
+        // A rebuild can leave the page unchanged. Omit lastmod until we track edits per locale.
         changeFrequency: page.changeFrequency,
         // Boost the default-locale (en) entry priority slightly so it stays
         // primary signal; localised entries inherit the same alternates map.
@@ -45,5 +45,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
+  for (const slug of guideSlugs) {
+    const path = guidePath(slug);
+    const languages = languageAlternates(path, guideLocales);
+    for (const locale of guideLocales) {
+      entries.push({ url: canonicalForLocale(locale, path), alternates: { languages } });
+    }
+  }
   return entries;
 }

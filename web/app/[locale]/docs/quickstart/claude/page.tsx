@@ -41,6 +41,8 @@ export default async function QuickstartClaudePage({ params }: PageProps) {
 
 function Body() {
   const t = useTranslations("quickstart");
+  const tExamples = useTranslations("examples");
+  const tFooter = useTranslations("footer");
   const mcpUrl = `${config.mcpBaseUrl}/mcp`;
 
   // HowTo schema for SERP rich snippets.
@@ -69,6 +71,10 @@ function Body() {
 
       <h1 className={s.h1}>{t("claudeHeading")}</h1>
       <p className={s.lead}>{t("claudeIntro")}</p>
+      <div className={s.guideLinks}>
+        <Link href="/docs/access-model">{tFooter("accessModel")}</Link>
+        <Link href="/examples">{tExamples("ctaSeeAll")}</Link>
+      </div>
 
       <Stepper>
         <StepCard num={1} title={t("claudeStep1Title")} description={t("claudeStep1Desc")} />

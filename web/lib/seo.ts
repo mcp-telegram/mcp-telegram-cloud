@@ -32,9 +32,10 @@ export function canonicalForLocale(locale: string, path: string): string {
  *
  * Uses `hreflang` from locale meta (handles zh-CN → zh-Hans mapping).
  * Includes `x-default` pointing at the EN URL. */
-export function languageAlternates(path: string): Record<string, string> {
+export function languageAlternates(path: string, codes?: readonly string[]): Record<string, string> {
   const out: Record<string, string> = {};
   for (const l of indexableLocales) {
+    if (codes && !codes.includes(l.code)) continue;
     out[l.hreflang] = canonicalForLocale(l.code, path);
   }
   out["x-default"] = canonicalForLocale(defaultLocale, path);

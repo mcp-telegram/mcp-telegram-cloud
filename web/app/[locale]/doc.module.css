@@ -55,6 +55,21 @@
   text-decoration: underline;
 }
 
+.guideLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tg-link);
+}
+
+.guideLinks a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
 /* Callout note — bulb/lock/clock icon + body. */
 .note {
   display: flex;

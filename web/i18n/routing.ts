@@ -12,4 +12,7 @@ export const routing = defineRouting({
   // Keeps the existing /, /privacy, /terms URLs stable for SEO while opening
   // /ru/, /ja/, … for translated content.
   localePrefix: "as-needed",
+  // The automatic Link header advertises even the noindex fallback locales.
+  // Page metadata and sitemap.xml already share the curated languageAlternates().
+  alternateLinks: false,
 });
