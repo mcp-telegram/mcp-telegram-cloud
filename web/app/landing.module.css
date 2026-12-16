@@ -107,9 +107,16 @@
   gap: 12px;
 }
 
+.ctaRow > a {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding-inline: 16px;
+}
+
 .ctaPrimary {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   padding: 15px 30px;
   border-radius: 14px;
   background: var(--tg-button);
@@ -155,11 +162,25 @@
 }
 
 .clientChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 6px 13px;
   border: 1px solid var(--tg-outline);
   border-radius: 100px;
   font-size: 13px;
   color: var(--tg-hint);
+}
+
+a.clientChip:hover {
+  color: var(--tg-link);
+  border-color: currentColor;
+}
+
+@media (max-width: 480px) {
+  .ctaRow > a {
+    flex-basis: 100%;
+  }
 }
 
 /* ── Hero chat demo ───────────────────────────────────────────── */
@@ -381,6 +402,12 @@
   margin-top: 16px;
   font-size: 16.5px;
   font-weight: 700;
+}
+
+.featureCard a {
+  color: var(--tg-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .featureCard p {

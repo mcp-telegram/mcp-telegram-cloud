@@ -10,10 +10,18 @@
  * locale rewriting. In production the backend gets its own container, so this
  * is just defensive. */
 
+import type { NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
+import { guideLocales } from "./lib/guides";
 
-export default createMiddleware(routing);
+const localize = createMiddleware(routing);
+// A browser set to e.g. French must not be sent to a missing /fr/guides/... page.
+const localizeGuide = createMiddleware({ ...routing, locales: guideLocales, defaultLocale: "en" });
+
+export default function proxy(request: NextRequest) {
+  return request.nextUrl.pathname.startsWith("/guides/") ? localizeGuide(request) : localize(request);
+}
 
 export const config = {
   // Exclude:

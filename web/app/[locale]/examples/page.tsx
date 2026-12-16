@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { type ExampleItem, FilterableExamples } from "@/components/examples/FilterableExamples";
+import { GuideLinks } from "@/components/guides/GuideLinks";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { Link } from "@/i18n/navigation";
 import { canonicalForLocale, languageAlternates, socialMetadata, socialTitle } from "@/lib/seo";
 import s from "../doc.module.css";
 
@@ -12,9 +14,9 @@ type PageProps = { params: Promise<{ locale: string }> };
 const PATH = "/examples";
 
 const ITEMS = [
+  "findDeadline",
   "morning",
   "weeklyDigest",
-  "findDeadline",
   "findFiles",
   "linksThisWeek",
   "extractActions",
@@ -85,6 +87,10 @@ function Body() {
       <main className={s.container}>
         <h1 className={s.h1}>{t("heading")}</h1>
         <p className={s.lead}>{t("subheading")}</p>
+        <div className={s.guideLinks}>
+          <Link href="/docs/quickstart/chatgpt">{tQuick("chatgptHeading")}</Link>
+          <Link href="/docs/quickstart/claude">{tQuick("claudeHeading")}</Link>
+        </div>
 
         <FilterableExamples
           items={items}
@@ -93,6 +99,7 @@ function Body() {
           copyLabel={t("tryThis")}
           copiedLabel={tQuick("copiedLabel")}
         />
+        <GuideLinks />
       </main>
 
       <SiteFooter />

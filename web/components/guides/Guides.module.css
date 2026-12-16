@@ -1,0 +1,184 @@
+.article {
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.article p,
+.article ul {
+  margin: 14px 0;
+}
+
+.article .lead {
+  font-size: 18px;
+}
+
+.article h2,
+.setup h2,
+.related h2 {
+  margin: 36px 0 14px;
+  font-size: clamp(21px, 3vw, 25px);
+  letter-spacing: -0.3px;
+  line-height: 1.25;
+}
+
+.article ul {
+  padding-inline-start: 22px;
+}
+
+.article li + li {
+  margin-top: 12px;
+}
+
+.article a {
+  color: var(--tg-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.article code {
+  font-size: 0.9em;
+}
+
+.notes {
+  border: 1px solid var(--tg-outline);
+  border-radius: 16px;
+}
+
+.notes div {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 16px;
+  padding: 14px 18px;
+}
+
+.notes div + div {
+  border-top: 1px solid var(--tg-outline);
+}
+
+.notes dt {
+  font-variant-numeric: tabular-nums;
+  color: var(--tg-hint);
+}
+
+.prompt {
+  margin: 22px 0;
+  padding: 18px 22px 6px;
+  background: var(--tg-code-bg);
+  border-radius: 16px;
+}
+
+.comparison {
+  width: 100%;
+  margin: 32px 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 15px;
+}
+
+.comparison caption {
+  text-align: start;
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.comparison th,
+.comparison td {
+  text-align: start;
+  vertical-align: top;
+  padding: 14px;
+  border-bottom: 1px solid var(--tg-outline);
+}
+
+.comparison thead {
+  background: var(--tg-bg-alt);
+}
+
+.comparison th:first-child {
+  width: 24%;
+}
+
+.comparison th:last-child {
+  width: 46%;
+}
+
+@media (max-width: 640px) {
+  .comparison,
+  .comparison caption,
+  .comparison tbody,
+  .comparison tr,
+  .comparison td,
+  .comparison th:first-child {
+    display: block;
+    width: 100%;
+  }
+
+  .comparison thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .comparison tr {
+    border: 1px solid var(--tg-outline);
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    border-radius: 14px;
+  }
+
+  .comparison td,
+  .comparison th:first-child {
+    padding: 4px 0;
+    border: none;
+  }
+}
+
+.setup {
+  padding: 22px;
+  background: var(--tg-bg-alt);
+  border-radius: 16px;
+  margin-top: 36px;
+}
+
+.setup h2 {
+  margin-top: 0;
+}
+
+.related {
+  margin-top: 44px;
+  text-align: start;
+}
+
+.related ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+
+.related a {
+  display: grid;
+  height: 100%;
+  grid-template-columns: auto 1fr auto;
+  padding: 18px;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.4;
+  font-weight: 600;
+  font-size: 15px;
+  border-radius: 16px;
+  border: 1px solid var(--tg-outline);
+  background: var(--tg-card-bg);
+}
+
+.related svg,
+.related a:hover {
+  color: var(--tg-link);
+}
+
+.related a:hover {
+  border-color: currentColor;
+}

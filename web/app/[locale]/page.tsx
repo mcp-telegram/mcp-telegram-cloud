@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
+import { SiClaude } from "react-icons/si";
 import {
   TbBook,
   TbBrandGithub,
+  TbBrandOpenai,
   TbChartBar,
   TbChartPie,
   TbClipboardList,
@@ -19,6 +21,7 @@ import {
   TbUsers,
   TbZoom,
 } from "react-icons/tb";
+import { GuideLinks } from "@/components/guides/GuideLinks";
 import { ChatDemo } from "@/components/landing/ChatDemo";
 import { FaqAccordion, type FaqEntry } from "@/components/landing/FaqAccordion";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -56,14 +59,14 @@ export default async function HomePage({ params }: PageProps) {
 /** Feature cards: message key ↔ icon ↔ gradient token. */
 const FEATURES = [
   { key: "readMessages", Icon: TbMessageCircle, gradient: "var(--tg-grad-read)" },
-  { key: "search", Icon: TbSearch, gradient: "var(--tg-grad-search)" },
+  { key: "search", Icon: TbSearch, gradient: "var(--tg-grad-search)", href: "/examples" },
   { key: "analytics", Icon: TbChartBar, gradient: "var(--tg-grad-analytics)" },
   { key: "media", Icon: TbPhoto, gradient: "var(--tg-grad-media)" },
   { key: "contacts", Icon: TbUsers, gradient: "var(--tg-grad-contacts)" },
   { key: "write", Icon: TbPencil, gradient: "var(--tg-grad-write)" },
-  { key: "multiAccount", Icon: TbIdBadge2, gradient: "var(--tg-grad-multi)" },
-  { key: "stories", Icon: TbBook, gradient: "var(--tg-grad-stories)" },
-  { key: "uploads", Icon: TbPaperclip, gradient: "var(--tg-grad-uploads)" },
+  { key: "multiAccount", Icon: TbIdBadge2, gradient: "var(--tg-grad-multi)", href: "/docs/multi-account" },
+  { key: "stories", Icon: TbBook, gradient: "var(--tg-grad-stories)", href: "/docs/stories" },
+  { key: "uploads", Icon: TbPaperclip, gradient: "var(--tg-grad-uploads)", href: "/docs/uploads" },
 ] as const;
 
 /** Landing example prompts: message key ↔ icon. */
@@ -84,10 +87,9 @@ const STEPS = [
   { title: "step3Title", desc: "step3Desc" },
 ] as const;
 
-const CLIENT_CHIPS = ["Claude.ai", "ChatGPT", "Cursor", "Hermes CLI"];
-
 function HomePageContent() {
   const tHero = useTranslations("hero");
+  const tQuick = useTranslations("quickstart");
   const tFeat = useTranslations("features");
   const tEx = useTranslations("examples");
   const tHow = useTranslations("howItWorks");
@@ -191,21 +193,23 @@ function HomePageContent() {
             <p className={s.heroSubtitle}>{tHero("subtitle")}</p>
 
             <div className={s.ctaRow}>
-              <Link className={s.ctaPrimary} href="/docs/quickstart">
-                {tHero("ctaQuickstart")}
+              <Link className={s.ctaPrimary} href="/docs/quickstart/chatgpt">
+                <TbBrandOpenai size={20} aria-hidden />
+                {tQuick("tabChatGPTTitle")}
               </Link>
-              <a className={s.ctaSecondary} href={config.sourceRepoUrl}>
-                <TbBrandGithub size={19} aria-hidden />
-                GitHub · MIT
-              </a>
+              <Link className={s.ctaSecondary} href="/docs/quickstart/claude">
+                <SiClaude size={19} aria-hidden />
+                {tQuick("tabClaudeTitle")}
+              </Link>
             </div>
 
             <div className={s.clientChips}>
-              {CLIENT_CHIPS.map((chip) => (
-                <span key={chip} className={s.clientChip}>
-                  {chip}
-                </span>
-              ))}
+              <span className={s.clientChip}>Cursor</span>
+              <span className={s.clientChip}>Hermes CLI</span>
+              <a className={s.clientChip} href={config.sourceRepoUrl}>
+                <TbBrandGithub size={15} aria-hidden />
+                GitHub · MIT
+              </a>
             </div>
           </div>
 
@@ -219,15 +223,19 @@ function HomePageContent() {
           <p className={s.sectionSubtitle}>{tFeat("subheading")}</p>
 
           <div className={`${s.featureGrid} ${s.sectionBody}`}>
-            {FEATURES.map(({ key, Icon, gradient }) => (
-              <div key={key} className={s.featureCard}>
-                <div className={s.featureIcon} style={{ background: gradient }}>
-                  <Icon size={23} aria-hidden />
+            {FEATURES.map((feature) => {
+              const { key, Icon, gradient } = feature;
+              const title = tFeat(`${key}Title`);
+              return (
+                <div key={key} className={s.featureCard}>
+                  <div className={s.featureIcon} style={{ background: gradient }}>
+                    <Icon size={23} aria-hidden />
+                  </div>
+                  <h3>{"href" in feature ? <Link href={feature.href}>{title}</Link> : title}</h3>
+                  <p>{tFeat(`${key}Desc`)}</p>
                 </div>
-                <h3>{tFeat(`${key}Title`)}</h3>
-                <p>{tFeat(`${key}Desc`)}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -254,6 +262,7 @@ function HomePageContent() {
               {tEx("ctaSeeAll")} →
             </Link>
           </div>
+          <GuideLinks />
         </div>
       </section>
 

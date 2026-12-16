@@ -54,6 +54,8 @@ export default async function QuickstartChatGPTPage({ params }: PageProps) {
 
 function Body() {
   const t = useTranslations("quickstart");
+  const tExamples = useTranslations("examples");
+  const tFooter = useTranslations("footer");
   const locale = useLocale();
   const mcpUrl = `${config.mcpBaseUrl}/mcp`;
 
@@ -96,6 +98,11 @@ function Body() {
 
       <h1 className={s.h1}>{t("chatgptHeading")}</h1>
       <p className={s.lead}>{t("chatgptIntro")}</p>
+      <div className={s.guideLinks}>
+        <a href="#desktop">{t("chatgptDesktopHeading")}</a>
+        <Link href="/docs/access-model">{tFooter("accessModel")}</Link>
+        <Link href="/examples">{tExamples("ctaSeeAll")}</Link>
+      </div>
 
       <Stepper>
         <StepCard
@@ -139,7 +146,9 @@ function Body() {
         <StepCard num={5} title={t("chatgptStep5Title")} description={t("chatgptStep5Desc")} />
       </Stepper>
 
-      <h2 className={s.h2}>{t("chatgptDesktopHeading")}</h2>
+      <h2 id="desktop" className={s.h2}>
+        {t("chatgptDesktopHeading")}
+      </h2>
       <p className={s.lead}>{t("chatgptDesktopIntro")}</p>
       <VideoEmbed
         videoId={VIDEO_ID}
