@@ -14,6 +14,7 @@ type Props = {
   description: string;
   image?: string;
   imageAlt?: string;
+  cropTop?: boolean;
   imageWidth?: number;
   imageHeight?: number;
   children?: ReactNode;
@@ -25,7 +26,17 @@ export function Stepper({ children }: { children: ReactNode }) {
   return <div className={s.stepper}>{children}</div>;
 }
 
-export function StepCard({ num, title, description, image, imageAlt, imageWidth, imageHeight, children }: Props) {
+export function StepCard({
+  num,
+  title,
+  description,
+  image,
+  imageAlt,
+  cropTop,
+  imageWidth,
+  imageHeight,
+  children,
+}: Props) {
   return (
     <div className={s.card}>
       <div className={s.num}>{num}</div>
@@ -37,6 +48,11 @@ export function StepCard({ num, title, description, image, imageAlt, imageWidth,
           // biome-ignore lint/performance/noImgElement: served from /public/docs/, no domain optimisation needed.
           <img
             className={s.image}
+            style={
+              cropTop
+                ? { aspectRatio: `${imageWidth} / ${imageHeight}`, objectFit: "cover", objectPosition: "top" }
+                : undefined
+            }
             src={image}
             alt={imageAlt ?? title}
             width={imageWidth}

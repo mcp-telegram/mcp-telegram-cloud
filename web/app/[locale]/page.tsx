@@ -131,7 +131,7 @@ function HomePageContent() {
       ),
     },
     { question: tFaq("protocolQ"), answer: tFaq("protocolA") },
-    { question: tFaq("disconnectQ"), answer: tFaq("disconnectA") },
+    { id: "faq-disconnect", question: tFaq("disconnectQ"), answer: tFaq("disconnectA") },
     { question: tFaq("multiAccountQ"), answer: tFaq("multiAccountA") },
     {
       question: tFaq("chatgptQ"),
