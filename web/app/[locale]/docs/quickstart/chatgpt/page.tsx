@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { useLocale, useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChatGPTInstallLink } from "@/components/ChatGPTInstallLink";
-import { CopyableUrl } from "@/components/docs/CopyableUrl";
+import { CopyableText, CopyableUrl } from "@/components/docs/CopyableUrl";
 import { StepCard, Stepper } from "@/components/docs/StepCard";
 import { Troubleshooting } from "@/components/docs/Troubleshooting";
 import { VideoEmbed } from "@/components/docs/VideoEmbed";
@@ -14,6 +14,7 @@ import s from "../../../doc.module.css";
 type PageProps = { params: Promise<{ locale: string }> };
 
 const PATH = "/docs/quickstart/chatgpt";
+const CHECK = "Check my Telegram connection without opening any chats.";
 // Real ChatGPT screenshots (English UI, shared by all locales).
 const IMG = "/docs/chatgpt";
 // Desktop app path: verified in the ChatGPT app for Windows, no screenshots yet.
@@ -59,8 +60,11 @@ function Body() {
   const mcpUrl = `${config.mcpBaseUrl}/mcp`;
   const steps = [
     { name: t("chatgptStep3Title"), text: t("chatgptStep3Desc"), url: chatgptPluginUrl },
-    { name: t("chatgptStep4Title"), text: `${t("chatgptStep4Desc")} ${t("chatgptQrSafety")}` },
-    { name: t("chatgptStep5Title"), text: t("chatgptStep5Desc") },
+    { name: t("chatgptStep4Title"), text: `${t("chatgptSkipQr")} ${t("chatgptStep4Desc")} ${t("chatgptQrSafety")}` },
+    {
+      name: t("chatgptStep5Title"),
+      text: [t("chatgptStep5Desc"), CHECK, t("chatgptSend"), t("chatgptResult")].join(" "),
+    },
   ] as const;
 
   const howTo = JSON.stringify({
@@ -109,22 +113,53 @@ function Body() {
 
       <Stepper>
         <StepCard num={1} title={steps[0].name} description={steps[0].text}>
+          <p className={s.desc}>
+            {t.rich("chatgptLogin", {
+              plugin: (name) => (
+                <a className={s.guideLink} href={chatgptPluginUrl}>
+                  {name}
+                </a>
+              ),
+            })}
+          </p>
+          <details className={s.connectHelp}>
+            <summary>{t("chatgptConnectTitle")}</summary>
+            <p>{t("chatgptConnectHelp")}</p>
+          </details>
           <p className={s.desc}>{t("needAccount")}</p>
         </StepCard>
         <StepCard
           num={2}
           title={steps[1].name}
-          description={steps[1].text}
+          description={t("chatgptSkipQr")}
           image={`${IMG}/04-qr.webp`}
           imageWidth={320}
-          imageHeight={353}
+          imageHeight={308}
+          cropTop
           imageAlt={t("chatgptStep4ImageAlt")}
-        />
-        <StepCard num={3} title={steps[2].name} description={steps[2].text} />
+        >
+          <p className={s.desc}>{t("chatgptStep4Desc")}</p>
+          <p className={s.desc}>{t("chatgptQrSafety")}</p>
+        </StepCard>
+        <StepCard num={3} title={steps[2].name} description={t("chatgptStep5Desc")}>
+          <CopyableText
+            wrap
+            text={CHECK}
+            label={steps[2].name}
+            copyLabel={t("copyLabel")}
+            copiedLabel={t("copiedLabel")}
+          />
+          <p className={s.desc}>{t("chatgptSend")}</p>
+          <p className={s.desc}>{t("chatgptResult")}</p>
+          <Link className={s.guideLink} href="/#faq-disconnect">
+            {t("chatgptDisconnect")}
+          </Link>
+        </StepCard>
       </Stepper>
       <h2 className={s.h2}>{t("chatgptTroubleshootHeading")}</h2>
       <Troubleshooting
         items={[
+          { title: t("chatgptConnectTitle"), body: t("chatgptConnectHelp") },
           { title: t("chatgptTroubleshootAppTitle"), body: t("chatgptTroubleshootAppDesc") },
           { title: t("chatgptTroubleshootDoubleQRTitle"), body: t("chatgptTroubleshootDoubleQRDesc") },
         ]}

@@ -64,6 +64,27 @@
   color: var(--tg-link);
 }
 
+.connectHelp {
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+
+.connectHelp summary {
+  cursor: pointer;
+  color: var(--tg-link);
+  font-weight: 600;
+}
+
+.connectHelp p {
+  margin: 8px 0 0;
+}
+
+.guideLink {
+  color: var(--tg-link);
+  align-self: flex-start;
+}
+
+.guideLink,
 .guideLinks a {
   text-decoration: underline;
   text-underline-offset: 3px;
