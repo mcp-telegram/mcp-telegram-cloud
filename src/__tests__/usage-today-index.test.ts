@@ -49,7 +49,8 @@ const todayPlan = (db: Database, usage: UsageTracker, userId: string) => {
 };
 
 /** Range search on both columns from the index alone: the whole point of the change. */
-const DAY_RANGE = /SEARCH usage_log USING COVERING INDEX idx_usage_user_created \(user_id=\? AND created_at>\?\)/;
+const DAY_RANGE =
+  /SEARCH usage_log USING COVERING INDEX idx_usage_user_created_client \(user_id=\? AND created_at>\?\)/;
 
 /** A database as v2.68.10 left it: populated, with the old (user_id) index and no composite. */
 function legacyDb(): Database {
@@ -77,7 +78,7 @@ describe("usage_log (user_id, created_at) index", () => {
   it("fresh database gets the composite index at construction, without the old one", () => {
     const db = new Database(":memory:");
     const usage = new UsageTracker(db);
-    assert.deepEqual(indexes(db), ["idx_usage_created", "idx_usage_user_created"]);
+    assert.deepEqual(indexes(db), ["idx_usage_created", "idx_usage_user_created_client"]);
     assert.match(todayPlan(db, usage, "u1"), DAY_RANGE);
   });
 
@@ -93,7 +94,7 @@ describe("usage_log (user_id, created_at) index", () => {
     assert.equal(usage.getTodayCount("u1"), 1);
 
     assert.deepEqual(usage.ensureUserTimeIndex(), { created: true, legacyDropped: true });
-    assert.deepEqual(indexes(db), ["idx_usage_created", "idx_usage_user_created"]);
+    assert.deepEqual(indexes(db), ["idx_usage_created", "idx_usage_user_created_client"]);
     assert.match(todayPlan(db, usage, "u1"), DAY_RANGE);
     assert.equal(usage.getTodayCount("u1"), 1);
     assert.equal(usage.getTodayCount("u2"), 1);
@@ -119,26 +120,44 @@ describe("usage_log (user_id, created_at) index", () => {
     }) as typeof db.exec;
 
     assert.deepEqual(usage.ensureUserTimeIndex(), { created: true, legacyDropped: false });
-    assert.deepEqual(indexes(db), ["idx_usage_created", "idx_usage_user", "idx_usage_user_created"]);
+    assert.deepEqual(indexes(db), ["idx_usage_created", "idx_usage_user", "idx_usage_user_created_client"]);
     // With both present the planner already takes the composite one.
     assert.match(todayPlan(db, usage, "u1"), DAY_RANGE);
     assert.equal(usage.getTodayCount("u1"), 1);
 
     refuse = false;
     assert.deepEqual(usage.ensureUserTimeIndex(), { created: false, legacyDropped: true });
-    assert.deepEqual(indexes(db), ["idx_usage_created", "idx_usage_user_created"]);
+    assert.deepEqual(indexes(db), ["idx_usage_created", "idx_usage_user_created_client"]);
   });
 
   it("the per-user queries that relied on (user_id) use the composite index", () => {
     const db = legacyDb();
     const usage = new UsageTracker(db);
     usage.ensureUserTimeIndex();
-    assert.match(planOf(db, "SELECT user_id, COUNT(*) FROM usage_log GROUP BY user_id"), /idx_usage_user_created/);
-    assert.match(planOf(db, "SELECT DISTINCT user_id FROM usage_log"), /idx_usage_user_created/);
+    assert.match(
+      planOf(db, "SELECT user_id, COUNT(*) FROM usage_log GROUP BY user_id"),
+      /idx_usage_user_created_client/,
+    );
+    assert.match(planOf(db, "SELECT DISTINCT user_id FROM usage_log"), /idx_usage_user_created_client/);
     assert.match(
       planOf(db, "SELECT tool_name, COUNT(*) FROM usage_log WHERE user_id = ? GROUP BY tool_name", "u1"),
-      /idx_usage_user_created \(user_id=\?\)/,
+      /idx_usage_user_created_client \(user_id=\?\)/,
     );
     assert.deepEqual(usage.getToolBreakdown("u1"), [{ toolName: "t", count: 52 }]);
   });
+});
+
+it("replaces the two-column index and covers the users report", () => {
+  const db = legacyDb();
+  db.exec("CREATE INDEX idx_usage_user_created ON usage_log(user_id, created_at)");
+  new UsageTracker(db).ensureUserTimeIndex();
+  assert.deepEqual(indexes(db), ["idx_usage_created", "idx_usage_user_created_client"]);
+  assert.match(
+    planOf(
+      db,
+      "SELECT user_id, COUNT(*), MIN(created_at), MAX(created_at), GROUP_CONCAT(DISTINCT NULLIF(client, '')) FROM usage_log GROUP BY user_id",
+    ),
+    /COVERING INDEX idx_usage_user_created_client/,
+  );
+  db.close();
 });

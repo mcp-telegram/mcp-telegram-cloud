@@ -1,5 +1,6 @@
+import { Worker } from "node:worker_threads";
 import { Hono } from "hono";
-import { checkIntegrity, listUsers } from "../admin-inspect.js";
+import { type AdminUser, checkIntegrity, listUsers } from "../admin-inspect.js";
 import { isAdminAuthorized } from "../auth/admin.js";
 import { config } from "../config.js";
 import { logger, logUser } from "../logger.js";
@@ -40,11 +41,33 @@ export function createAdminRoutes({ oauth, sessions, usage }: AdminRoutesDeps): 
 
   // All registered users with activity (usage_log) and OAuth token state.
   // Primary input for the "who is dead" audit: sort by inactiveDays.
-  app.get("/users", (c) => {
+  // Share only concurrent reads. A later request always gets a fresh snapshot.
+  let pending: Promise<AdminUser[]> | undefined;
+  function readUsers(): Promise<AdminUser[]> {
+    const db = sessions.getDb();
+    if (db.filename === ":memory:") return Promise.resolve(listUsers(db));
+    pending ??= new Promise<AdminUser[]>((resolve, reject) => {
+      const worker = new Worker(new URL("../admin-users-worker.ts", import.meta.url), { workerData: db.filename });
+      const timer = setTimeout(() => {
+        reject(new Error("Admin user query timed out"));
+        void worker.terminate();
+      }, 30000);
+      worker.once("message", resolve);
+      worker.once("error", reject);
+      worker.once("exit", () => {
+        clearTimeout(timer);
+        reject(new Error("Admin worker exited without a result"));
+      });
+    }).finally(() => {
+      pending = undefined;
+    });
+    return pending;
+  }
+  app.get("/users", async (c) => {
     if (!isAdminAuthorized(c.req.header("Authorization"))) {
       return c.json({ error: "unauthorized" }, 401);
     }
-    const users = listUsers(sessions.getDb());
+    const users = await readUsers();
     return c.json({ total: users.length, users });
   });
 

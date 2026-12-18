@@ -20,6 +20,8 @@ process.env.SESSION_ENCRYPTION_KEY = Buffer.alloc(32, 9).toString("base64");
 process.env.TELEGRAM_CONNECT_TIMEOUT_MS = "300";
 
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { describe, it } from "node:test";
 import type { TelegramService } from "@overpod/mcp-telegram/service";
 import type { SessionManager as SessionManagerType } from "../session-manager.js";
@@ -67,8 +69,8 @@ class StubTelegramService {
 
 const ADMIN_HEADER = { Authorization: `Bearer ${process.env.ADMIN_TOKEN}` };
 
-function makeFixture() {
-  const sessions = new SessionManager(":memory:", () => new StubTelegramService() as unknown as TelegramService);
+function makeFixture(path = ":memory:") {
+  const sessions = new SessionManager(path, () => new StubTelegramService() as unknown as TelegramService);
   const db = sessions.getDb();
   const oauth = new OAuthProvider({ issuer: "https://test.example.com", db });
   const usage = new UsageTracker(db);
@@ -196,6 +198,25 @@ describe("admin routes auth + wiring", () => {
     ] as const) {
       const res = await app.request(path, { method });
       assert.equal(res.status, 401, `${method} ${path} must be admin-gated`);
+    }
+  });
+
+  it("reads a live WAL database off-thread and refreshes subsequent requests", async () => {
+    const dir = mkdtempSync(`${tmpdir()}/admin-users-`);
+    const { app, sessions, db, usage } = makeFixture(`${dir}/cloud.db`);
+    try {
+      sessions.saveSessionString("alex", "session-a");
+      const read = async () => {
+        const res = await app.request("/users", { headers: ADMIN_HEADER });
+        assert.equal(res.status, 200);
+        assert.deepEqual(await res.json(), { total: 1, users: listUsers(db) });
+      };
+      await Promise.all([read(), read()]);
+      usage.logToolCall("alex", "telegram-status", "Claude");
+      await read();
+    } finally {
+      db.close();
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 

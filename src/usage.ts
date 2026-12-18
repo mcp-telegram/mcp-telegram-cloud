@@ -31,7 +31,7 @@ export class UsageTracker {
   }
 
   /**
-   * Index `usage_log(user_id, created_at)` and drop the old `(user_id)` one it supersedes.
+   * Index `usage_log(user_id, created_at, client)` to cover the admin activity scan too.
    *
    * `getTodayCount` runs on every tool call. With only `(user_id)` SQLite walked the user's
    * whole history to filter by date (113k rows for the busiest user, tens of milliseconds
@@ -49,12 +49,16 @@ export class UsageTracker {
   ensureUserTimeIndex(): { created: boolean; legacyDropped: boolean } {
     const hasIndex = (name: string) =>
       this.db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = ?").all(name).length > 0;
-    const created = !hasIndex("idx_usage_user_created");
-    if (created) this.db.exec("CREATE INDEX IF NOT EXISTS idx_usage_user_created ON usage_log(user_id, created_at)");
+    const created = !hasIndex("idx_usage_user_created_client");
+    if (created)
+      this.db.exec(
+        "CREATE INDEX IF NOT EXISTS idx_usage_user_created_client ON usage_log(user_id, created_at, client)",
+      );
     let legacyDropped = false;
-    if (hasIndex("idx_usage_user")) {
+    for (const name of ["idx_usage_user", "idx_usage_user_created"]) {
+      if (!hasIndex(name)) continue;
       try {
-        this.db.exec("DROP INDEX IF EXISTS idx_usage_user");
+        this.db.exec(`DROP INDEX IF EXISTS ${name}`);
         legacyDropped = true;
       } catch {
         // SQLITE_LOCKED: an unfinished statement on this connection; retried on next start

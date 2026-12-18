@@ -228,7 +228,7 @@ setTimeout(() => {
         event: "oauth.hash_backfill_failed",
       });
     }
-    // usage_log(user_id, created_at) for the per-call daily count. Holds the write lock for
+    // usage_log(user_id, created_at, client) for daily counts and admin reports. Holds the write lock for
     // about a second per million rows, hence here, past the old task's drain.
     try {
       const startedAt = performance.now();
