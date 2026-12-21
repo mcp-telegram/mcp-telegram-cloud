@@ -12,17 +12,17 @@
     "translate": "bun scripts/translate.ts"
   },
   "dependencies": {
-    "next": "16.4.6",
-    "next-intl": "^4.16.2",
+    "next": "16.5.3",
+    "next-intl": "^4.17.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-icons": "5.7.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9",
-    "@types/node": "^26.6.11",
-    "@types/react": "19.3.3",
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }
