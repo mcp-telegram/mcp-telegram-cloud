@@ -7,6 +7,74 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.68.27] - [2.68.28] - 2026-12-21
+
+### Changed
+
+- **The Privacy Policy now lists every log we keep.** Two new items in
+  "What we collect" and "Data retention", in all site languages:
+  - *Server request logs*: time, method, path without parameters, response
+    code, duration and user agent. Instead of your IP address they keep only
+    its network part (for example 203.0.113.0/24) and an identifier derived
+    with a secret key that changes every day. The proxy's raw file on the
+    server, which still has full addresses, is cleared every day.
+  - *Service technical logs*: which tool was called, by which AI client,
+    with what result and how long it took, plus errors, under a
+    pseudonymous user identifier. An error message may contain a numeric
+    chat ID; message text, phone numbers and IP addresses are not included.
+  - Both are deleted after 15 days.
+
+## [2.68.26] - 2026-12-21
+
+### Fixed
+
+- Website pages no longer log a React hydration error (#418) for visitors
+  whose browser language is not English: the language menu is now sorted
+  the same way on the server and in the browser.
+
+## [2.68.21] - [2.68.22] - 2026-12-16 / 2026-12-17
+
+### Added
+
+- **Install from the ChatGPT app directory.** Chatroost is published there
+  as "Chatroost: Unofficial Telegram"; the ChatGPT guide starts from the
+  directory listing in all 20 site languages.
+
+### Changed
+
+- The ChatGPT guide explains the sign-in step, how to check the connection
+  and how to disconnect more clearly.
+
+## [2.68.19] - [2.68.20] - 2026-12-16
+
+### Added
+
+- Guides for searching Telegram from ChatGPT and Claude, a comparison of
+  Telegram MCP servers, and transcribing voice messages (English and
+  Russian).
+
+### Changed
+
+- The Chatroost skills in ChatGPT answer in the language you use with the
+  assistant, or in your ChatGPT interface language when asked.
+
+## [2.68.16] - [2.68.18] - 2026-12-14
+
+### Fixed
+
+- **"Unknown client" after a reconnect.** An AI client that was ever
+  authorized keeps its registration for a year after its last token, and a
+  lost registration is restored when the client connects again. If the page
+  still appears, it explains in your language how to reconnect.
+
+### Changed
+
+- **Large listings run one at a time per user.** A `read-messages`,
+  `search-messages`, `list-chats` or similar call with a `limit` above 200
+  waits for your previous large listing to finish. If it would wait more
+  than 2 minutes, it is refused before reaching Telegram, with a message
+  saying so.
+
 ## [2.68.11] - 2026-12-12
 
 ### Added

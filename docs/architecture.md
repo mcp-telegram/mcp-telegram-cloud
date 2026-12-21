@@ -61,12 +61,12 @@ core. The cloud project adds:
 │                                   │                                  │
 │  ┌────────────────────────────────▼──────────────────────────────┐   │
 │  │             @overpod/mcp-telegram (TelegramService)           │   │
-│  │  Wraps GramJS.  IPC daemon spawns one worker per user.        │   │
-│  │  Master process owns the Map; workers own MTProto sockets.    │   │
+│  │  Wraps GramJS. One in-process client per Telegram account.    │   │
+│  │  Same Bun process as Hono: no worker processes, no IPC.       │   │
 │  └────────────────────────────────┬──────────────────────────────┘   │
 │                                   │                                  │
 │  ┌────────────────────────────────▼──────────────────────────────┐   │
-│  │                  better-sqlite3 (./data/cloud.db)             │   │
+│  │                  bun:sqlite (./data/cloud.db)                 │   │
 │  │  user_sessions, oauth_*, usage_log                            │   │
 │  └───────────────────────────────────────────────────────────────┘   │
 └──────────────────────────────────────────────────────────────────────┘
@@ -80,18 +80,26 @@ core. The cloud project adds:
 
 ## Process model
 
-Single Node.js process. Inside it:
+Single Bun process. Inside it:
 
-- The **master** runs Hono, owns the SQLite handle, owns the
+- Hono serves HTTP, owns the SQLite handle (`bun:sqlite`) and the
   `SessionManager` map.
-- For each connected user, `@overpod/mcp-telegram` spawns a **worker
-  child process** holding the MTProto socket. The master talks to it via
-  IPC. This isolates GramJS event loops from the HTTP server and lets
-  one stuck Telegram call not block other users.
-- Idle workers are released from memory by the MCP-session reaper
-  (`MCP_IDLE_REAP_MS`, default 10 min). The persisted `session_string` in
-  SQLite stays — the next tool call from any client resurrects the worker
-  via `getOrCreateSession` without a forced QR re-login. Full destruction
+- For each connected Telegram account (a user with several accounts has
+  several), `SessionManager` keeps a `TelegramService` from
+  `@overpod/mcp-telegram` (a GramJS client holding the MTProto socket) in the
+  same process. There are no worker processes and no IPC. Large listings run
+  one at a time per user (`HEAVY_CALL_LIMIT`, see `src/heavy-call-gate.ts`),
+  which limits how much one user can load the shared process; it does not
+  isolate users from each other. The only worker thread is
+  the admin user report (`src/admin-users-worker.ts`), which reads SQLite
+  read-only.
+- When the MCP-session reaper (`MCP_IDLE_REAP_MS`, default 10 min) closes a
+  user's last MCP session, the MTProto socket of the user's primary account
+  is disconnected (secondary accounts' clients are not; they stay connected),
+  but the client stays in the pool with the same auth key and the
+  `session_string` stays in SQLite. The next tool call from any client
+  reconnects it via `getOrCreateSession` without a QR re-login. Lowering
+  `MCP_IDLE_REAP_MS` closes sockets sooner; it does not shrink the pool. Full destruction
   (logOut + DELETE) happens only on explicit OAuth revoke or Telegram-side
   session revocation.
 
@@ -168,7 +176,7 @@ Users who already held a token for a destination are grandfathered by
 `OAuthProvider.hasGrant()`, so the change was invisible to everyone connected
 at the time it shipped.
 
-### Subsequent calls (warm worker)
+### Subsequent calls (warm client)
 
 ```
 Claude.ai  ─── /mcp + Bearer ──▶  cloud
@@ -176,17 +184,17 @@ Claude.ai  ─── /mcp + Bearer ──▶  cloud
                                   ├─ check usage quota (UsageTracker)
                                   ├─ resolve userId from token
                                   ├─ hit existing TelegramService in Map
-                                  └─ forward MCP method to worker via IPC
+                                  └─ run the tool on it (same process)
                                                       │
                                                       ▼
                                                   Telegram MTProto
 ```
 
-### Cold worker (process restart)
+### Cold client (process restart)
 
 `SessionManager.getOrCreateSession(userId)` falls back to SQLite
-`user_sessions.session_string`, spawns a new worker, hands it the
-session — Telegram does not re-auth.
+`user_sessions.session_string`, decrypts it and builds a new
+`TelegramService` from it - Telegram does not re-auth.
 
 ## Storage layout
 
@@ -194,7 +202,7 @@ All in one SQLite file at `DATABASE_PATH`. Tables:
 
 | Table | Purpose | Notes |
 | --- | --- | --- |
-| `user_sessions` | `userId → MTProto session string` | **Plaintext.** See threat model. |
+| `user_sessions` | `userId → MTProto session string` | Encrypted at rest with AES-GCM when `SESSION_ENCRYPTION_KEY` is set (since v2.40.0); without the key it is stored as plaintext. See threat model. |
 | `oauth_clients` | RFC 7591 dynamic registration entries | One row per Claude.ai/ChatGPT install |
 | `oauth_codes` | Short-lived authorization codes | TTL 10 min, indexed on `expires_at` |
 | `oauth_tokens` | Access tokens (1h) | Indexed on `user_id`, `expires_at` |
