@@ -716,11 +716,14 @@ export const READ_TOOLS: ToolDefinition[] = [
     annotations: READ_OPEN,
     handler: async ({ chatId, messageId }, { telegram }) => {
       const p = await telegram.getPollResults(chatId, messageId);
-      const header = `${p.question}${p.isQuiz ? " [quiz]" : ""}${p.isMulti ? " [multi]" : ""}${p.isClosed ? " [closed]" : ""} — ${p.totalVoters} voters`;
+      // Core marks counts the server withholds (results hidden until the poll closes); they read 0.
+      const hidden = (p as { resultsHidden?: true }).resultsHidden === true;
+      const header = `${p.question}${p.isQuiz ? " [quiz]" : ""}${p.isMulti ? " [multi]" : ""}${p.isClosed ? " [closed]" : ""} — ${p.totalVoters} voters${hidden ? (p.isClosed ? " (per-option results unavailable)" : " (per-option results hidden until the poll closes)") : ""}`;
       const opts = p.options
         .map((o) => {
           const tags = [o.chosen ? "✓" : "", o.correct ? "★" : ""].filter(Boolean).join("");
-          return `  [${o.index}] ${o.text} — ${o.votes} (${o.percent}%) ${tags}`.trimEnd();
+          const counts = hidden ? "" : ` — ${o.votes} (${o.percent}%)`;
+          return `  [${o.index}] ${o.text}${counts} ${tags}`.trimEnd();
         })
         .join("\n");
       return textResult(sanitize(`${header}\n${opts}`));
@@ -963,8 +966,9 @@ export const READ_TOOLS: ToolDefinition[] = [
     inputSchema: {},
     annotations: READ_ONLY,
     handler: async (_args, { telegram }) => {
-      const r = await telegram.getPaidReactionPrivacy();
-      return textResult(`Default paid reaction privacy: ${r.private ? "anonymous" : "show name"}`);
+      const r = (await telegram.getPaidReactionPrivacy()) as { private: boolean; sendAs?: string };
+      const mode = r.private ? "anonymous" : r.sendAs ? `show name (as peer ${r.sendAs})` : "show name";
+      return textResult(`Default paid reaction privacy: ${mode}`);
     },
   },
 

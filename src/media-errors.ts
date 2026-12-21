@@ -95,6 +95,17 @@ export function classifyMediaError(e: unknown): { code: string; message: string;
   }
   const flood = FLOOD.exec(message);
   if (flood) return { code: "RATE_LIMITED", message, retryAfterMs: Number(flood[1]) * 1000 };
+  // A raw Telegram flood error (e.g. while reading the message's media info), by its exact code.
+  const rpc = (e as { errorMessage?: unknown; seconds?: unknown }) ?? {};
+  if (
+    typeof rpc.errorMessage === "string" &&
+    /^FLOOD_(?:PREMIUM_)?WAIT_\d+$/.test(rpc.errorMessage) &&
+    typeof rpc.seconds === "number" &&
+    Number.isFinite(rpc.seconds) &&
+    rpc.seconds >= 0
+  ) {
+    return { code: "RATE_LIMITED", message, retryAfterMs: rpc.seconds * 1000 };
+  }
   if (/exceeds \d+ byte limit/.test(message)) return { code: "MEDIA_TOO_LARGE", message };
   return { code: "TELEGRAM_ERROR", message: toolErrorText(message).replace(/^Error: /, "") };
 }

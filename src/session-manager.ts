@@ -1,7 +1,7 @@
 import { Database } from "bun:sqlite";
 import { createHash, randomBytes } from "node:crypto";
 import { TelegramService } from "@overpod/mcp-telegram/service";
-import { StringSession } from "telegram/sessions/index.js";
+import { StringSession } from "teleproto/sessions/index.js";
 import { isAuthErrorMessage } from "./auth-errors.js";
 import { CLOUD_CLIENT_INFO } from "./cloud-client-info.js";
 import { config } from "./config.js";
