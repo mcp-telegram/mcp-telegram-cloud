@@ -473,7 +473,7 @@
     "title": "Gizlilik Politikası",
     "metaDescription": "{brand} barındırılan Telegram MCP bağlayıcısı için gizlilik politikası.",
     "lastUpdated": "Son güncelleme: {date}",
-    "updatedDate": "12 Aralık 2026",
+    "updatedDate": "21 Aralık 2026",
     "overview": {
       "heading": "Genel bakış",
       "body": "{brand} (<host>{hostLabel}</host>), yapay zeka asistanlarının (Claude, ChatGPT) MCP protokolü üzerinden Telegram hesabınıza erişmesini sağlayan barındırılan bir bağlayıcıdır. Gizliliğiniz bizim için önemlidir. Bu politika, bağlayıcının nelere ulaşabildiğini, neleri sakladığımızı ve haklarınızı açıklar."
@@ -526,6 +526,10 @@
         "4": {
           "term": "Göndermek için yüklediğiniz dosyalar",
           "desc": "Tarayıcıda veya tek kullanımlık bir yükleme bağlantısı üzerinden yüklediğiniz dosya, kendi hesabınızın yüklemesi olarak doğrudan Telegram'a aktarılır ve hiçbir zaman diskimize yazılmaz. Sunucumuz, bir araç dosyayı gönderene kadar en fazla 15 dakika boyunca yalnızca Telegram'ın bu dosyaya ait referansını bellekte tutar."
+        },
+        "5": {
+          "term": "Sunucu istek günlükleri",
+          "desc": "Proxy'miz MCP bağlayıcısının sunucusuna gelen her isteği kaydeder: zaman, yöntem, sorgu parametreleri olmadan yol, yanıt kodu, süre ve istemcinin user agent bilgisi. Tam IP adresiniz bu günlüklerde saklanmaz: yalnızca ağ kısmını (örn. 203.0.113.0/24) ve bundan gizli bir anahtarla türetilen, her gün değişen bir tanımlayıcıyı tutarız. Böylece sorun giderirken ve kötüye kullanıma karşı korurken istekleri birbirinden ayırabiliriz. Bu günlükler 15 gün sonra silinir. Sunucudaki, hâlâ tam IP adreslerini içeren ham proxy dosyası her gün temizlenir."
         }
       }
     },
@@ -582,6 +586,10 @@
         "3": {
           "term": "Geri alınamaz eylemlerin denetim kaydı",
           "desc": "Hesabınızda nelerin yapıldığını kontrol edebilmeniz için 90 gün saklanır, ardından otomatik olarak silinir."
+        },
+        "4": {
+          "term": "Sunucu istek günlükleri",
+          "desc": "IP adresinin ağ kısmı ve her gün değişen bir tanımlayıcıyla birlikte istek bilgileri; sorun giderme ve kötüye kullanıma karşı koruma için saklanır. 15 gün sonra silinir; tam IP adreslerini içeren ham proxy dosyası her gün temizlenir."
         }
       }
     },

@@ -473,7 +473,7 @@
     "title": "Kebijakan Privasi",
     "metaDescription": "Kebijakan privasi untuk konektor MCP Telegram yang dihosting {brand}.",
     "lastUpdated": "Terakhir diperbarui: {date}",
-    "updatedDate": "12 Desember 2026",
+    "updatedDate": "21 Desember 2026",
     "overview": {
       "heading": "Ikhtisar",
       "body": "{brand} (<host>{hostLabel}</host>) adalah konektor terhosting yang memungkinkan asisten AI (Claude, ChatGPT) mengakses akun Telegram Anda melalui protokol MCP. Privasi Anda penting bagi kami. Kebijakan ini menjelaskan apa yang dapat dijangkau konektor, apa yang kami simpan, dan hak-hak Anda."
@@ -526,6 +526,10 @@
         "4": {
           "term": "File yang Anda unggah untuk dikirim",
           "desc": "Berkas yang Anda unggah di peramban atau melalui tautan unggah sekali pakai dialirkan langsung ke Telegram sebagai unggahan dari akun Anda sendiri dan tidak pernah ditulis ke disk kami. Server kami hanya menyimpan referensi Telegram ke berkas tersebut, di memori, paling lama 15 menit hingga sebuah alat mengirimkannya."
+        },
+        "5": {
+          "term": "Log permintaan server",
+          "desc": "Proxy kami mencatat setiap permintaan ke server konektor MCP: waktu, metode, path tanpa parameter kueri, kode respons, durasi, dan user agent klien. Alamat IP lengkap Anda tidak disimpan dalam log ini: kami hanya menyimpan bagian jaringannya (mis. 203.0.113.0/24) dan pengenal yang diturunkan darinya dengan kunci rahasia, yang berubah setiap hari. Dengan begitu kami dapat membedakan permintaan untuk pemecahan masalah dan perlindungan dari penyalahgunaan. Log ini dihapus setelah 15 hari. File mentah proxy di server, yang masih berisi alamat IP lengkap, dikosongkan setiap hari."
         }
       }
     },
@@ -582,6 +586,10 @@
         "3": {
           "term": "Audit tindakan yang tidak dapat dibatalkan",
           "desc": "Disimpan selama 90 hari agar Anda dapat memeriksa apa yang telah dilakukan pada akun Anda, lalu dihapus secara otomatis."
+        },
+        "4": {
+          "term": "Log permintaan server",
+          "desc": "Data permintaan dengan bagian jaringan alamat IP dan pengenal harian, disimpan untuk pemecahan masalah dan perlindungan dari penyalahgunaan. Dihapus setelah 15 hari; file mentah proxy dengan alamat IP lengkap dikosongkan setiap hari."
         }
       }
     },

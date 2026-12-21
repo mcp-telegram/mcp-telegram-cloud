@@ -473,7 +473,7 @@
     "title": "Chính sách quyền riêng tư",
     "metaDescription": "Chính sách quyền riêng tư cho trình kết nối Telegram MCP được lưu trữ {brand}.",
     "lastUpdated": "Cập nhật lần cuối: {date}",
-    "updatedDate": "12 tháng 12 năm 2026",
+    "updatedDate": "21 tháng 12 năm 2026",
     "overview": {
       "heading": "Tổng quan",
       "body": "{brand} (<host>{hostLabel}</host>) là một trình kết nối được lưu trữ trên máy chủ, cho phép các trợ lý AI (Claude, ChatGPT) truy cập tài khoản Telegram của bạn thông qua giao thức MCP. Quyền riêng tư của bạn rất quan trọng đối với chúng tôi. Chính sách này giải thích trình kết nối có thể tiếp cận những gì, chúng tôi lưu trữ những gì, và các quyền của bạn."
@@ -526,6 +526,10 @@
         "4": {
           "term": "Tệp bạn tải lên để gửi",
           "desc": "Tệp bạn tải lên trong trình duyệt hoặc qua liên kết tải lên dùng một lần được truyền thẳng đến Telegram dưới dạng tệp tải lên từ chính tài khoản của bạn và không bao giờ được ghi vào ổ đĩa của chúng tôi. Máy chủ của chúng tôi chỉ lưu tham chiếu của Telegram tới tệp đó, trong bộ nhớ, tối đa 15 phút cho đến khi một công cụ gửi tệp đi."
+        },
+        "5": {
+          "term": "Nhật ký yêu cầu tới máy chủ",
+          "desc": "Proxy của chúng tôi ghi lại mỗi yêu cầu gửi tới máy chủ của trình kết nối MCP: thời điểm, phương thức, đường dẫn không kèm tham số truy vấn, mã phản hồi, thời lượng và user agent của ứng dụng khách. Địa chỉ IP đầy đủ của bạn không được lưu trong các nhật ký này: chúng tôi chỉ giữ phần mạng của địa chỉ (ví dụ: 203.0.113.0/24) và một mã định danh được tạo từ địa chỉ đó bằng khóa bí mật, thay đổi mỗi ngày. Nhờ vậy chúng tôi có thể phân biệt các yêu cầu khi khắc phục sự cố và chống lạm dụng. Các nhật ký này bị xóa sau 15 ngày. Tệp thô của proxy trên máy chủ, vẫn chứa địa chỉ IP đầy đủ, được xóa sạch mỗi ngày."
         }
       }
     },
@@ -582,6 +586,10 @@
         "3": {
           "term": "Kiểm toán các hành động không thể hoàn tác",
           "desc": "Được lưu giữ trong 90 ngày để bạn có thể kiểm tra những gì đã được thực hiện trên tài khoản của mình, sau đó bị xóa tự động."
+        },
+        "4": {
+          "term": "Nhật ký yêu cầu tới máy chủ",
+          "desc": "Thông tin yêu cầu kèm phần mạng của địa chỉ IP và một mã định danh theo ngày, được lưu giữ để khắc phục sự cố và chống lạm dụng. Bị xóa sau 15 ngày; tệp thô của proxy chứa địa chỉ IP đầy đủ được xóa sạch mỗi ngày."
         }
       }
     },

@@ -473,7 +473,7 @@
     "title": "Datenschutzerklärung",
     "metaDescription": "Datenschutzerklärung für den gehosteten Telegram-MCP-Connector von {brand}.",
     "lastUpdated": "Zuletzt aktualisiert: {date}",
-    "updatedDate": "12. Dezember 2026",
+    "updatedDate": "21. Dezember 2026",
     "overview": {
       "heading": "Überblick",
       "body": "{brand} (<host>{hostLabel}</host>) ist ein gehosteter Connector, der KI-Assistenten (Claude, ChatGPT) über das MCP-Protokoll Zugriff auf Ihr Telegram-Konto ermöglicht. Ihre Privatsphäre ist uns wichtig. Diese Richtlinie erläutert, worauf der Connector zugreifen kann, was wir speichern und welche Rechte Sie haben."
@@ -526,6 +526,10 @@
         "4": {
           "term": "Dateien, die Sie zum Senden hochladen",
           "desc": "Eine Datei, die Sie im Browser oder über einen einmaligen Upload-Link hochladen, wird direkt als Upload Ihres eigenen Kontos an Telegram übertragen und nie auf unsere Festplatte geschrieben. Unser Server speichert nur den Verweis von Telegram auf diese Datei, im Arbeitsspeicher, höchstens 15 Minuten lang, bis ein Tool sie sendet."
+        },
+        "5": {
+          "term": "Server-Anfrageprotokolle",
+          "desc": "Unser Proxy protokolliert jede Anfrage an den Server des MCP-Connectors: Zeitpunkt, Methode, Pfad ohne Abfrageparameter, Antwortcode, Dauer und den User-Agent des Clients. Ihre vollständige IP-Adresse wird in diesen Protokollen nicht gespeichert: Wir speichern nur ihren Netzwerkteil (z. B. 203.0.113.0/24) und eine daraus mit einem geheimen Schlüssel abgeleitete Kennung, die sich täglich ändert. So können wir Anfragen bei der Fehlersuche und beim Schutz vor Missbrauch unterscheiden. Die Protokolle werden nach 15 Tagen gelöscht. Die Rohdatei des Proxys auf dem Server, die noch vollständige IP-Adressen enthält, wird täglich geleert."
         }
       }
     },
@@ -582,6 +586,10 @@
         "3": {
           "term": "Protokoll unumkehrbarer Aktionen",
           "desc": "Wird 90 Tage lang aufbewahrt, damit Sie prüfen können, was in Ihrem Konto getan wurde, und anschließend automatisch gelöscht."
+        },
+        "4": {
+          "term": "Server-Anfrageprotokolle",
+          "desc": "Anfragedaten mit dem Netzwerkteil der IP-Adresse und einer täglich wechselnden Kennung, aufbewahrt für die Fehlersuche und den Schutz vor Missbrauch. Werden nach 15 Tagen gelöscht; die Rohdatei des Proxys mit vollständigen IP-Adressen wird täglich geleert."
         }
       }
     },

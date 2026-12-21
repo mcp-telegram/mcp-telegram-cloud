@@ -465,7 +465,7 @@
     "title": "Privacy Policy",
     "metaDescription": "Privacy policy for {brand} hosted Telegram MCP connector.",
     "lastUpdated": "Last updated: {date}",
-    "updatedDate": "December 12, 2026",
+    "updatedDate": "December 21, 2026",
     "overview": {
       "heading": "Overview",
       "body": "{brand} (<host>{hostLabel}</host>) is a hosted connector that lets AI assistants (Claude, ChatGPT) access your Telegram account via the MCP protocol. Your privacy is important to us. This policy explains what the connector can reach, what we store, and your rights."
@@ -518,6 +518,10 @@
         "4": {
           "term": "Files you upload to send",
           "desc": "A file you upload in the browser or through a one-time upload link streams straight to Telegram as an upload of your own account and is never written to our disk. Our server keeps only Telegram's reference to it, in memory, for up to 15 minutes until a tool sends it."
+        },
+        "5": {
+          "term": "Server request logs",
+          "desc": "Our proxy records each request to the connector server: the time, method, path without query parameters, response code, duration and the client's user agent. Your full IP address is not kept in these logs: we store only its network part (for example 203.0.113.0/24) and an identifier derived from it with a secret key, which changes every day, so we can tell requests apart for troubleshooting and abuse protection. These logs are deleted after 15 days. The proxy's raw file on the server, which still contains full IP addresses, is cleared every day."
         }
       }
     },
@@ -574,6 +578,10 @@
         "3": {
           "term": "Audit of irreversible actions",
           "desc": "Kept for 90 days so you can check what was done on your account, then deleted automatically."
+        },
+        "4": {
+          "term": "Server request logs",
+          "desc": "Request details with the network part of the IP address and a daily identifier, kept for troubleshooting and abuse protection. Deleted after 15 days; the proxy's raw file with full IP addresses is cleared every day."
         }
       }
     },
