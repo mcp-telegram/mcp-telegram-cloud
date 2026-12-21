@@ -12,8 +12,10 @@
  * SDK's own `tools/list` over an in-memory transport.
  *
  * Allowed without touching the fixture: new OPTIONAL arguments and description
- * wording. Everything else needs a new submission; update the fixture in the
- * same PR as that submission. Rules: pinned issue #52 (review freeze).
+ * wording. A new tool is allowed too: list it in `servedButNotReviewed` with a
+ * reason. Renaming or removing a tool, or changing its annotations or required
+ * arguments, needs a new submission; update the fixture in the same PR as that
+ * submission. Rules: pinned issue #52 (compatibility with the published version).
  */
 process.env.ISSUER ??= "https://reviewed-tool-contract-test.invalid";
 process.env.TELEGRAM_API_ID ??= "1";
@@ -49,7 +51,11 @@ const contract = JSON.parse(
   readFileSync(new URL("./fixtures/reviewed-tool-contract.json", import.meta.url), "utf8"),
 ) as {
   review: string;
-  /** Tools already live before this guard existed but missing from the review snapshot. Do not add to this list. */
+  /**
+   * Tools served but not in the reviewed snapshot, each with a reason. New tools added
+   * between submissions go here (compatibility rule, #52); the next submission moves
+   * them into `tools`.
+   */
   servedButNotReviewed: Array<{ name: string; reason: string }>;
   tools: ReviewedTool[];
 };
@@ -121,7 +127,7 @@ describe(`reviewed tool contract (${contract.review})`, () => {
       extra,
       [],
       `tool(s) not in the reviewed contract: ${extra.join(", ")}. ` +
-        "Keep new tools out of the hosted catalog (requiresEnv or not registered) until the review is decided (#52).",
+        "List a new tool in servedButNotReviewed with a reason, or keep it out of the hosted catalog (requiresEnv or not registered); see #52.",
     );
   });
 

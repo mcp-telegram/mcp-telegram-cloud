@@ -103,12 +103,12 @@ account** for development. The session DB stores plaintext MTProto sessions.
 
 ## Directory reviews
 
-While the hosted server is under review in the ChatGPT or Claude directory,
-reviewers test the live server with a demo account and a snapshot of our
-tools. Issues labelled `review-sensitive` touch that contract. Before you
-change tool names or annotations, OAuth, sessions, cleanup jobs or rate
-limits, read the pinned
-[review freeze issue](https://github.com/mcp-telegram/mcp-telegram-cloud/issues/52).
+Chatroost is published in the ChatGPT app directory, and installs from there
+rely on the published tool definitions; directory reviewers also test the live
+server with a demo account. Issues labelled `review-sensitive` touch that
+contract. Before you change tool names or annotations, OAuth, sessions,
+cleanup jobs or rate limits, read the pinned
+[compatibility rule](https://github.com/mcp-telegram/mcp-telegram-cloud/issues/52).
 
 ## Releasing (maintainers only)
 
