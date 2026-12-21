@@ -1,4 +1,4 @@
-import { formatEditFolderResult } from "@overpod/mcp-telegram/service";
+import { formatEditFolderResult, joinChatText } from "@overpod/mcp-telegram/service";
 import { z } from "zod";
 import type { ToolDefinition } from "../tool-registry.js";
 import {
@@ -516,7 +516,7 @@ export const CHATS_TOOLS: ToolDefinition[] = [
     annotations: OUTBOUND_WRITE,
     handler: async ({ target }, { telegram }) => {
       const result = await telegram.joinChat(target);
-      return textResult(`Joined ${result.type}: ${sanitize(result.title)} (ID: ${result.id})`);
+      return textResult(sanitize(joinChatText(result, target)));
     },
   },
 
