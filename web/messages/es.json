@@ -473,7 +473,7 @@
     "title": "Política de privacidad",
     "metaDescription": "Política de privacidad del conector MCP de Telegram alojado de {brand}.",
     "lastUpdated": "Última actualización: {date}",
-    "updatedDate": "12 de diciembre de 2026",
+    "updatedDate": "21 de diciembre de 2026",
     "overview": {
       "heading": "Resumen",
       "body": "{brand} (<host>{hostLabel}</host>) es un conector alojado que permite a los asistentes de IA (Claude, ChatGPT) acceder a tu cuenta de Telegram mediante el protocolo MCP. Tu privacidad es importante para nosotros. Esta política explica a qué puede acceder el conector, qué almacenamos y cuáles son tus derechos."
@@ -526,6 +526,10 @@
         "4": {
           "term": "Archivos que subes para enviar",
           "desc": "Un archivo que subes en el navegador o mediante un enlace de subida de un solo uso se transmite directamente a Telegram como una subida de tu propia cuenta y nunca se escribe en nuestro disco. Nuestro servidor solo conserva la referencia de Telegram a ese archivo, en memoria, durante un máximo de 15 minutos, hasta que una herramienta lo envía."
+        },
+        "5": {
+          "term": "Registros de solicitudes al servidor",
+          "desc": "Nuestro proxy registra cada solicitud al servidor del conector MCP: la hora, el método, la ruta sin parámetros de consulta, el código de respuesta, la duración y el user agent del cliente. Tu dirección IP completa no se guarda en estos registros: solo conservamos su parte de red (por ejemplo, 203.0.113.0/24) y un identificador derivado de ella con una clave secreta, que cambia cada día. Así podemos distinguir las solicitudes para resolver problemas y prevenir abusos. Estos registros se eliminan a los 15 días. El archivo sin procesar del proxy en el servidor, que aún contiene direcciones IP completas, se vacía cada día."
         }
       }
     },
@@ -582,6 +586,10 @@
         "3": {
           "term": "Auditoría de acciones irreversibles",
           "desc": "Se conserva durante 90 días para que puedas comprobar qué se hizo en tu cuenta y después se elimina automáticamente."
+        },
+        "4": {
+          "term": "Registros de solicitudes al servidor",
+          "desc": "Datos de la solicitud con la parte de red de la dirección IP y un identificador diario, conservados para resolver problemas y prevenir abusos. Se eliminan a los 15 días; el archivo sin procesar del proxy con direcciones IP completas se vacía cada día."
         }
       }
     },

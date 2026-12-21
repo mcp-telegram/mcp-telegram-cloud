@@ -473,7 +473,7 @@
     "title": "Politique de confidentialité",
     "metaDescription": "Politique de confidentialité du connecteur MCP Telegram hébergé de {brand}.",
     "lastUpdated": "Dernière mise à jour : {date}",
-    "updatedDate": "12 décembre 2026",
+    "updatedDate": "21 décembre 2026",
     "overview": {
       "heading": "Aperçu",
       "body": "{brand} (<host>{hostLabel}</host>) est un connecteur hébergé qui permet aux assistants IA (Claude, ChatGPT) d'accéder à votre compte Telegram via le protocole MCP. Votre vie privée est importante pour nous. Cette politique explique ce à quoi le connecteur peut accéder, ce que nous stockons et vos droits."
@@ -526,6 +526,10 @@
         "4": {
           "term": "Fichiers que vous téléversez pour les envoyer",
           "desc": "Un fichier que vous téléversez dans le navigateur ou via un lien de téléversement à usage unique est transmis en flux directement à Telegram en tant que téléversement effectué par votre propre compte et n'est jamais écrit sur notre disque. Notre serveur ne conserve que la référence Telegram à ce fichier, en mémoire, pendant 15 minutes au maximum, jusqu'à ce qu'un outil l'envoie."
+        },
+        "5": {
+          "term": "Journaux des requêtes au serveur",
+          "desc": "Notre proxy enregistre chaque requête adressée au serveur du connecteur MCP : l'heure, la méthode, le chemin sans paramètres de requête, le code de réponse, la durée et le user-agent du client. Votre adresse IP complète n'est pas conservée dans ces journaux : nous ne gardons que sa partie réseau (par ex. 203.0.113.0/24) et un identifiant dérivé de celle-ci avec une clé secrète, qui change chaque jour. Cela nous permet de distinguer les requêtes pour le dépannage et la protection contre les abus. Ces journaux sont supprimés au bout de 15 jours. Le fichier brut du proxy sur le serveur, qui contient encore les adresses IP complètes, est vidé chaque jour."
         }
       }
     },
@@ -582,6 +586,10 @@
         "3": {
           "term": "Audit des actions irréversibles",
           "desc": "Conservé pendant 90 jours afin que vous puissiez vérifier ce qui a été fait sur votre compte, puis supprimé automatiquement."
+        },
+        "4": {
+          "term": "Journaux des requêtes au serveur",
+          "desc": "Données de la requête avec la partie réseau de l'adresse IP et un identifiant quotidien, conservées pour le dépannage et la protection contre les abus. Supprimées au bout de 15 jours ; le fichier brut du proxy contenant les adresses IP complètes est vidé chaque jour."
         }
       }
     },

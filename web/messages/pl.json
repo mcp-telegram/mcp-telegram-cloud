@@ -473,7 +473,7 @@
     "title": "Polityka prywatności",
     "metaDescription": "Polityka prywatności hostowanego konektora Telegram MCP {brand}.",
     "lastUpdated": "Ostatnia aktualizacja: {date}",
-    "updatedDate": "12 grudnia 2026",
+    "updatedDate": "21 grudnia 2026",
     "overview": {
       "heading": "Przegląd",
       "body": "{brand} (<host>{hostLabel}</host>) to hostowany konektor, który umożliwia asystentom AI (Claude, ChatGPT) dostęp do Twojego konta Telegram za pośrednictwem protokołu MCP. Twoja prywatność jest dla nas ważna. Niniejsza polityka wyjaśnia, do czego konektor ma dostęp, co przechowujemy i jakie masz prawa."
@@ -526,6 +526,10 @@
         "4": {
           "term": "Pliki przesyłane do wysłania",
           "desc": "Plik przesłany w przeglądarce lub przez jednorazowy link do przesyłania trafia strumieniowo bezpośrednio do Telegramu jako przesłanie z Twojego własnego konta i nigdy nie jest zapisywany na naszym dysku. Nasz serwer przechowuje jedynie odwołanie Telegramu do tego pliku, w pamięci, przez maksymalnie 15 minut, dopóki narzędzie go nie wyśle."
+        },
+        "5": {
+          "term": "Dzienniki żądań do serwera",
+          "desc": "Nasz serwer proxy zapisuje każde żądanie do serwera konektora MCP: czas, metodę, ścieżkę bez parametrów zapytania, kod odpowiedzi, czas trwania i user agent klienta. Pełny adres IP nie jest przechowywany w tych dziennikach: zapisujemy tylko jego część sieciową (np. 203.0.113.0/24) i identyfikator wyliczony z niego za pomocą tajnego klucza, który zmienia się codziennie. Dzięki temu możemy rozróżniać żądania przy rozwiązywaniu problemów i ochronie przed nadużyciami. Te dzienniki są usuwane po 15 dniach. Surowy plik serwera proxy, który nadal zawiera pełne adresy IP, jest czyszczony codziennie."
         }
       }
     },
@@ -582,6 +586,10 @@
         "3": {
           "term": "Rejestr działań nieodwracalnych",
           "desc": "Przechowywany przez 90 dni, abyś mógł/mogła sprawdzić, co zostało wykonane na Twoim koncie, a następnie usuwany automatycznie."
+        },
+        "4": {
+          "term": "Dzienniki żądań do serwera",
+          "desc": "Dane żądania z częścią sieciową adresu IP i codziennym identyfikatorem, przechowywane na potrzeby rozwiązywania problemów i ochrony przed nadużyciami. Usuwane po 15 dniach; surowy plik serwera proxy z pełnymi adresami IP jest czyszczony codziennie."
         }
       }
     },
