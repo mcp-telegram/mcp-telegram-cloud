@@ -1,6 +1,6 @@
 {
   "name": "mcp-telegram-cloud",
-  "version": "2.68.24",
+  "version": "2.68.25",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -40,14 +40,14 @@
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@overpod/mcp-telegram": "^1.49.1",
     "dotenv": "^18.0.10",
-    "hono": "^4.13.22",
+    "hono": "^5.0.3",
     "qrcode": "^1.5.4",
     "telegram": "^2.26.22",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
-    "@types/bun": "^1.4.5",
+    "@types/bun": "^1.5.0",
     "@types/node": "^26.6.12",
     "@types/qrcode": "^1.5.6",
     "husky": "^9.1.7",
