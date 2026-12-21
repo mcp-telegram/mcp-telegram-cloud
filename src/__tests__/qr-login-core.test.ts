@@ -199,3 +199,32 @@ describe("qr-login-core", () => {
     assert.equal(created.count, 0);
   });
 });
+
+describe("runQrLogin cancellation", () => {
+  it("passes the attempt's abort signal so a closed page frees its slot at once", async () => {
+    const { QrLoginGate } = await import("../qr-login-core.js");
+    const gate = new QrLoginGate(() => 1);
+    let seenSignal: AbortSignal | undefined;
+    const factory: QrClientFactory = () => ({
+      connect: async () => true,
+      // Emulates teleproto: the QR loop only ends early through abortSignal (destroy() does not).
+      signInUserWithQrCode: (_creds, params) =>
+        new Promise((_resolve, reject) => {
+          seenSignal = params.abortSignal;
+          void params.qrCode({ token: Buffer.from("t"), expires: 0 });
+          params.abortSignal?.addEventListener("abort", () => reject(new Error("AbortError")), { once: true });
+        }),
+      saveSession: () => "",
+      destroy: async () => {},
+    });
+    const external = new AbortController();
+    const hooks = { onQr: () => external.abort(), requestPassword: async () => "" } as unknown as QrLoginHooks;
+    const started = Date.now();
+    const outcome = await runQrLogin(hooks, external.signal, factory, gate);
+    assert.equal(outcome.ok, false);
+    assert.ok(seenSignal, "abortSignal was passed to signInUserWithQrCode");
+    assert.ok(Date.now() - started < 2000);
+    assert.equal(gate.tryEnter(), true, "the slot is free for the next login");
+    gate.leave();
+  });
+});

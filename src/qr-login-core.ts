@@ -1,8 +1,8 @@
 import { resolveClientInfo } from "@overpod/mcp-telegram/service";
 import QRCode from "qrcode";
-import { TelegramClient } from "telegram";
-import { Logger, LogLevel } from "telegram/extensions/Logger.js";
-import { StringSession } from "telegram/sessions/index.js";
+import { MTProxyTransport, SocksTransport, TelegramClient, type Transport, WebSocketTransport } from "teleproto";
+import { Logger, LogLevel } from "teleproto/extensions/Logger.js";
+import { StringSession } from "teleproto/sessions/index.js";
 import { CLOUD_CLIENT_INFO } from "./cloud-client-info.js";
 import { config } from "./config.js";
 
@@ -73,7 +73,7 @@ export interface QrLoginOutcome {
 }
 
 /**
- * Minimal slice of GramJS `TelegramClient` we depend on. Declared as an
+ * Minimal slice of teleproto's `TelegramClient` we depend on. Declared as an
  * interface so tests can inject a fake that drives the `qrCode`/`password`
  * callbacks without touching the network.
  */
@@ -81,6 +81,8 @@ export interface QrSignInParams {
   qrCode: (qr: { token: Buffer; expires: number }) => Promise<void>;
   password?: (hint?: string) => Promise<string>;
   onError: (err: Error) => Promise<boolean>;
+  /** Ends teleproto's QR loop at once; destroy() alone waits for its next token refresh (up to 30 s). */
+  abortSignal?: AbortSignal;
 }
 export interface QrTelegramClient {
   connect(): Promise<boolean>;
@@ -91,27 +93,25 @@ export interface QrTelegramClient {
 }
 export type QrClientFactory = () => QrTelegramClient;
 
-/** Mirror of the proxy resolution in `@overpod/mcp-telegram` so self-hosters
- *  who run behind TELEGRAM_PROXY_* keep working when we drive GramJS ourselves. */
-function resolveProxy(): Record<string, unknown> | undefined {
+/** Mirror of the transport resolution in `@overpod/mcp-telegram` so self-hosters who run
+ *  behind TELEGRAM_PROXY_* keep working when we drive teleproto ourselves. Built from this
+ *  package's own teleproto: the core's copy may be a different module instance. */
+function resolveTransport(): Transport | undefined {
   const ip = process.env.TELEGRAM_PROXY_IP;
   const port = process.env.TELEGRAM_PROXY_PORT;
-  if (!ip || !port) return undefined;
-  const secret = process.env.TELEGRAM_PROXY_SECRET;
-  if (secret) return { ip, port: Number(port), secret, MTProxy: true };
-  return {
-    ip,
-    port: Number(port),
-    socksType: Number(process.env.TELEGRAM_PROXY_SOCKS_TYPE || "5"),
-    ...(process.env.TELEGRAM_PROXY_USERNAME && { username: process.env.TELEGRAM_PROXY_USERNAME }),
-    ...(process.env.TELEGRAM_PROXY_PASSWORD && { password: process.env.TELEGRAM_PROXY_PASSWORD }),
-  };
-}
-
-function resolveUseWSS(proxy: unknown): boolean {
-  const useWSS = process.env.TELEGRAM_USE_WSS === "true";
-  // GramJS cannot combine an SSL transport with a proxy — proxy wins.
-  return useWSS && !proxy;
+  if (ip && port) {
+    const secret = process.env.TELEGRAM_PROXY_SECRET;
+    if (secret) return new MTProxyTransport({ host: ip, port: Number(port), secret });
+    return new SocksTransport({
+      host: ip,
+      port: Number(port),
+      version: Number(process.env.TELEGRAM_PROXY_SOCKS_TYPE || "5") as 4 | 5,
+      ...(process.env.TELEGRAM_PROXY_USERNAME && { username: process.env.TELEGRAM_PROXY_USERNAME }),
+      ...(process.env.TELEGRAM_PROXY_PASSWORD && { password: process.env.TELEGRAM_PROXY_PASSWORD }),
+    });
+  }
+  // TCP already uses port 443; TELEGRAM_USE_WSS=true switches to WebSocket. A proxy wins.
+  return process.env.TELEGRAM_USE_WSS === "true" ? new WebSocketTransport() : undefined;
 }
 
 function resolveBaseLogger(): Logger {
@@ -129,18 +129,17 @@ function resolveBaseLogger(): Logger {
   return new Logger(level);
 }
 
-/** The GramJS client a QR login runs on. Exported so tests can check what it sends in InitConnection. */
+/** The teleproto client a QR login runs on. Exported so tests can check what it sends in InitConnection. */
 export function buildQrTelegramClient(): TelegramClient {
-  const proxy = resolveProxy();
   return new TelegramClient(new StringSession(""), config.telegramApiId, config.telegramApiHash, {
     connectionRetries: 5,
-    useWSS: resolveUseWSS(proxy),
-    // Cap gramJS's INFO-level reconnect logging so a flaky DC path can't flood
+    reconnectRetries: 5,
+    transport: resolveTransport(),
+    // Cap the client's INFO-level reconnect logging so a flaky DC path can't flood
     // stdout during QR polling. Override via TELEGRAM_LOG_LEVEL when debugging.
     baseLogger: resolveBaseLogger(),
     // The QR login creates the Telegram authorization, so this is the name users see first.
     ...resolveClientInfo(CLOUD_CLIENT_INFO),
-    ...(proxy && { proxy: proxy as never }),
   });
 }
 
@@ -148,7 +147,7 @@ const defaultClientFactory: QrClientFactory = () => {
   const client = buildQrTelegramClient();
   return {
     connect: () => client.connect(),
-    signInUserWithQrCode: (creds, params) => client.signInUserWithQrCode(creds, params as never),
+    signInUserWithQrCode: (creds, params) => client.signInUserWithQrCode(creds, params),
     saveSession: () => client.session.save() as unknown as string,
     destroy: () => client.destroy(),
   };
@@ -203,7 +202,13 @@ async function runQrLoginAttempt(
   clientFactory: QrClientFactory,
 ): Promise<QrLoginOutcome> {
   const creds = { apiId: config.telegramApiId, apiHash: config.telegramApiHash };
-  const client = clientFactory();
+  let client: QrTelegramClient;
+  try {
+    client = clientFactory();
+  } catch (err) {
+    // teleproto validates TELEGRAM_PROXY_* while building the client, before any network.
+    return { ok: false, message: (err as Error)?.message ?? String(err) };
+  }
 
   // Captured failure reason — set on the deadline and by onError for
   // non-retryable cases, so we surface a precise message instead of GramJS's
@@ -252,6 +257,8 @@ async function runQrLoginAttempt(
     }
 
     await client.signInUserWithQrCode(creds, {
+      // A closed page frees its QR slot right away instead of after the next token refresh.
+      abortSignal: attempt.signal,
       qrCode: async ({ token }) => {
         const url = `tg://login?token=${Buffer.from(token).toString("base64url")}`;
         // GramJS may re-emit the same token; only redraw on change.

@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { pathToFileURL } from "node:url";
 import type { TelegramService } from "@overpod/mcp-telegram/service";
-import type { Api } from "telegram/tl/index.js";
+import type { Api } from "teleproto/tl/index.js";
 
 const { CLOUD_CLIENT_INFO, cloudVersion } = await import("../cloud-client-info.js");
 const { config } = await import("../config.js");
