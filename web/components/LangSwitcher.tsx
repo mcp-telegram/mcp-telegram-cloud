@@ -11,9 +11,11 @@ import { isGuideLocale } from "@/lib/guides";
 import { getLocale, switchableLocales } from "@/lib/locales";
 import s from "./LangSwitcher.module.css";
 
-const sortedSwitchable = [...switchableLocales].sort((a, b) =>
-  a.nameNative.localeCompare(b.nameNative, undefined, { sensitivity: "base" }),
-);
+// Fixed collation locale: with the runtime default, the server (en-US in Docker)
+// and a browser with another UI language order the options differently, and
+// hydration fails with React error #418.
+const nameCollator = new Intl.Collator("en", { sensitivity: "base" });
+const sortedSwitchable = [...switchableLocales].sort((a, b) => nameCollator.compare(a.nameNative, b.nameNative));
 
 export function LangSwitcher() {
   const t = useTranslations("language");
