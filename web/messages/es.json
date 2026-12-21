@@ -530,6 +530,10 @@
         "5": {
           "term": "Registros de solicitudes al servidor",
           "desc": "Nuestro proxy registra cada solicitud al servidor del conector MCP: la hora, el método, la ruta sin parámetros de consulta, el código de respuesta, la duración y el user agent del cliente. Tu dirección IP completa no se guarda en estos registros: solo conservamos su parte de red (por ejemplo, 203.0.113.0/24) y un identificador derivado de ella con una clave secreta, que cambia cada día. Así podemos distinguir las solicitudes para resolver problemas y prevenir abusos. Estos registros se eliminan a los 15 días. El archivo sin procesar del proxy en el servidor, que aún contiene direcciones IP completas, se vacía cada día."
+        },
+        "6": {
+          "term": "Registros técnicos del servicio",
+          "desc": "Para la supervisión y la resolución de problemas, el servidor registra eventos del servicio: qué herramienta se invocó, desde qué cliente de IA, con qué resultado y cuánto tardó, así como los errores. En lugar de tu ID de Telegram, estos registros contienen un identificador seudónimo derivado con una clave secreta. No incluyen el texto de los mensajes, números de teléfono ni direcciones IP. Un mensaje de error puede contener el identificador numérico de un chat. Los registros se guardan en nuestro propio servidor de supervisión y se eliminan a los 15 días."
         }
       }
     },
@@ -590,6 +594,10 @@
         "4": {
           "term": "Registros de solicitudes al servidor",
           "desc": "Datos de la solicitud con la parte de red de la dirección IP y un identificador diario, conservados para resolver problemas y prevenir abusos. Se eliminan a los 15 días; el archivo sin procesar del proxy con direcciones IP completas se vacía cada día."
+        },
+        "5": {
+          "term": "Registros técnicos del servicio",
+          "desc": "Eventos y errores del servicio con un identificador seudónimo de usuario, conservados para la supervisión y la resolución de problemas. Se eliminan a los 15 días."
         }
       }
     },

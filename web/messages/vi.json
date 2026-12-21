@@ -530,6 +530,10 @@
         "5": {
           "term": "Nhật ký yêu cầu tới máy chủ",
           "desc": "Proxy của chúng tôi ghi lại mỗi yêu cầu gửi tới máy chủ của trình kết nối MCP: thời điểm, phương thức, đường dẫn không kèm tham số truy vấn, mã phản hồi, thời lượng và user agent của ứng dụng khách. Địa chỉ IP đầy đủ của bạn không được lưu trong các nhật ký này: chúng tôi chỉ giữ phần mạng của địa chỉ (ví dụ: 203.0.113.0/24) và một mã định danh được tạo từ địa chỉ đó bằng khóa bí mật, thay đổi mỗi ngày. Nhờ vậy chúng tôi có thể phân biệt các yêu cầu khi khắc phục sự cố và chống lạm dụng. Các nhật ký này bị xóa sau 15 ngày. Tệp thô của proxy trên máy chủ, vẫn chứa địa chỉ IP đầy đủ, được xóa sạch mỗi ngày."
+        },
+        "6": {
+          "term": "Nhật ký kỹ thuật của dịch vụ",
+          "desc": "Để giám sát và khắc phục sự cố, máy chủ ghi lại các sự kiện của dịch vụ: công cụ nào được gọi, bởi ứng dụng AI nào, với kết quả gì và mất bao lâu, cùng các lỗi. Thay cho ID Telegram của bạn, các nhật ký này chứa một mã định danh bí danh được tạo bằng khóa bí mật. Nội dung tin nhắn, số điện thoại và địa chỉ IP không có trong đó. Thông báo lỗi có thể chứa mã định danh dạng số của một cuộc trò chuyện. Các nhật ký được lưu trên máy chủ giám sát của chính chúng tôi và bị xóa sau 15 ngày."
         }
       }
     },
@@ -590,6 +594,10 @@
         "4": {
           "term": "Nhật ký yêu cầu tới máy chủ",
           "desc": "Thông tin yêu cầu kèm phần mạng của địa chỉ IP và một mã định danh theo ngày, được lưu giữ để khắc phục sự cố và chống lạm dụng. Bị xóa sau 15 ngày; tệp thô của proxy chứa địa chỉ IP đầy đủ được xóa sạch mỗi ngày."
+        },
+        "5": {
+          "term": "Nhật ký kỹ thuật của dịch vụ",
+          "desc": "Sự kiện và lỗi của dịch vụ kèm mã định danh bí danh của người dùng, được lưu giữ để giám sát và khắc phục sự cố. Bị xóa sau 15 ngày."
         }
       }
     },

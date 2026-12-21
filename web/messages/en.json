@@ -522,6 +522,10 @@
         "5": {
           "term": "Server request logs",
           "desc": "Our proxy records each request to the connector server: the time, method, path without query parameters, response code, duration and the client's user agent. Your full IP address is not kept in these logs: we store only its network part (for example 203.0.113.0/24) and an identifier derived from it with a secret key, which changes every day, so we can tell requests apart for troubleshooting and abuse protection. These logs are deleted after 15 days. The proxy's raw file on the server, which still contains full IP addresses, is cleared every day."
+        },
+        "6": {
+          "term": "Service technical logs",
+          "desc": "For monitoring and troubleshooting, the server records service events: which tool was called, by which AI client, with what result and how long it took, as well as errors. Instead of your Telegram ID, these logs carry a pseudonymous identifier derived with a secret key. Message text, phone numbers and IP addresses are not included. An error message may contain a numeric chat identifier. The logs are kept on our own monitoring server and deleted after 15 days."
         }
       }
     },
@@ -582,6 +586,10 @@
         "4": {
           "term": "Server request logs",
           "desc": "Request details with the network part of the IP address and a daily identifier, kept for troubleshooting and abuse protection. Deleted after 15 days; the proxy's raw file with full IP addresses is cleared every day."
+        },
+        "5": {
+          "term": "Service technical logs",
+          "desc": "Service events and errors with a pseudonymous user identifier, kept for monitoring and troubleshooting. Deleted after 15 days."
         }
       }
     },

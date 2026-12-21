@@ -530,6 +530,10 @@
         "5": {
           "term": "Log delle richieste al server",
           "desc": "Il nostro proxy registra ogni richiesta al server del connettore MCP: ora, metodo, percorso senza parametri di query, codice di risposta, durata e user agent del client. Il tuo indirizzo IP completo non viene conservato in questi log: memorizziamo solo la sua parte di rete (ad es. 203.0.113.0/24) e un identificativo ricavato da esso con una chiave segreta, che cambia ogni giorno. Così possiamo distinguere le richieste per la risoluzione dei problemi e la protezione dagli abusi. Questi log vengono eliminati dopo 15 giorni. Il file grezzo del proxy sul server, che contiene ancora gli indirizzi IP completi, viene svuotato ogni giorno."
+        },
+        "6": {
+          "term": "Log tecnici del servizio",
+          "desc": "Per il monitoraggio e la risoluzione dei problemi, il server registra eventi di servizio: quale strumento è stato chiamato, da quale client AI, con quale esito e in quanto tempo, oltre agli errori. Al posto del tuo ID Telegram, questi log contengono un identificativo pseudonimo ricavato con una chiave segreta. Il testo dei messaggi, i numeri di telefono e gli indirizzi IP non vi compaiono. Un messaggio di errore può contenere l'identificativo numerico di una chat. I log sono conservati sul nostro server di monitoraggio e vengono eliminati dopo 15 giorni."
         }
       }
     },
@@ -590,6 +594,10 @@
         "4": {
           "term": "Log delle richieste al server",
           "desc": "Dati della richiesta con la parte di rete dell'indirizzo IP e un identificativo giornaliero, conservati per la risoluzione dei problemi e la protezione dagli abusi. Eliminati dopo 15 giorni; il file grezzo del proxy con gli indirizzi IP completi viene svuotato ogni giorno."
+        },
+        "5": {
+          "term": "Log tecnici del servizio",
+          "desc": "Eventi ed errori del servizio con un identificativo utente pseudonimo, conservati per il monitoraggio e la risoluzione dei problemi. Eliminati dopo 15 giorni."
         }
       }
     },

@@ -530,6 +530,10 @@
         "5": {
           "term": "Server-Anfrageprotokolle",
           "desc": "Unser Proxy protokolliert jede Anfrage an den Server des MCP-Connectors: Zeitpunkt, Methode, Pfad ohne Abfrageparameter, Antwortcode, Dauer und den User-Agent des Clients. Ihre vollständige IP-Adresse wird in diesen Protokollen nicht gespeichert: Wir speichern nur ihren Netzwerkteil (z. B. 203.0.113.0/24) und eine daraus mit einem geheimen Schlüssel abgeleitete Kennung, die sich täglich ändert. So können wir Anfragen bei der Fehlersuche und beim Schutz vor Missbrauch unterscheiden. Die Protokolle werden nach 15 Tagen gelöscht. Die Rohdatei des Proxys auf dem Server, die noch vollständige IP-Adressen enthält, wird täglich geleert."
+        },
+        "6": {
+          "term": "Technische Protokolle des Dienstes",
+          "desc": "Zur Überwachung und Fehlersuche protokolliert der Server Dienstereignisse: welches Tool von welchem KI-Client aufgerufen wurde, mit welchem Ergebnis und wie lange es dauerte, sowie Fehler. Statt Ihrer Telegram-ID enthalten diese Protokolle eine pseudonyme Kennung, die mit einem geheimen Schlüssel abgeleitet wird. Nachrichtentext, Telefonnummern und IP-Adressen sind darin nicht enthalten. Eine Fehlermeldung kann eine numerische Chat-ID enthalten. Die Protokolle liegen auf unserem eigenen Monitoring-Server und werden nach 15 Tagen gelöscht."
         }
       }
     },
@@ -590,6 +594,10 @@
         "4": {
           "term": "Server-Anfrageprotokolle",
           "desc": "Anfragedaten mit dem Netzwerkteil der IP-Adresse und einer täglich wechselnden Kennung, aufbewahrt für die Fehlersuche und den Schutz vor Missbrauch. Werden nach 15 Tagen gelöscht; die Rohdatei des Proxys mit vollständigen IP-Adressen wird täglich geleert."
+        },
+        "5": {
+          "term": "Technische Protokolle des Dienstes",
+          "desc": "Dienstereignisse und Fehler mit einer pseudonymen Benutzerkennung, aufbewahrt für Überwachung und Fehlersuche. Werden nach 15 Tagen gelöscht."
         }
       }
     },

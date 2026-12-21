@@ -530,6 +530,10 @@
         "5": {
           "term": "Log permintaan server",
           "desc": "Proxy kami mencatat setiap permintaan ke server konektor MCP: waktu, metode, path tanpa parameter kueri, kode respons, durasi, dan user agent klien. Alamat IP lengkap Anda tidak disimpan dalam log ini: kami hanya menyimpan bagian jaringannya (mis. 203.0.113.0/24) dan pengenal yang diturunkan darinya dengan kunci rahasia, yang berubah setiap hari. Dengan begitu kami dapat membedakan permintaan untuk pemecahan masalah dan perlindungan dari penyalahgunaan. Log ini dihapus setelah 15 hari. File mentah proxy di server, yang masih berisi alamat IP lengkap, dikosongkan setiap hari."
+        },
+        "6": {
+          "term": "Log teknis layanan",
+          "desc": "Untuk pemantauan dan pemecahan masalah, server mencatat peristiwa layanan: alat mana yang dipanggil, oleh klien AI mana, dengan hasil apa dan berapa lama, serta kesalahan. Alih-alih ID Telegram Anda, log ini memuat pengenal pseudonim yang diturunkan dengan kunci rahasia. Teks pesan, nomor telepon, dan alamat IP tidak dimasukkan. Pesan kesalahan dapat berisi pengenal numerik obrolan. Log ini disimpan di server pemantauan milik kami sendiri dan dihapus setelah 15 hari."
         }
       }
     },
@@ -590,6 +594,10 @@
         "4": {
           "term": "Log permintaan server",
           "desc": "Data permintaan dengan bagian jaringan alamat IP dan pengenal harian, disimpan untuk pemecahan masalah dan perlindungan dari penyalahgunaan. Dihapus setelah 15 hari; file mentah proxy dengan alamat IP lengkap dikosongkan setiap hari."
+        },
+        "5": {
+          "term": "Log teknis layanan",
+          "desc": "Peristiwa dan kesalahan layanan dengan pengenal pengguna pseudonim, disimpan untuk pemantauan dan pemecahan masalah. Dihapus setelah 15 hari."
         }
       }
     },
