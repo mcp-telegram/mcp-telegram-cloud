@@ -302,9 +302,32 @@ async function handleToolError(
     event: "tool.error",
     tool: toolName,
     error: logged,
+    ...tlParseErrorFields(e),
     ...caller,
   });
   return { content: [{ type: "text", text: toolErrorText(msg) }], isError: true };
+}
+
+/**
+ * teleproto's TypeNotFoundError ("Could not find a matching Constructor ID…") names the unknown
+ * constructor only on its second line, which loggableToolError drops. Its numeric fields are
+ * safe to log (no user content) and identify the TL object teleproto failed to read; the
+ * remaining bytes themselves may hold message text and are never logged, only their count.
+ */
+export function tlParseErrorFields(e: unknown): { tlConstructorId?: string; tlRemainingBytes?: number } {
+  let current: unknown = e;
+  for (let depth = 0; depth < 4 && current && typeof current === "object"; depth++) {
+    const { invalidConstructorId: id, remaining } = current as { invalidConstructorId?: unknown; remaining?: unknown };
+    if (typeof id === "number" && Number.isFinite(id)) {
+      const length = (remaining as { length?: unknown } | undefined)?.length;
+      return {
+        tlConstructorId: `0x${(id >>> 0).toString(16).padStart(8, "0")}`,
+        ...(typeof length === "number" && { tlRemainingBytes: length }),
+      };
+    }
+    current = (current as { cause?: unknown }).cause;
+  }
+  return {};
 }
 
 /**

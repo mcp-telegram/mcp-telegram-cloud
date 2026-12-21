@@ -7,7 +7,7 @@ import {
   UNCONFIRMED_REVOCATION_RETRY_MS,
 } from "./session-confirm.js";
 import { toolErrorText } from "./tool-error-text.js";
-import { loggableToolError } from "./tool-registry.js";
+import { loggableToolError, tlParseErrorFields } from "./tool-registry.js";
 
 /**
  * Machine-readable errors for the media tools and transfer routes. Every error text
@@ -141,6 +141,7 @@ export function mediaToolOnError(toolName: string): (e: unknown) => CallToolResu
       event: "tool.error",
       tool: toolName,
       error: logged,
+      ...tlParseErrorFields(e),
     });
     return {
       content: [{ type: "text", text: mediaErrorText(code, message, retryAfterMs) }],

@@ -109,6 +109,21 @@ describe("tool log attribution", () => {
     assert.equal(rec?.attrs.error, rawMsg.split("\n")[0]);
   });
 
+  it("a TL parse error logs the unknown constructor id, not the bytes", async () => {
+    const { TypeNotFoundError } = await import("teleproto/errors/Common.js");
+    const call = register(
+      async () => {
+        throw new TypeNotFoundError(0x0badf00d, Buffer.from("private message text"));
+      },
+      { userId: RAW_USER_ID, clientName: "ChatGPT" },
+    );
+    await call({});
+    const rec = byEvent("tool.error").at(-1);
+    assert.equal(rec?.attrs.tlConstructorId, "0x0badf00d");
+    assert.equal(rec?.attrs.tlRemainingBytes, 20);
+    assert.ok(!JSON.stringify(rec).includes("private message text"));
+  });
+
   it("chat titles and the typed chat reference never reach the log (security audit 2026-11-02)", async () => {
     const call = register(
       async () => {
