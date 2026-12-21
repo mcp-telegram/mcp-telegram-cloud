@@ -1,4 +1,4 @@
-import { formatChatFolder, type TelegramService } from "@overpod/mcp-telegram/service";
+import { formatChatFolder, NO_TOPICS_TEXT, type TelegramService } from "@overpod/mcp-telegram/service";
 import { z } from "zod";
 import { config as appConfig } from "../config.js";
 import { DOWNLOAD_CHUNK_BYTES, DOWNLOAD_LIMITS, normalizeMimeType } from "../download-store.js";
@@ -463,7 +463,7 @@ export const READ_TOOLS: ToolDefinition[] = [
           return `# ${t.title} (id: ${t.id})${flags ? ` [${flags}]` : ""}`;
         })
         .join("\n");
-      return textResult(sanitize(text) || "No topics found");
+      return textResult(sanitize(text) || NO_TOPICS_TEXT);
     },
   },
 
