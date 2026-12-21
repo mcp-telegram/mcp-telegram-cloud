@@ -43,7 +43,7 @@ If you can't guarantee the above for every environment the DB touches
 
 ## Requirements
 
-- Docker 24+ and Docker Compose, **or** Node.js 22+ and pnpm 10+.
+- Docker 24+ and Docker Compose, **or** Bun 1.5+.
 - A public HTTPS endpoint — OAuth clients (Claude.ai, ChatGPT) will not
   talk to a plaintext HTTP service.
 - Telegram API credentials from <https://my.telegram.org/apps>.
@@ -70,7 +70,7 @@ All other vars are optional with safe defaults — see
 
 ```bash
 # ADMIN_TOKEN and LOG_HASH_SALT
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+bun -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
 Store them in your secrets manager (GitHub Secrets, Docker secrets,

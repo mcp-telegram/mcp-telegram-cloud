@@ -4,14 +4,14 @@ Public roadmap for `mcp-telegram-cloud`. This is a **living document** — items
 priorities shift, dates are not promises. Maintained by one person in spare time
 (see [README §Maintenance](README.md#maintenance)).
 
-**Last updated:** 2026-10-27
-**Current version:** 2.64.2 (cloud) / [`@overpod/mcp-telegram` 1.43.7](https://github.com/mcp-telegram/mcp-telegram) (upstream)
+**Last updated:** 2026-12-21
+**Current version:** 2.68.26 (server) / 2.68.28 (website) / [`@overpod/mcp-telegram` 1.49.1](https://github.com/mcp-telegram/mcp-telegram) (upstream)
 
 > **Planned work and its status now live on the public
 > [roadmap board](https://github.com/orgs/mcp-telegram/projects/1)** (horizons
 > Now / Next / Later, epics as parent issues). This file keeps the goal, what we
 > deliberately do not plan, and a history of shipped highlights. The "Now",
-> "Next" and "Later" sections below are kept as of 2026-06-02 for context; where
+> "Next" and "Later" sections below were last reviewed on 2026-10-27 and are kept for context; where
 > they differ from the board, the board wins.
 
 ---
@@ -88,7 +88,7 @@ Direction is set, but timing depends on usage signals or external events.
 - **Status page** at `mcp-telegram.com/status` — current service health
   (ok / maintenance / incident) with in-response banner middleware for
   active incidents.
-- **Tier 3 locale translation** — 49 locales currently fall back to EN
+- **Tier 3 locale translation** - 51 locales currently fall back to EN
   content (noindex) — Tier 2's 18 are fully translated as of v2.27.0.
   Tier 3 retranslate is mechanical (same inline-subagent pipeline) but
   requires removing `noindex` per locale once content lands and verifying
@@ -121,6 +121,27 @@ Explicitly **not** on the roadmap. If this changes, it'll be noted in the
   official Telegram clients.
 
 ## Done (recent highlights)
+
+- **2026-12-21** - **Privacy policy covers every log** (website v2.68.27-28).
+  Proxy request logs keep only the client's network (/24 or /48) and a
+  daily keyed identifier instead of the IP address; the raw proxy log is
+  cleared every day; service logs carry a pseudonymous user ID. Both are
+  kept 15 days, and the policy says so in all 20 site languages.
+- **2026-12-16** - **Published in the ChatGPT app directory** as
+  "Chatroost: Unofficial Telegram" (1.0.8), with install guides in 20
+  languages (website v2.68.21-22).
+- **2026-12-14** - **Reconnecting AI clients no longer get stuck on
+  "Unknown client"** (v2.68.17-18). A client that was ever authorized keeps
+  its registration for a year after its last token, and a lost registration
+  is restored when the client connects again; the remaining error page
+  explains the fix in 20 languages.
+- **2026-12-14** - **One large listing per user at a time** (v2.68.16):
+  big `read-messages`, `search-messages`, `list-chats` and similar calls
+  queue instead of piling up, which stopped the server restarts caused by
+  bursts of 1000-5000-message reads.
+- **2026-11-18** - **Media without a server copy** (v2.67.0): downloads are
+  streamed from Telegram through a one-time link; the server keeps no copy
+  of the file.
 
 - **2026-10-27** — **Revoked Telegram sessions stop retrying; client
   registry hygiene** (cloud v2.64.1, cloud#42, cloud#43). When Telegram
@@ -640,5 +661,6 @@ Explicitly **not** on the roadmap. If this changes, it'll be noted in the
 - **Bug reports:** [`bug_report` template](.github/ISSUE_TEMPLATE/bug_report.yml).
 - **Security issues:** see [`SECURITY.md`](SECURITY.md) — please don't
   use public issues.
-- **Status / breaking-change notifications:** subscribe to
-  [@mcp_telegram_cloud_bot](https://t.me/mcp_telegram_cloud_bot).
+- **Status / breaking-change notifications:** watch
+  [releases](https://github.com/mcp-telegram/mcp-telegram-cloud/releases) or
+  read [`CHANGELOG.md`](CHANGELOG.md).

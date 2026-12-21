@@ -165,8 +165,10 @@ Notes:
 - **Login**: QR via MTProto, embedded in OAuth authorize page
 - **Storage**: SQLite (sessions, OAuth tokens, usage log)
 - **Telegram client**: [`@overpod/mcp-telegram`](https://github.com/mcp-telegram/mcp-telegram)
-  via Master/Client IPC — each user runs in an isolated worker
-- **Pages**: Hono JSX (landing, OAuth authorize, privacy, terms)
+  in the same process: one client per connected Telegram account, kept in a
+  session pool
+- **Pages**: React SSR for OAuth and account pages (`app/`), with Hono JSX
+  fallbacks; the public website is a separate Next.js app (`web/`)
 - **Observability**: structured logs to OTLP HTTP (SigNoz, Grafana
   Cloud, etc.), or stderr if `SIGNOZ_ENDPOINT` is empty
 - **Deploy**: Docker. Production runs Docker Swarm + Traefik.
@@ -193,13 +195,14 @@ opt-in — are in [`CHANGELOG.md`](./CHANGELOG.md).
 ## Development
 
 ```bash
-pnpm install
+bun install
 cp .env.example .env
-pnpm dev          # tsx watch
-pnpm test         # unit tests (node:test)
-pnpm typecheck    # tsc --noEmit
-pnpm lint         # biome
-pnpm build        # tsc → dist/
+bun run dev       # bun --hot
+bun run test      # unit tests (bun test)
+bun run typecheck # tsc --noEmit
+bun run lint      # biome
+bun run app:build # React pages for OAuth and /my/*
+bun run web:build # public website (Next.js)
 ```
 
 The pre-commit hook (`husky` + `biome check --staged`) runs Biome on
@@ -227,9 +230,8 @@ Maintained by **one person** in spare time. Expected response time on
 issues and PRs: ~2-3 days. No SLA, no paid support tier — but the
 hosted service is best-effort kept up.
 
-Status updates land via the
-[@mcp_telegram_cloud_bot](https://t.me/mcp_telegram_cloud_bot) Telegram
-bot (subscribe via `/start`).
+Release notes are in [`CHANGELOG.md`](./CHANGELOG.md) and
+[GitHub Releases](https://github.com/mcp-telegram/mcp-telegram-cloud/releases).
 
 ## Security
 

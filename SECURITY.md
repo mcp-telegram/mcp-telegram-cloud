@@ -87,9 +87,9 @@ Outbound telemetry (logs/metrics/traces to SigNoz) is gated by the
 - **Compile-time** (`src/telemetry/log-fields.ts`): `LogFields` is a closed
   whitelist of allowed attribute keys. Any `logger.*` or `recordError(...)`
   call that passes a key not on this list is a TypeScript error and fails
-  `pnpm typecheck`. This stops PII categories that haven't been blacklisted
+  `bun run typecheck`. This stops PII categories that haven't been blacklisted
   yet (e.g. a fresh `emailHash`, `ipAddr`, etc.).
-- **Runtime** (`pnpm check-telemetry` in `.github/workflows/build.yml`):
+- **Runtime** (`bun run check-telemetry` in `.github/workflows/build.yml`):
   greps the source tree for the BLACKLIST of known-bad keys (`userId`,
   `peer`, `messageText`, …) inside `logger`/`recordError` attrs blocks.
   Catches escape hatches (`// telemetry-allow`) and any future caller that
@@ -134,7 +134,7 @@ exposed publicly behind an HTTP Basic auth gateway (e.g. Traefik), set
 - **Compromised host** — root access to the server = full compromise. No
   cryptographic separation between the web process and session storage.
 - **Dependencies** — we bump deps aggressively but do not audit every
-  transitive package. Run `pnpm audit` in your pipeline.
+  transitive package. Run `bun audit` in your pipeline.
 
 ## Versioning and patches
 
