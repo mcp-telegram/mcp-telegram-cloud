@@ -530,6 +530,10 @@
         "5": {
           "term": "Journaux des requêtes au serveur",
           "desc": "Notre proxy enregistre chaque requête adressée au serveur du connecteur MCP : l'heure, la méthode, le chemin sans paramètres de requête, le code de réponse, la durée et le user-agent du client. Votre adresse IP complète n'est pas conservée dans ces journaux : nous ne gardons que sa partie réseau (par ex. 203.0.113.0/24) et un identifiant dérivé de celle-ci avec une clé secrète, qui change chaque jour. Cela nous permet de distinguer les requêtes pour le dépannage et la protection contre les abus. Ces journaux sont supprimés au bout de 15 jours. Le fichier brut du proxy sur le serveur, qui contient encore les adresses IP complètes, est vidé chaque jour."
+        },
+        "6": {
+          "term": "Journaux techniques du service",
+          "desc": "Pour la surveillance et le dépannage, le serveur enregistre des événements de service : quel outil a été appelé, par quel client IA, avec quel résultat et en combien de temps, ainsi que les erreurs. À la place de votre identifiant Telegram, ces journaux contiennent un identifiant pseudonyme dérivé avec une clé secrète. Le texte des messages, les numéros de téléphone et les adresses IP n'y figurent pas. Un message d'erreur peut contenir l'identifiant numérique d'un chat. Ces journaux sont conservés sur notre propre serveur de surveillance et supprimés au bout de 15 jours."
         }
       }
     },
@@ -590,6 +594,10 @@
         "4": {
           "term": "Journaux des requêtes au serveur",
           "desc": "Données de la requête avec la partie réseau de l'adresse IP et un identifiant quotidien, conservées pour le dépannage et la protection contre les abus. Supprimées au bout de 15 jours ; le fichier brut du proxy contenant les adresses IP complètes est vidé chaque jour."
+        },
+        "5": {
+          "term": "Journaux techniques du service",
+          "desc": "Événements et erreurs du service avec un identifiant utilisateur pseudonyme, conservés pour la surveillance et le dépannage. Supprimés au bout de 15 jours."
         }
       }
     },

@@ -530,6 +530,10 @@
         "5": {
           "term": "Registros de solicitações ao servidor",
           "desc": "Nosso proxy registra cada solicitação ao servidor do conector MCP: horário, método, caminho sem parâmetros de consulta, código de resposta, duração e o user agent do cliente. O seu endereço IP completo não é guardado nesses registros: mantemos apenas a parte de rede (por exemplo, 203.0.113.0/24) e um identificador derivado dele com uma chave secreta, que muda todos os dias. Assim conseguimos distinguir as solicitações para solucionar problemas e evitar abusos. Esses registros são excluídos após 15 dias. O arquivo bruto do proxy no servidor, que ainda contém endereços IP completos, é limpo todos os dias."
+        },
+        "6": {
+          "term": "Registros técnicos do serviço",
+          "desc": "Para monitoramento e solução de problemas, o servidor registra eventos do serviço: qual ferramenta foi chamada, por qual cliente de IA, com qual resultado e em quanto tempo, além dos erros. Em vez do seu ID do Telegram, esses registros trazem um identificador pseudônimo derivado com uma chave secreta. O texto das mensagens, números de telefone e endereços IP não entram neles. Uma mensagem de erro pode conter o identificador numérico de um chat. Os registros ficam no nosso próprio servidor de monitoramento e são excluídos após 15 dias."
         }
       }
     },
@@ -590,6 +594,10 @@
         "4": {
           "term": "Registros de solicitações ao servidor",
           "desc": "Dados da solicitação com a parte de rede do endereço IP e um identificador diário, mantidos para solucionar problemas e evitar abusos. Excluídos após 15 dias; o arquivo bruto do proxy com endereços IP completos é limpo todos os dias."
+        },
+        "5": {
+          "term": "Registros técnicos do serviço",
+          "desc": "Eventos e erros do serviço com um identificador pseudônimo do usuário, mantidos para monitoramento e solução de problemas. Excluídos após 15 dias."
         }
       }
     },

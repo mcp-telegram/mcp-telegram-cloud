@@ -530,6 +530,10 @@
         "5": {
           "term": "Sunucu istek günlükleri",
           "desc": "Proxy'miz MCP bağlayıcısının sunucusuna gelen her isteği kaydeder: zaman, yöntem, sorgu parametreleri olmadan yol, yanıt kodu, süre ve istemcinin user agent bilgisi. Tam IP adresiniz bu günlüklerde saklanmaz: yalnızca ağ kısmını (örn. 203.0.113.0/24) ve bundan gizli bir anahtarla türetilen, her gün değişen bir tanımlayıcıyı tutarız. Böylece sorun giderirken ve kötüye kullanıma karşı korurken istekleri birbirinden ayırabiliriz. Bu günlükler 15 gün sonra silinir. Sunucudaki, hâlâ tam IP adreslerini içeren ham proxy dosyası her gün temizlenir."
+        },
+        "6": {
+          "term": "Hizmetin teknik günlükleri",
+          "desc": "İzleme ve sorun giderme için sunucu hizmet olaylarını kaydeder: hangi aracın hangi yapay zeka istemcisi tarafından çağrıldığı, sonucu ve ne kadar sürdüğü, ayrıca hatalar. Bu günlüklerde Telegram kimliğiniz yerine gizli bir anahtarla türetilen, takma adlandırılmış bir tanımlayıcı bulunur. Mesaj metni, telefon numaraları ve IP adresleri bunlara girmez. Bir hata mesajı sayısal bir sohbet kimliği içerebilir. Günlükler kendi izleme sunucumuzda tutulur ve 15 gün sonra silinir."
         }
       }
     },
@@ -590,6 +594,10 @@
         "4": {
           "term": "Sunucu istek günlükleri",
           "desc": "IP adresinin ağ kısmı ve her gün değişen bir tanımlayıcıyla birlikte istek bilgileri; sorun giderme ve kötüye kullanıma karşı koruma için saklanır. 15 gün sonra silinir; tam IP adreslerini içeren ham proxy dosyası her gün temizlenir."
+        },
+        "5": {
+          "term": "Hizmetin teknik günlükleri",
+          "desc": "Takma adlandırılmış bir kullanıcı tanımlayıcısıyla hizmet olayları ve hatalar; izleme ve sorun giderme için saklanır. 15 gün sonra silinir."
         }
       }
     },

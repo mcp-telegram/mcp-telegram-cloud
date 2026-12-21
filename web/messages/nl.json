@@ -530,6 +530,10 @@
         "5": {
           "term": "Logboeken van serververzoeken",
           "desc": "Onze proxy registreert elk verzoek aan de server van de MCP-connector: tijdstip, methode, pad zonder queryparameters, responscode, duur en de user agent van de client. Je volledige IP-adres wordt niet in deze logboeken bewaard: we slaan alleen het netwerkdeel op (bijv. 203.0.113.0/24) en een daarvan met een geheime sleutel afgeleide identificatie die elke dag verandert. Zo kunnen we verzoeken uit elkaar houden bij het oplossen van problemen en het tegengaan van misbruik. Deze logboeken worden na 15 dagen verwijderd. Het ruwe bestand van de proxy op de server, waarin nog volledige IP-adressen staan, wordt elke dag geleegd."
+        },
+        "6": {
+          "term": "Technische logboeken van de dienst",
+          "desc": "Voor monitoring en het oplossen van problemen registreert de server gebeurtenissen van de dienst: welke tool is aangeroepen, door welke AI-client, met welk resultaat en hoe lang het duurde, en daarnaast fouten. In plaats van je Telegram-ID bevatten deze logboeken een pseudonieme identificatie die met een geheime sleutel is afgeleid. Berichttekst, telefoonnummers en IP-adressen staan er niet in. Een foutmelding kan een numerieke chat-ID bevatten. De logboeken staan op onze eigen monitoringserver en worden na 15 dagen verwijderd."
         }
       }
     },
@@ -590,6 +594,10 @@
         "4": {
           "term": "Logboeken van serververzoeken",
           "desc": "Verzoekgegevens met het netwerkdeel van het IP-adres en een dagelijkse identificatie, bewaard voor het oplossen van problemen en het tegengaan van misbruik. Na 15 dagen verwijderd; het ruwe proxybestand met volledige IP-adressen wordt elke dag geleegd."
+        },
+        "5": {
+          "term": "Technische logboeken van de dienst",
+          "desc": "Gebeurtenissen en fouten van de dienst met een pseudonieme gebruikersidentificatie, bewaard voor monitoring en het oplossen van problemen. Na 15 dagen verwijderd."
         }
       }
     },
