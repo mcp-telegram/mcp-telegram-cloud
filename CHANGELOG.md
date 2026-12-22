@@ -7,6 +7,18 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.70.5] - 2026-12-22
+
+### Fixed
+
+- A username, numeric ID, phone number, Telegram link or `me` is resolved as
+  an address only. Display names are matched only for plain names, among your
+  dialogs, and only when Telegram says there is no such username.
+- Two chats with the same name, or an empty chat, give an error instead of a
+  guess.
+- `telegram-delete-message` deletes only messages that are in the given chat
+  and says which IDs were not found there.
+
 ## [2.70.4] - 2026-12-22
 
 ### Fixed

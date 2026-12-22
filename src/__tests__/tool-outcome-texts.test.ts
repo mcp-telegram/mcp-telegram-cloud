@@ -127,4 +127,18 @@ describe("tool texts for outcomes that are not failures", () => {
     expect(await run({ detailsRetryAfter: 30, membersCount: 3 })).toContain("may be outdated");
     expect(await run({ description: "About" })).not.toContain("Not loaded");
   });
+
+  it("delete-message says which messages were not in the chat", async () => {
+    const remove = tool(MESSAGING_TOOLS, "telegram-delete-message");
+    const run = async (deleted: number[], notFound: number[]) =>
+      text(
+        await remove.handler(
+          { chatId: "@club", messageIds: [...deleted, ...notFound] } as never,
+          deps({ deleteMessages: async () => ({ deleted, notFound }) }),
+        ),
+      );
+    expect(await run([1, 2], [])).toBe("Deleted 2 message(s) in @club");
+    expect(await run([1], [7])).toContain("Not deleted: no message with ID 7 in this chat");
+    expect(await run([], [7])).toStartWith("Nothing deleted in @club: ");
+  });
 });
