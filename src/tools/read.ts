@@ -1,6 +1,7 @@
 import {
   formatChatFolder,
   messageLinkText,
+  missingChatDetails,
   NO_DISCUSSION_TEXT,
   NO_REPLIES_TEXT,
   NO_TOPICS_TEXT,
@@ -232,6 +233,7 @@ export const READ_TOOLS: ToolDefinition[] = [
         ...(info.forum ? ["Forum: yes"] : []),
         ...(info.isBot != null ? [`Bot: ${info.isBot ? "yes" : "no"}`] : []),
         ...(info.isContact != null ? [`In contacts: ${info.isContact ? "yes" : "no"}`] : []),
+        ...missingChatDetails(info),
       ];
       return textResult(lines.join("\n"));
     },

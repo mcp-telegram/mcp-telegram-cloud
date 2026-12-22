@@ -7,6 +7,17 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.70.4] - 2026-12-22
+
+### Fixed
+
+- `telegram-get-chat-info` waits at most 5 seconds when Telegram limits
+  requests for chat details, not up to a minute. If the wait is longer, it
+  answers with the name, ID, type and username and says that the description
+  was not loaded and when to ask again.
+- The member count is the current one when Telegram returns it; otherwise the
+  answer says it may be outdated.
+
 ## [2.70.3] - 2026-12-22
 
 ### Fixed
