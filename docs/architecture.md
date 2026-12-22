@@ -61,7 +61,7 @@ core. The cloud project adds:
 │                                   │                                  │
 │  ┌────────────────────────────────▼──────────────────────────────┐   │
 │  │             @overpod/mcp-telegram (TelegramService)           │   │
-│  │  Wraps GramJS. One in-process client per Telegram account.    │   │
+│  │  Wraps teleproto. One in-process client per Telegram account. │   │
 │  │  Same Bun process as Hono: no worker processes, no IPC.       │   │
 │  └────────────────────────────────┬──────────────────────────────┘   │
 │                                   │                                  │
@@ -86,7 +86,7 @@ Single Bun process. Inside it:
   `SessionManager` map.
 - For each connected Telegram account (a user with several accounts has
   several), `SessionManager` keeps a `TelegramService` from
-  `@overpod/mcp-telegram` (a GramJS client holding the MTProto socket) in the
+  `@overpod/mcp-telegram` (a teleproto client holding the MTProto socket) in the
   same process. There are no worker processes and no IPC. Large listings run
   one at a time per user (`HEAVY_CALL_LIMIT`, see `src/heavy-call-gate.ts`),
   which limits how much one user can load the shared process; it does not
@@ -205,8 +205,8 @@ All in one SQLite file at `DATABASE_PATH`. Tables:
 | `user_sessions` | `userId → MTProto session string` | Encrypted at rest with AES-GCM when `SESSION_ENCRYPTION_KEY` is set (since v2.40.0); without the key it is stored as plaintext. See threat model. |
 | `oauth_clients` | RFC 7591 dynamic registration entries | One row per Claude.ai/ChatGPT install |
 | `oauth_codes` | Short-lived authorization codes | TTL 10 min, indexed on `expires_at` |
-| `oauth_tokens` | Access tokens (1h) | Indexed on `user_id`, `expires_at` |
-| `oauth_refresh_tokens` | Refresh tokens (30d) | Indexed on `user_id`, `expires_at` |
+| `oauth_tokens` | Access tokens (10 years, revocable) | Indexed on `user_id`, `expires_at` |
+| `oauth_refresh_tokens` | Refresh tokens (no expiry; end by rotation or revocation) | Indexed on `user_id`, `expires_at` |
 | `oauth_grants` | Callback destinations the user has knowingly connected | PK `(user_id, redirect_origin)`; gates the silent authorize fast path |
 | `usage_log` | Per-call counter for quotas + analytics | Purged daily by retention |
 
@@ -335,8 +335,10 @@ sufficient exposure protection.
 
 Single logger (`src/logger.ts`) with two sinks:
 
-1. `console.*` — always on, captured by `docker logs` / journald.
-2. OTLP HTTP exporter — only when `SIGNOZ_ENDPOINT` is set. Batches and
+1. `console.*` - on unless `MCP_TELEGRAM_TELEMETRY=off`, captured by
+   `docker logs` / journald.
+2. OTLP HTTP exporter - only when `MCP_TELEGRAM_TELEMETRY=on` (the default is
+   `local-only`) and `SIGNOZ_ENDPOINT` is set. Batches and
    ships structured logs out-of-band.
 
 User IDs in logs are gated by `LOG_USER_IDS`; when `false`, every
