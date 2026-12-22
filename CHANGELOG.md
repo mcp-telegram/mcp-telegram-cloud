@@ -7,6 +7,41 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.70.0] - 2026-12-21
+
+### Changed
+
+- **Channel and group IDs are printed in the marked form**: `-100...` for
+  channels and supergroups, `-...` for basic groups. User IDs stay bare
+  numbers. A bare number in a request means a user if one is known, otherwise
+  a channel or group with that number. Bare IDs from earlier answers are still
+  accepted but can be ambiguous; before sending, take the ID from a new
+  answer.
+
+### Fixed
+
+- Chats are now found by numeric ID beyond the first 100 dialogs (up to
+  1,000); before, such calls often failed with "Cannot find chat".
+
+## [2.69.3] - 2026-12-21
+
+### Fixed
+
+- `telegram-press-button` no longer presses the button again when the bot
+  does not answer in time; it says the press was sent without an answer.
+- `telegram-join-chat`, `telegram-get-my-role` and `telegram-list-topics`
+  report a pending join request, an existing membership, "not a member" and
+  a chat without topics as results instead of errors.
+
+## [2.69.0] - 2026-12-21
+
+### Changed
+
+- The Telegram client library is now
+  [teleproto](https://github.com/sanyok12345/teleproto), a maintained fork of
+  the archived GramJS. Existing connections keep working without a new
+  sign-in.
+
 ## [2.68.27] - [2.68.28] - 2026-12-21
 
 ### Changed

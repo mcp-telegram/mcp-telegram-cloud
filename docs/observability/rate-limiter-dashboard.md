@@ -2,7 +2,7 @@
 
 This doc captures the SigNoz queries and alert conditions for monitoring the rate-limiter event stream (`flood_wait`, `network_retry`, `temporary_retry`) emitted by `@overpod/mcp-telegram` >= 1.35.0 and forwarded by `src/rate-limiter-events.ts`.
 
-The MCP server's SigNoz tool surface lets us query/aggregate logs and create dashboards programmatically, but **alerts must be configured manually in the UI** (or via SigNoz' file-based rules) — there's no `create_alert` API.
+The MCP server's SigNoz tool surface lets us query/aggregate logs and create dashboards programmatically. Creating or editing **alerts** needs an account that may list notification channels; otherwise configure them in the UI (or via SigNoz' file-based rules).
 
 ## Common log shape
 
@@ -18,6 +18,8 @@ Every captured event is a `WARN` log with these structured attributes:
 | `seconds`     | number | optional, only for `flood_wait` (Telegram-mandated wait) |
 | `delayMs`     | number | optional, only for `network_retry` / `temporary_retry` (our backoff) |
 | `error`       | string | optional, last error message (truncated to 200 chars) |
+
+The types are those of the emitted event; the OTLP exporter sends every value as a string.
 
 Body format: `rate-limiter <event>` (e.g. `rate-limiter flood_wait`).
 
@@ -60,7 +62,7 @@ Group by:  seconds
 Panel:     Histogram or bar chart
 ```
 
-If `seconds` clusters near 60 (the GramJS auto-sleep threshold) — the SDK is burning the entire allowed sleep, suggesting load patterns we should rate-limit upstream.
+Waits of up to 60 seconds that the client library sleeps through on its own do not appear here: an event is written only when the core's rate limiter catches the error and retries. The histogram therefore shows the waits that reached the core, not all flood waits.
 
 ### W4 — Recent events (list)
 
@@ -88,7 +90,7 @@ Condition:  count() of logs WHERE service.name = "mcp-telegram-cloud"
             > 10 in the last 1 hour
 Severity:   warning
 Window:     1h, evaluate every 5 min
-Channel:    Telegram broadcast bot (admin chat)
+Channel:    email
 ```
 
 Rationale: > 10 flood_wait/hour means we're hitting Telegram quotas regularly — reactive backoff still working but worth investigating which `context` is the culprit (drill down via W2).
@@ -102,10 +104,10 @@ Condition:  count() of logs WHERE service.name = "mcp-telegram-cloud"
             > 50 in the last 1 hour
 Severity:   critical
 Window:     1h, evaluate every 5 min
-Channel:    Telegram broadcast bot (admin chat)
+Channel:    email
 ```
 
-Rationale: 50/hour is severe — likely a single user is scripting against our endpoint. Time to add Layer 3 (per-user burst) for this user, or block them.
+Rationale: 50/hour is severe — likely a single user is scripting against our endpoint. The per-token `/mcp` throttle (`MCP_RATE_LIMIT`) is already in place, so look at which user and `context` get past it, then lower the limit or block them.
 
 ### A3 — AUTH_KEY_DUPLICATED returns (CRITICAL)
 
@@ -115,10 +117,10 @@ Condition:  count() of logs WHERE service.name = "mcp-telegram-cloud"
             > 1 in the last 24 hours
 Severity:   critical
 Window:     24h, evaluate every 30 min
-Channel:    Telegram broadcast bot (admin chat)
+Channel:    email
 ```
 
-Rationale: this was supposedly fixed by v1.27 IPC daemon. Resurgence means the IPC didn't catch a code path — investigate immediately.
+Rationale: Telegram saw one auth key used by two connections at once. The hosted service has no IPC daemon; `SessionManager` keeps one client per account and waits up to 15 seconds by default for a replaced client to close. A new case means two clients shared a key: look for the `still closing; connecting anyway` warning and for two containers running during a rollout.
 
 ### A4 — temporary_retry burst (WARN)
 
@@ -129,10 +131,10 @@ Condition:  count() of logs WHERE service.name = "mcp-telegram-cloud"
             > 20 in the last 1 hour
 Severity:   warning
 Window:     1h, evaluate every 5 min
-Channel:    Telegram broadcast bot (admin chat)
+Channel:    email
 ```
 
-Rationale: 5xx / network error retries surging — Telegram-side incident or our DC routing issue.
+Rationale: retries of temporary Telegram server errors are surging, usually a Telegram-side incident. Network errors are counted separately as `network_retry`.
 
 ## Sanity-check queries (for setup verification)
 
@@ -162,14 +164,16 @@ It does **not** exercise the real `@overpod/mcp-telegram` rate-limiter, so it do
 
 ### Reproduction command
 
+The container must run with `MCP_TELEGRAM_TELEMETRY=on` and a `SIGNOZ_ENDPOINT`; otherwise the command exits with code 0 and sends nothing. Export errors do not fail it either, so only the records in SigNoz confirm the result.
+
 Pick exactly one replica (the service is currently single-replica; running this against multiple replicas multiplies the synthetic-event count in shared SigNoz queries and dashboards):
 
 ```sh
 CID=$(docker ps --filter name=mcp-telegram_cloud --format '{{.ID}}' | head -n 1)
-docker exec "$CID" node -e '
+docker exec "$CID" bun -e '
   (async () => {
-    const m = await import("./dist/rate-limiter-events.js");
-    const { logger } = await import("./dist/logger.js");
+    const m = await import("/app/src/rate-limiter-events.ts");
+    const { logger } = await import("/app/src/logger.ts");
     m.installRateLimiterEventListener();
     console.error("[rate-limiter] event " + JSON.stringify({event:"flood_wait",context:"e2e_verification",attempt:1,maxRetries:3,seconds:5}));
     console.error("[rate-limiter] event " + JSON.stringify({event:"network_retry",context:"e2e_verification",attempt:1,maxRetries:3,delayMs:1000,error:"ECONNRESET"}));

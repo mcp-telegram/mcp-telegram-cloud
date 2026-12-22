@@ -2,7 +2,7 @@
 
 This doc captures the SigNoz queries and alert conditions for the **SLA & HTTP Health** section of the cloud dashboard. It complements [rate-limiter-dashboard.md](./rate-limiter-dashboard.md) which focuses on Telegram-side retries; this doc focuses on the cloud HTTP surface (`/mcp`, `/oauth/*`, public pages). Self-hosters: queries below assume `service.name="mcp-telegram-cloud"`; replace if you change `LOG_SERVICE_NAME`.
 
-The SigNoz MCP tool surface lets us query/aggregate logs and update dashboards programmatically, but **alerts must be configured manually in the UI** (or via SigNoz' file-based rules) — there's no `create_alert` API.
+The SigNoz MCP tool surface lets us query/aggregate logs and update dashboards programmatically. Creating or editing **alerts** needs an account that may list notification channels; otherwise configure them in the UI (or via SigNoz' file-based rules).
 
 ## Common log shape
 
@@ -13,12 +13,14 @@ Every captured access-log entry is emitted by [src/middleware/access-log.ts](../
 | `component`  | string    | always `http`                                                    |
 | `event`      | string    | always `http.request`                                            |
 | `method`     | string    | HTTP method (`GET`, `POST`, `OPTIONS`, …)                        |
-| `path`       | string    | request path (raw, no normalisation)                             |
+| `path`       | string    | request path. One-time transfer links, upload/download paths and app assets are logged as templates (`/u/:token`, `/d/:token`, `/my/download/:id`, `/app-assets/:asset`); elsewhere long ID-like segments become `:id`, the rest stays as is |
+| `route`      | string    | route template                                                   |
 | `status`     | string    | HTTP status code as a string (e.g. `"200"`, `"404"`, `"500"`)    |
+| `status_class` | string  | `2xx` / `3xx` / `4xx` / `5xx`; use it for ranges                 |
 | `durationMs` | string    | server-side latency in ms (excludes upstream Traefik time)       |
-| `client`     | string    | classified UA bucket: `chatgpt` / `claude` / `browser` / `bot` / `script` / `empty` / `other` |
+| `clientClass` | string   | classified UA bucket: `chatgpt` / `claude` / `browser` / `bot` / `script` / `empty` / `other` |
 
-**Type note (important):** [src/middleware/access-log.ts](../../src/middleware/access-log.ts) sets `status: String(status)` and `durationMs: duration` (number), and [src/logger.ts](../../src/logger.ts) `toAttributes()` coerces every value via `String(value)` into OTLP `stringValue`. So on the wire both `status` and `durationMs` are strings. SigNoz' query layer transparently coerces these to numbers for comparison/percentile operators (verified empirically — `status = 404` and `status = '404'` return identical counts, `p95(durationMs)` returns ms), so the numeric filter expressions in this doc work as written. If a future logger refactor types these fields differently, re-verify the queries.
+**Type note (important):** [src/middleware/access-log.ts](../../src/middleware/access-log.ts) sets `status: String(status)` and `durationMs: duration` (number), and [src/logger.ts](../../src/logger.ts) `toAttributes()` coerces every value via `String(value)` into OTLP `stringValue`. So on the wire both `status` and `durationMs` are strings. Equality (`status = '404'`) and percentiles (`p95(durationMs)`) work, but range comparisons such as `status >= 500` are not reliable on a string attribute, so the queries below use `status_class` (since v2.32.1). If a future logger refactor types these fields differently, re-verify the queries.
 
 Body format: `{method} {path} {status} {durationMs}ms [{client}]` (e.g. `GET /privacy 200 10ms [script]`).
 
@@ -34,8 +36,8 @@ All widgets live under the **SLA & HTTP Health** row in the existing dashboard.
 
 ```
 Source:    Logs
-A (disabled): count() WHERE component = 'http' AND status >= 500
-B (disabled): count() WHERE component = 'http' AND status < 500
+A (disabled): count() WHERE component = 'http' AND status_class = '5xx'
+B (disabled): count() WHERE component = 'http' AND status_class != '5xx'
 Formula:   F1 = A / (A+B)
 Panel:     Value, yAxisUnit = percentunit
 ```
@@ -46,8 +48,8 @@ Dominant SLA indicator. Target: < 1% (matches plan §Success Metrics).
 
 ```
 Source:    Logs
-A (disabled): count() WHERE component = 'http' AND status >= 400
-B (disabled): count() WHERE component = 'http' AND status < 400
+A (disabled): count() WHERE component = 'http' AND status_class IN ('4xx', '5xx')
+B (disabled): count() WHERE component = 'http' AND status_class IN ('2xx', '3xx')
 Formula:   F1 = A / (A+B)
 Panel:     Value, yAxisUnit = percentunit
 ```
@@ -97,13 +99,13 @@ Group by:  status
 Panel:     Stacked time-series
 ```
 
-Visual baseline of request mix. Note: `status` is the exact HTTP code (`200`, `401`, `404`, `500`), not a 2xx/4xx/5xx class — the access-log middleware emits exact codes and the dashboard does not bucket them. Each code becomes its own series, which is fine for typical mixes (a handful of dominant codes) but gets noisy if many distinct error codes appear. If that happens, switch to grouping by `severity_text` (which logger.ts maps to `INFO`/`WARN`/`ERROR` from the same status thresholds) for a true class view. Sudden colour shift = something changed (deploy, scanner wave, ChatGPT auth churn).
+Visual baseline of request mix. Note: `status` is the exact HTTP code (`200`, `401`, `404`, `500`), not a class; the class is in `status_class`. Each code becomes its own series, which is fine for typical mixes (a handful of dominant codes) but gets noisy if many distinct error codes appear. If that happens, switch to grouping by `status_class`. Sudden colour shift = something changed (deploy, scanner wave, ChatGPT auth churn).
 
 ### S7 — Top error paths (table)
 
 ```
 Source:    Logs
-Filter:    component = 'http' AND status >= 400
+Filter:    component = 'http' AND status_class IN ('4xx', '5xx')
 Aggregate: count() as 'Errors'
 Group by:  path, status, method
 Order by:  count() desc
@@ -117,14 +119,19 @@ The drill-down for S2: which paths trigger 4xx/5xx most often. Most rows will be
 
 All alerts use **Logs** as the data source. Thresholds align with plan §Success Metrics.
 
+> The conditions below are the original design. On the hosted service A7 and A8
+> were later rewritten as request counters (at least 1 request over 5 s, at
+> least 5 requests over 1 s, both per 30 minutes), and they skip `/mcp`
+> and the file-transfer routes. A6 is not configured there.
+
 ### A5 — 5xx error rate (CRITICAL)
 
 ```
-Condition:  count() of logs WHERE component = 'http' AND status >= 500
+Condition:  count() of logs WHERE component = 'http' AND status_class = '5xx'
             > 5 in the last 1 hour
 Severity:   critical
 Window:     1h, evaluate every 5 min
-Channel:    Telegram broadcast bot (admin chat)
+Channel:    email
 ```
 
 Rationale: any sustained 5xx is a real bug or infra issue. Target SLA is < 1% — at typical 50-100 req/h baseline that's < 1 expected event/h.
@@ -133,13 +140,13 @@ Rationale: any sustained 5xx is a real bug or infra issue. Target SLA is < 1% �
 
 ```
 Source:     Logs (use a formula query — SigNoz Builder rule: A and B disabled, F1 = A/(A+B))
-A (disabled): count() WHERE component = 'http' AND status >= 500
-B (disabled): count() WHERE component = 'http' AND status < 500
+A (disabled): count() WHERE component = 'http' AND status_class = '5xx'
+B (disabled): count() WHERE component = 'http' AND status_class != '5xx'
 Formula:    F1 = A / (A+B)
 Condition:  F1 > 0.05 in the last 1 hour
 Severity:   warning
 Window:     1h, evaluate every 5 min
-Channel:    Telegram broadcast bot (admin chat)
+Channel:    email
 ```
 
 Rationale: 5% threshold from plan §Success Metrics ("> 5% за 1h"). Catches storms even when absolute count is small. The widget S1 already uses this exact A/B/F1 shape — clone it when wiring the alert in the SigNoz UI to avoid hand-rolling the ratio.
@@ -151,7 +158,7 @@ Condition:  p99(durationMs) WHERE component = 'http'
             > 10000 (10s) in the last 30 min
 Severity:   warning
 Window:     30m, evaluate every 5 min
-Channel:    Telegram broadcast bot (admin chat)
+Channel:    email
 ```
 
 Rationale: plan target is p99 < 3s; alert fires at the "alarm" threshold of 10s. Excludes happy-path baselines (~30ms p95 in 7d window).
@@ -163,10 +170,10 @@ Condition:  p95(durationMs) WHERE component = 'http'
             > 2000 (2s) in the last 30 min
 Severity:   warning
 Window:     30m, evaluate every 5 min
-Channel:    Telegram broadcast bot (admin chat)
+Channel:    email
 ```
 
-Rationale: plan §Success Metrics defines `p50 < 500ms` (target) and `p50 > 2s` (alarm). We monitor the `2s` alarm threshold against **p95** instead of p50 because at low traffic (< 50 DAU) p50 is dominated by static-page hits and rarely moves; p95 is sensitive enough to catch DB / IPC / GramJS degradations before users notice. p99 spike alone (A7) can be a single bad request; sustained p95 means broader degradation. Re-evaluate at 50+ DAU when the plan's `/mcp` p50 target becomes statistically meaningful.
+Rationale: plan §Success Metrics defines `p50 < 500ms` (target) and `p50 > 2s` (alarm). We monitor the `2s` alarm threshold against **p95** instead of p50 because at low traffic (< 50 DAU) p50 is dominated by static-page hits and rarely moves; p95 is sensitive enough to catch DB or Telegram client degradations before users notice. p99 spike alone (A7) can be a single bad request; sustained p95 means broader degradation. Re-evaluate at 50+ DAU when the plan's `/mcp` p50 target becomes statistically meaningful.
 
 ## Sanity-check queries (for setup verification)
 
@@ -174,8 +181,8 @@ After adding widgets/alerts, run these via the SigNoz log explorer (or the `sign
 
 ```
 service.name = 'mcp-telegram-cloud' AND component = 'http'
-service.name = 'mcp-telegram-cloud' AND component = 'http' AND status >= 500
-service.name = 'mcp-telegram-cloud' AND component = 'http' AND status >= 400 AND status < 500
+service.name = 'mcp-telegram-cloud' AND component = 'http' AND status_class = '5xx'
+service.name = 'mcp-telegram-cloud' AND component = 'http' AND status_class = '4xx'
 ```
 
 Expected at the time of adding (24h baseline, low-traffic deployment): 5xx = 0, 4xx ≈ scanner volume (mostly `/wp-admin`, `/.git`, `/.env`), 2xx/3xx = legitimate traffic. Compare numbers between widgets and ad-hoc queries to confirm the dashboard query builder didn't drop a filter.

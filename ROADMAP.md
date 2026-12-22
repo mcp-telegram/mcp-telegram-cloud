@@ -4,8 +4,8 @@ Public roadmap for `mcp-telegram-cloud`. This is a **living document** — items
 priorities shift, dates are not promises. Maintained by one person in spare time
 (see [README §Maintenance](README.md#maintenance)).
 
-**Last updated:** 2026-12-21
-**Current version:** 2.68.26 (server) / 2.68.28 (website) / [`@overpod/mcp-telegram` 1.49.1](https://github.com/mcp-telegram/mcp-telegram) (upstream)
+**Last updated:** 2026-12-22
+**Current version:** 2.70.1 (server) / 2.69.0 (website) / [`@overpod/mcp-telegram` 1.51.0](https://github.com/mcp-telegram/mcp-telegram) (upstream)
 
 > **Planned work and its status now live on the public
 > [roadmap board](https://github.com/orgs/mcp-telegram/projects/1)** (horizons
@@ -20,22 +20,26 @@ priorities shift, dates are not promises. Maintained by one person in spare time
 
 **Full 1:1 parity with upstream `@overpod/mcp-telegram` — achieved.**
 
-As of v2.15.0 the cloud whitelist covers **178 of 181 upstream tools** —
+As of v2.70.1 the cloud whitelist covers **181 of 184 upstream tools** -
 **100% of what is achievable on a shared HTTP server**. The remaining 3 are
 permanently `EXPLICIT_EXCLUDED` auth-lifecycle tools that conflict with cloud's
 OAuth/QR flow (`telegram-login`, `telegram-logout`, `telegram-terminate-session`).
-Since v2.32.0 the whitelist also adds **5 cloud-only multi-account tools**
-(`telegram-accounts-{list,current,switch,add,remove}`) that have no upstream
-equivalent, so `bun check-parity` reports `whitelist=183, excluded=3, pending=0`.
-Phase X filesystem-upload path shipped in v2.15.0 — 6 FS-bound media tools
+The whitelist also adds **6 cloud-only tools** that have no upstream
+equivalent (`telegram-accounts-{list,current,switch,add,remove}` and
+`telegram-create-upload-link`), so `bun check-parity` reports
+`upstream=184 whitelist=187 excluded=3 pending=0`.
+Parity was first reached in v2.15.0 (178 of 181 at the time), when the
+Phase X filesystem-upload path shipped: 6 FS-bound media tools
 (`telegram-send-file`/`-voice`/`-video-note`/`-album`/`-story` + `telegram-set-profile-photo`)
-now flow via cookie-authenticated multipart upload to `/my/upload` or SSRF-protected
-https:// URL fetch; no filesystem path crosses the LLM tool boundary.
+take files uploaded to `/my/upload` (browser session or Bearer token), sent to a
+one-time `/u/:token` link from `telegram-create-upload-link`, or fetched from an
+SSRF-protected https:// URL; no filesystem path crosses the LLM tool boundary.
 
-The 11 destructive tools (`delete-message`, `edit-message`, `kick-user`,
-`ban-user`, `clear-drafts` etc.) shipped in v2.14.0 behind a per-user opt-in
-toggle (server-default OFF) at `/my/settings`, with an `/my/audit` history view
-and a separate `DESTRUCTIVE_DAILY_LIMIT` quota independent of `FREE_TIER_LIMIT`.
+Destructive tools (`delete-message`, `clear-drafts` etc.) shipped in v2.14.0
+behind a per-user opt-in toggle (server-default OFF) at `/my/settings`, with an
+`/my/audit` history view and a separate `DESTRUCTIVE_DAILY_LIMIT` quota
+independent of `FREE_TIER_LIMIT`. Since v2.55.0 the toggle also covers
+`kick-user` and `ban-user`.
 Stars parity is complete in opt-in form (`MCP_TELEGRAM_ENABLE_STARS=1`).
 Tracked in [`scripts/parity-baseline.json`](scripts/parity-baseline.json) —
 `pending` is now `[]` — and gated in CI by `bun check-parity`.
@@ -76,7 +80,7 @@ Direction is set, but timing depends on usage signals or external events.
   (`> 50/hour`), or repeated user reports of unexplained session drops.
   ~~10+ DAU sustained 7 consecutive days~~ — long passed (2026-10-27), so
   the alerts decide. `AUTH_KEY_DUPLICATED` is treated
-  first as an IPC / single-flight bug, not as a proxy-pool trigger.
+  first as a client-lifecycle bug (one key opened twice), not as a proxy-pool trigger.
   Shortlisted infrastructure: datacenter VPS pool (~$20-40/mo, 5 IPs across
   3 regions) → residential proxies (~$50-200/mo) only on escalation.
 - **Per-method adaptive rate limiter** — only if real flood statistics
@@ -122,6 +126,12 @@ Explicitly **not** on the roadmap. If this changes, it'll be noted in the
 
 ## Done (recent highlights)
 
+- **2026-12-21** - **Chats are found by numeric ID beyond the first 100
+  dialogs** (v2.70.0). Tools print channel and group IDs in the marked form
+  (`-100...` / `-...`), which keeps them apart from user IDs.
+- **2026-12-21** - **New Telegram client library** (v2.69.0): teleproto, a
+  maintained fork, replaces the archived GramJS. Existing connections keep
+  working without a new sign-in.
 - **2026-12-21** - **Privacy policy covers every log** (website v2.68.27-28).
   Proxy request logs keep only the client's network (/24 or /48) and a
   daily keyed identifier instead of the IP address; the raw proxy log is

@@ -35,7 +35,7 @@ Out of scope:
 
 - Upstream [`@overpod/mcp-telegram`](https://github.com/mcp-telegram/mcp-telegram)
   — report those on the upstream repo.
-- [gram.js / telegram](https://github.com/gram-js/gramjs) MTProto library.
+- [teleproto](https://github.com/sanyok12345/teleproto) MTProto library.
 - Third-party MCP clients (Claude.ai, ChatGPT, etc.).
 - Social-engineering or physical attacks.
 - DoS via legitimate traffic volume (see Rate limiting below — open a
