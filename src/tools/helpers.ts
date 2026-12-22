@@ -165,24 +165,38 @@ export function formatReactions(reactions?: { emoji: string; count: number; me: 
   return ` [${parts.join(" ")}]`;
 }
 
+/** What the core tells about a message's media; `title` and `options` of a poll are its question and answers. */
+type MessageMedia = { type: string; fileName?: string; title?: string; options?: string[] };
+
 export function renderMessage(m: {
   id: number;
   date: string | number;
   sender: string;
   text: string;
-  media?: { type: string; fileName?: string };
+  media?: MessageMedia;
   reactions?: { emoji: string; count: number; me: boolean }[];
 }): string {
   return `[#${m.id}] [${m.date}] ${m.sender}: ${m.text}${formatMediaSuffix(m.media)}${formatReactions(m.reactions)}`;
 }
 
 /**
- * Media suffix of a message line, like " [photo]" or " [document: a.pdf]".
+ * Poll texts are written by others: one line, brackets cannot close the label, and quotes keep an
+ * option that contains a separator from passing for two (votes go by position).
+ */
+const inLabel = (text: string) =>
+  JSON.stringify(sanitize(text.replace(/\s+/g, " ").replace(/\[/g, "(").replace(/\]/g, ")").trim()));
+
+/**
+ * Media suffix of a message line, like " [photo]", " [document: a.pdf]" or ` [poll: "Question" | options: "A", "B"]`.
  * Link previews ("webpage", core 1.44.2+) stay hidden while the directory review freeze keeps the
  * read-messages / search-messages output format fixed; show them once the freeze ends.
  */
-export function formatMediaSuffix(media?: { type: string; fileName?: string }): string {
+export function formatMediaSuffix(media?: MessageMedia): string {
   if (!media || media.type === "webpage") return "";
+  if (media.type === "poll") {
+    const options = media.options?.length ? ` | options: ${media.options.map(inLabel).join(", ")}` : "";
+    return ` [poll: ${inLabel(media.title ?? "")}${options}]`;
+  }
   return ` [${media.type}${media.fileName ? `: ${media.fileName}` : ""}]`;
 }
 

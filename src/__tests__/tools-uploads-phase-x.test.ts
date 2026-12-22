@@ -200,8 +200,21 @@ describe("Phase X — FS-bound tools registered with source union", () => {
     }
   });
 
-  it("EXPLICIT_EXCLUDED is exactly the 3 OAuth/session-lifecycle tools (Phase X moved 6 out)", () => {
+  it("no excluded tool is registered, not even behind a flag", () => {
+    const excluded = new Set(EXPLICIT_EXCLUDED.map((e) => e.name));
+    assert.deepEqual(
+      TOOLS.filter((t) => excluded.has(t.name)).map((t) => t.name),
+      [],
+    );
+  });
+
+  it("EXPLICIT_EXCLUDED is exactly the OAuth/session-lifecycle tools and the export to a local file", () => {
     const names = EXPLICIT_EXCLUDED.map((e) => e.name).sort();
-    assert.deepEqual(names, ["telegram-login", "telegram-logout", "telegram-terminate-session"]);
+    assert.deepEqual(names, [
+      "telegram-export-chat",
+      "telegram-login",
+      "telegram-logout",
+      "telegram-terminate-session",
+    ]);
   });
 });
