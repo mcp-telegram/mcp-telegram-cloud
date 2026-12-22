@@ -113,4 +113,18 @@ describe("tool texts for outcomes that are not failures", () => {
       expect(text(out)).toContain(part);
     }
   });
+
+  it("get-chat-info says when the description was not loaded", async () => {
+    const info = tool(READ_TOOLS, "telegram-get-chat-info");
+    const run = async (extra: object) =>
+      text(
+        await info.handler(
+          { chatId: "@club" } as never,
+          deps({ getChatInfo: async () => ({ id: "-1007", name: "Club", type: "channel", ...extra }) }),
+        ),
+      );
+    expect(await run({ detailsRetryAfter: 30 })).toMatch(/^Name: Club\n[\s\S]*Not loaded: .* ask again in 30 s\.$/);
+    expect(await run({ detailsRetryAfter: 30, membersCount: 3 })).toContain("may be outdated");
+    expect(await run({ description: "About" })).not.toContain("Not loaded");
+  });
 });
