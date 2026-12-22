@@ -7,6 +7,17 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.70.7] - 2026-12-22
+
+### Changed
+
+- `telegram-read-messages` and `telegram-search-messages` return at most 500
+  messages per call. A larger `limit` still works: you get the newest 500 and, if
+  there may be more, a note on how to ask for the older ones.
+- `telegram-read-topic-messages` says when a `limit` above 100 was cut: Telegram
+  gives at most 100 messages of a topic per request, and until now the rest was
+  dropped without a word.
+
 ## [2.70.6] - 2026-12-22
 
 ### Fixed

@@ -21,6 +21,7 @@ import {
 } from "../media-access.js";
 import { MediaError, mediaToolOnError } from "../media-errors.js";
 import { mediaTimeouts, previewQueue } from "../media-queue.js";
+import { capMessageLimit, capTopicLimit, messageCapNote, nextSearchPage, topicPageText } from "../message-limit.js";
 import type { ToolDefinition } from "../tool-registry.js";
 import {
   formatMediaSuffix,
@@ -89,9 +90,10 @@ export const READ_TOOLS: ToolDefinition[] = [
     },
     annotations: READ_OPEN,
     handler: async ({ chatId, limit, offsetId, minDate, maxDate }, { telegram }) => {
-      const messages = await telegram.getMessages(chatId, limit, offsetId, minDate, maxDate);
+      const messages = await telegram.getMessages(chatId, capMessageLimit(limit), offsetId, minDate, maxDate);
       const text = messages.map(renderMessage).join("\n\n");
-      return textResult(sanitize(text) || "No messages");
+      const note = messageCapNote(limit, messages.length, `offsetId ${messages.at(-1)?.id}`);
+      return textResult(sanitize(text) + note || "No messages");
     },
   },
 
@@ -149,9 +151,10 @@ export const READ_TOOLS: ToolDefinition[] = [
     },
     annotations: READ_OPEN,
     handler: async ({ chatId, query, limit, minDate, maxDate }, { telegram }) => {
-      const messages = await telegram.searchMessages(chatId, query, limit, minDate, maxDate);
+      const messages = await telegram.searchMessages(chatId, query, capMessageLimit(limit), minDate, maxDate);
       const text = messages.map(renderMessage).join("\n\n");
-      return textResult(sanitize(text) || "No messages found");
+      const note = messageCapNote(limit, messages.length, nextSearchPage(messages));
+      return textResult(sanitize(text) + note || "No messages found");
     },
   },
 
@@ -488,9 +491,9 @@ export const READ_TOOLS: ToolDefinition[] = [
     },
     annotations: READ_OPEN,
     handler: async ({ chatId, topicId, limit, offsetId }, { telegram }) => {
-      const messages = await telegram.getTopicMessages(chatId, topicId, limit, offsetId);
+      const messages = await telegram.getTopicMessages(chatId, topicId, capTopicLimit(limit), offsetId);
       const text = messages.map(renderMessage).join("\n\n");
-      return textResult(sanitize(text) || "No messages in topic");
+      return textResult(topicPageText(sanitize(text), limit, messages));
     },
   },
 

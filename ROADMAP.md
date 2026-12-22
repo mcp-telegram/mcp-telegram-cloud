@@ -5,7 +5,7 @@ priorities shift, dates are not promises. Maintained by one person in spare time
 (see [README §Maintenance](README.md#maintenance)).
 
 **Last updated:** 2026-12-22
-**Current version:** 2.70.6 (server) / 2.69.0 (website) / [`@overpod/mcp-telegram` 1.51.4](https://github.com/mcp-telegram/mcp-telegram) (upstream)
+**Current version:** 2.70.7 (server) / 2.69.0 (website) / [`@overpod/mcp-telegram` 1.51.4](https://github.com/mcp-telegram/mcp-telegram) (upstream)
 
 > **Planned work and its status now live on the public
 > [roadmap board](https://github.com/orgs/mcp-telegram/projects/1)** (horizons
