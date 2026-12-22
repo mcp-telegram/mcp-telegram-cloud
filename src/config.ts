@@ -48,6 +48,12 @@ const intOr = (value: string | undefined, fallback: number): number => {
   return Number.isFinite(n) ? n : fallback;
 };
 
+/** Like {@link intOr}, but a negative or fractional value gives the fallback too. */
+const countOr = (value: string | undefined, fallback: number): number => {
+  const n = intOr(value, fallback);
+  return Number.isInteger(n) && n >= 0 ? n : fallback;
+};
+
 /** Telemetry pipeline mode. Master kill-switch for outbound observability data.
  * - `local-only` (default): writes SQLite usage_log + console logs + in-memory snapshots for /api/observability. **Zero outbound** to SigNoz.
  * - `on`: same as local-only PLUS OTLP HTTP exporter to SigNoz (logs, metrics, traces — all three signals share the same gate).
@@ -291,6 +297,13 @@ export const config = {
   heavyCallLimit: intOr(process.env.HEAVY_CALL_LIMIT, 200),
   /** How long a large listing waits for the user's previous one before giving up (ms). */
   heavyCallWaitMs: intOr(process.env.HEAVY_CALL_WAIT_MS, 120_000),
+  /**
+   * Most messages one `read-messages` or `search-messages` call loads; a larger `limit` is
+   * lowered and the answer says how to get the rest. 0 removes the cap. The gate above only
+   * stops parallel listings: a single one of 5000 still loads every message into the heap.
+   * In December 2026 fewer than 0.1% of calls asked for more than 500.
+   */
+  messagesPerCallMax: countOr(process.env.MESSAGES_PER_CALL_MAX, 500),
   /**
    * Deadline for connect / ensureConnected / session materialisation (ms). 0 disables.
    * This is the one that keeps `SessionManager.withLock` from being pinned forever, so it
