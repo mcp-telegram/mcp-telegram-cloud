@@ -1,4 +1,4 @@
-import { BOT_RESPONSE_TIMEOUT_TEXT, NOT_A_VOICE_TEXT } from "@overpod/mcp-telegram/service";
+import { BOT_RESPONSE_TIMEOUT_TEXT, deleteMessagesText, NOT_A_VOICE_TEXT } from "@overpod/mcp-telegram/service";
 import { z } from "zod";
 import type { ToolDefinition } from "../tool-registry.js";
 import {
@@ -772,8 +772,8 @@ export const MESSAGING_TOOLS: ToolDefinition[] = [
     },
     annotations: DESTRUCTIVE_PUBLIC,
     handler: async ({ chatId, messageIds }, { telegram }) => {
-      await telegram.deleteMessages(chatId, messageIds);
-      return textResult(`Deleted ${messageIds.length} message(s) in ${chatId}`);
+      const result = await telegram.deleteMessages(chatId, messageIds);
+      return textResult(sanitize(deleteMessagesText(result, chatId)));
     },
   },
 
