@@ -79,7 +79,7 @@ export interface RegisterAllowedToolsExtras {
 
 export function registerAllAllowedTools(
   server: McpServer,
-  getTelegram: () => TelegramService,
+  getTelegram: (accountId?: number) => TelegramService,
   requireConnection: RequireConnection,
   onSessionRevoked?: OnSessionRevoked,
   onToolCall?: OnToolCall,

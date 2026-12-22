@@ -467,6 +467,7 @@ describe("tool registry: heavy listings", () => {
     assert.match(res.content[0]?.text ?? "", /account changed/);
     await first;
     assert.equal(handlerCalls, 1);
+    assert.equal(h.connects(), 1, "refused before connecting the other account");
     assert.equal(heavyCallGate.stats("user-switch").busy, false);
   });
 

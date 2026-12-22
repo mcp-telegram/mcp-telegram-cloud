@@ -29,7 +29,8 @@ import { deriveTitle, isGuardedDestructive } from "./tools/helpers.js";
 import type { UploadStore } from "./upload-store.js";
 import type { openUrlStream } from "./url-fetcher.js";
 
-export type RequireConnection = () => Promise<string | null>;
+/** Without `accountId`, the active account is checked. */
+export type RequireConnection = (accountId?: number) => Promise<string | null>;
 /** `client` is the instance whose call failed, so only that session is judged dead (cloud#42). */
 export type OnSessionRevoked = (client?: TelegramService) => Promise<void>;
 /**
@@ -37,8 +38,9 @@ export type OnSessionRevoked = (client?: TelegramService) => Promise<void>;
  * The implementation (mcp-handler) drops the user's in-memory TelegramService so the next
  * call rebuilds it from the persisted session string. Non-destructive by contract: it must
  * never log out of Telegram, revoke OAuth, or delete the stored session.
+ * `accountId` is the account the call was made for; it matters when no client is known yet.
  */
-export type OnToolTimeout = (toolName: string, client?: TelegramService) => void;
+export type OnToolTimeout = (toolName: string, client?: TelegramService, accountId?: number) => void;
 export type RateLimitCheck = (toolName: string) => string | null;
 export type OnToolCall = (toolName: string, args?: unknown) => void;
 
@@ -201,6 +203,7 @@ function reportTimeout(
   stage: "connect" | "handler",
   onToolTimeout: OnToolTimeout | undefined,
   client?: TelegramService,
+  accountId?: number,
 ): void {
   // Fallback must match the STAGE that timed out (review finding): using the tool budget
   // for a connect-stage breach reported "timed out at connect after 180000ms" when the
@@ -215,7 +218,7 @@ function reportTimeout(
   });
   incr(TOOL_TIMEOUTS, { tool: toolName, stage });
   try {
-    onToolTimeout?.(toolName, client);
+    onToolTimeout?.(toolName, client, accountId);
   } catch (err) {
     logger.error(`onToolTimeout hook failed for ${toolName}: ${(err as Error).message}`, {
       component: "tools",
@@ -368,7 +371,8 @@ function loggableChatRef(ref: string): string {
 }
 
 export interface RegisterAllOptions {
-  getTelegram: () => TelegramService;
+  /** Client of the given account of this user; without a number, of the active one. */
+  getTelegram: (accountId?: number) => TelegramService;
   requireConnection: RequireConnection;
   onSessionRevoked?: OnSessionRevoked;
   /** issue #19 — called on a deadline breach so the stale session can be dropped. */
@@ -397,12 +401,21 @@ export interface RegisterAllOptions {
   baseUrl?: string;
 }
 
-/** Active account of a user plus its session generation, for "did it change while waiting". */
-function activeAccountKey(sessions: SessionManager | undefined, userId: string): string | undefined {
-  if (!sessions) return undefined;
-  const accountId = sessions.getActiveAccountId(userId);
-  return `${accountId}:${sessions.getAccountAttachmentId?.(userId, accountId) ?? ""}`;
+/** The account a call belongs to: its number plus the session generation behind it. */
+interface CallAccount {
+  accountId?: number | undefined;
+  /** Absent when the account has no stored session (never signed in, or revoked). */
+  attachmentId?: string | undefined;
 }
+
+function activeAccount(sessions: SessionManager | undefined, userId: string | undefined): CallAccount {
+  if (!sessions || userId === undefined) return {};
+  const accountId = sessions.getActiveAccountId(userId);
+  return { accountId, attachmentId: sessions.getAccountAttachmentId?.(userId, accountId) ?? undefined };
+}
+
+const sameAccount = (a: CallAccount, b: CallAccount): boolean =>
+  a.accountId === b.accountId && a.attachmentId === b.attachmentId;
 
 /**
  * Wire a list of ToolDefinition entries onto an MCP server, applying common cross-cutting concerns
@@ -455,7 +468,38 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
     // host's confirmation prompt but must not require the destructive opt-in.
     const isDestructive = isGuardedDestructive(tool.annotations);
 
+    const currentAccount = () => activeAccount(opts.sessions, opts.userId);
+
+    /** Refusal for a call whose account is no longer the active one; nothing was done. */
+    // biome-ignore lint/suspicious/noExplicitAny: same opaque args as in invoke.
+    const accountChanged = (args: any): CallToolResult => {
+      logger.info(`Tool ${tool.name} not started: active account changed`, {
+        component: "tools",
+        event: "tool.account_changed",
+        tool: tool.name,
+        ...caller,
+      });
+      // checkDestructive already approved this call, so its audit trail needs an outcome.
+      if (isDestructive) opts.recordDestructive?.(tool.name, args, "error");
+      return {
+        content: [
+          {
+            type: "text",
+            text:
+              `The active Telegram account changed while this ${tool.name} call was waiting, so it was not started. ` +
+              "Check the active account with telegram-accounts-current, then call it again.",
+          },
+        ],
+        isError: true,
+      };
+    };
+
     const invoke = async (rawArgs: unknown, signal?: AbortSignal): Promise<CallToolResult> => {
+      // The call was made for the account active now. Waiting (for another listing, for the
+      // connection) must not hand it another one, whether the user switched accounts or an
+      // import replaced the session behind the same account number (a new session gets a new
+      // attachment id).
+      const account = currentAccount();
       opts.onToolCall?.(tool.name, rawArgs);
       const limitErr = opts.checkRateLimit?.(tool.name);
       if (limitErr) return { content: [{ type: "text", text: limitErr }] };
@@ -475,7 +519,6 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
       // connection check so a call that gives up waiting never touches Telegram.
       const limit = numericLimitArg(args);
       let slot: HeavySlot | undefined;
-      let accountBefore: string | undefined;
       let waitStart = 0;
       // The demo account behind a live review link is never queued: directory reviewers
       // share it, and limits must not cut review accounts (directory-review guardrail 4).
@@ -485,10 +528,6 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
         opts.sessions?.isReviewAccount(opts.userId) !== true
       ) {
         waitStart = Date.now();
-        // The call was made for the account active now; waiting must not hand it another one,
-        // whether the user switched accounts or an import replaced the session behind the same
-        // account number (a new session gets a new attachment id).
-        accountBefore = activeAccountKey(opts.sessions, opts.userId);
         try {
           slot = await heavyCallGate.acquire(opts.userId, {
             waitMs: appConfig.heavyCallWaitMs,
@@ -517,18 +556,8 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
       // Everything after the slot was granted runs under this finally, so a throw anywhere
       // (even re-reading the account) frees the slot at once instead of at the backstop.
       try {
-        if (slot !== undefined && opts.userId !== undefined) {
-          if (activeAccountKey(opts.sessions, opts.userId) !== accountBefore) {
-            return {
-              content: [
-                {
-                  type: "text",
-                  text: `The active Telegram account changed while this ${tool.name} call was waiting, so it was not started. Call it again.`,
-                },
-              ],
-              isError: true,
-            };
-          }
+        if (slot !== undefined) {
+          if (!sameAccount(currentAccount(), account)) return accountChanged(args);
           const waited = Date.now() - waitStart;
           if (waited >= 1000) {
             logger.info(`Tool ${tool.name} waited ${waited}ms for a previous large listing`, {
@@ -541,7 +570,7 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
             });
           }
         }
-        return await runTool(args, slot);
+        return await runTool(args, slot, account);
       } finally {
         // The handler took over the slot if it started; otherwise free it now.
         slot?.releaseIfIdle();
@@ -552,6 +581,7 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
       // biome-ignore lint/suspicious/noExplicitAny: same opaque args as in invoke.
       args: any,
       slot: HeavySlot | undefined,
+      account: CallAccount,
     ): Promise<CallToolResult> => {
       const skipConnection = tool.skipRequireConnection || tool.skipConnectionFor?.(args) === true;
       if (!skipConnection) {
@@ -560,12 +590,14 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
         // issue #19's permanent wedge formed.
         let connErr: string | null;
         try {
-          connErr = await withDeadline(`connect:${tool.name}`, connectBackstopMs(), opts.requireConnection);
+          connErr = await withDeadline(`connect:${tool.name}`, connectBackstopMs(), () =>
+            opts.requireConnection(account.accountId),
+          );
         } catch (e) {
           if (!isDeadlineError(e)) throw e;
           // No client handle exists yet at this stage — the hang happened while obtaining
-          // one — so the hook falls back to dropping whatever is currently pooled.
-          reportTimeout(tool.name, e.timeoutMs, "connect", opts.onToolTimeout);
+          // one — so the hook gets the call's account instead of "whatever is active now".
+          reportTimeout(tool.name, e.timeoutMs, "connect", opts.onToolTimeout, undefined, account.accountId);
           if (isDestructive) {
             // Review finding: `checkDestructive` already approved (and charged) this call,
             // so returning here without a result row left the audit trail claiming a
@@ -577,7 +609,15 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
             isError: true,
           };
         }
-        if (connErr) return { content: [{ type: "text", text: connErr }] };
+        if (connErr) {
+          // After a switch or an import the error is about the other session. No session at all
+          // (revoked) is not another account: the error's own text must get through. One read,
+          // since another container may remove the session between two.
+          const now = currentAccount();
+          if (now.attachmentId !== undefined && !sameAccount(now, account)) return accountChanged(args);
+          if (isDestructive) opts.recordDestructive?.(tool.name, args, "error");
+          return { content: [{ type: "text", text: connErr }] };
+        }
       }
 
       // Wrap handler in a child span. Parent context (HTTP server-span) is
@@ -599,21 +639,17 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
           // now" can discard a session that a concurrent call already rebuilt.
           let handlerClient: TelegramService | undefined;
           try {
+            // The client below is looked up by this same account, not by "the active one", so a
+            // switch landing right after the check (another container during a rolling update)
+            // cannot redirect the call either.
+            if (!sameAccount(currentAccount(), account)) return accountChanged(args);
             // For tools that skip requireConnection (e.g. accounts-list runs
             // even when no Telegram session is alive) `getTelegram()` can throw.
             // The handler is opted out via `skipRequireConnection: true` and
             // works through `sessions` instead, so we tolerate the absence.
             let telegram: TelegramService;
-            // No await between these lookups: account switches cannot relabel
-            // the captured client while a media download is in flight.
-            const sourceAccountId =
-              opts.userId !== undefined ? opts.sessions?.getActiveAccountId(opts.userId) : undefined;
-            const sourceAttachmentId =
-              opts.userId !== undefined && sourceAccountId !== undefined
-                ? opts.sessions?.getAccountAttachmentId?.(opts.userId, sourceAccountId)
-                : undefined;
             try {
-              telegram = opts.getTelegram();
+              telegram = opts.getTelegram(account.accountId);
             } catch (err) {
               if (!skipConnection) throw err;
               // SAFETY: reached only when `tool.skipRequireConnection` is true (guarded on
@@ -626,8 +662,8 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
             handlerClient = telegram;
             const deps: ToolDeps = {
               telegram,
-              ...(sourceAccountId !== undefined && { sourceAccountId }),
-              ...(sourceAttachmentId != null && { sourceAttachmentId }),
+              ...(account.accountId !== undefined && { sourceAccountId: account.accountId }),
+              ...(account.attachmentId !== undefined && { sourceAttachmentId: account.attachmentId }),
               ...(opts.userId !== undefined && { userId: opts.userId }),
               ...(opts.uploads !== undefined && { uploads: opts.uploads }),
               ...(opts.downloads !== undefined && { downloads: opts.downloads }),

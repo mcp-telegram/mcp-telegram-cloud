@@ -484,24 +484,26 @@ async function handleMcpRequestInner(
   // Dynamic lookup: always get the CURRENT telegram instance from the pool
   // This prevents stale references when adoptSession replaces the instance after QR re-login
   // and ALSO honours runtime account switches (getSession reads active_account).
-  const getTelegram = () => {
-    const current = sessions.getSession(userId);
+  const getTelegram = (accountId?: number) => {
+    const current = sessions.getSession(userId, accountId);
     if (!current) throw new Error("No Telegram session — please reconnect");
     return current;
   };
 
-  const requireConnection = async (): Promise<string | null> => {
+  const requireConnection = async (accountId?: number): Promise<string | null> => {
     // Captured per invocation, NOT in a shared closure variable (review finding): several
     // tool calls run concurrently inside one MCP session, and a shared variable could be
     // overwritten by a later call before this one's timeout was handled — marking an
     // account that was never in trouble while leaving the wedged one alone.
-    const accountIdAtStart = sessions.getActiveAccountId(userId);
+    const accountIdAtStart = accountId ?? sessions.getActiveAccountId(userId);
     try {
       // Hot-path: if a switch happened between tool calls, the secondary
       // account may not be in the pool yet — materialise it lazily here so
       // the next getTelegram() finds a live instance.
-      await sessions.ensureActiveSession(userId);
-      const telegram = getTelegram();
+      await sessions.ensureActiveSession(userId, accountIdAtStart);
+      // By account, not "the active one": a switch during the await above must not have this
+      // check inspect, and on a timeout blame, the wrong client.
+      const telegram = getTelegram(accountIdAtStart);
       // issue #19: bounded here too. `ensureActiveSession` protects the calls it makes
       // inside the per-user lock, but this second `ensureConnected()` runs outside it and
       // was its own unbounded await on the hot path of every tool call.
@@ -536,7 +538,7 @@ async function handleMcpRequestInner(
    * Telegram and force the user through OAuth again for what may be a transient network
    * fault.
    */
-  const onToolTimeout = (toolName: string, client?: TelegramService) => {
+  const onToolTimeout = (toolName: string, client?: TelegramService, accountId?: number) => {
     logger.warn(`Dropping in-memory Telegram client after ${toolName} timeout`, {
       component: "cloud",
       userId: logUser(userId),
@@ -549,9 +551,10 @@ async function handleMcpRequestInner(
     // It is absent only when the registry's outer backstop fired before the inner, precise
     // deadlines did — `requireConnection` and `SessionManager` both mark their own target
     // first, so reaching here without a handle means we never learned which client hung.
-    // Falling back to the currently active account is the best available guess.
+    // The account the call was made for is known, so a switch in between cannot redirect the
+    // mark to a healthy client.
     if (client) sessions.markUnhealthy(userId, { expected: client });
-    else sessions.markUnhealthy(userId);
+    else sessions.markUnhealthy(userId, accountId === undefined ? {} : { accountId });
   };
 
   // Same path as a revocation seen at connect time (cloud#42): one handler, review guard included.

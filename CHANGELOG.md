@@ -7,6 +7,17 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.70.6] - 2026-12-22
+
+### Fixed
+
+- A tool call stays with the Telegram account that was active when it arrived.
+  If you switch accounts before the call starts, it is refused with a message
+  instead of running on the other account.
+- The audit page records a destructive call that failed because Telegram was not
+  connected.
+- Removing an account no longer resets a newer account choice to the primary one.
+
 ## [2.70.5] - 2026-12-22
 
 ### Fixed
