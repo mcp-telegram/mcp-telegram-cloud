@@ -243,6 +243,9 @@ describe("add-contact (by username or ID, no phone number)", () => {
       const repeat = await call(make(), "Robert", account);
       assert.match(text(repeat), /has not finished yet/);
       assert.equal(state.writes, 1);
+      // Отметка живёт в модуле: без завершения записи она мешает повторному прогону теста
+      state.finish();
+      await new Promise((r) => setTimeout(r, 0));
     });
 
     it("an in-flight mark expires, so a write that never settles does not block the user forever", async () => {
@@ -269,21 +272,28 @@ describe("add-contact (by username or ID, no phone number)", () => {
 
     it("a call whose budget ran out in the queue never reaches Telegram", async () => {
       const { ADD_CONTACT_DEADLINES } = await import("../tools/profile.js");
-      // Бюджет вызова 15 мс (плюс секунда запаса): первая проверка висит до него, второй времени не остаётся
-      ADD_CONTACT_DEADLINES.callBudgetMs = 1_015;
+      ADD_CONTACT_DEADLINES.callBudgetMs = 60_000;
+      const realNow = Date.now;
       let lookups = 0;
       const telegram = {
         ...forbidden,
+        // Первая проверка висит до своего срока, а часы за это время уходят за конец бюджета обоих
+        // вызовов. Не реальное ожидание: таймер и часы расходятся на миллисекунду, второй успевал начать
         getContactStatus: () => {
           lookups++;
+          Date.now = () => realNow() + 120_000;
           return new Promise(() => {});
         },
         addContact: async () => {},
       } as unknown as TelegramService;
-      const first = call(telegram, "Bob");
-      const second = call(telegram, "Robert");
-      await assert.rejects(first, /deadline/);
-      assert.match(text(await second), /Ran out of time before adding the contact; nothing was changed/);
+      try {
+        const first = call(telegram, "Bob");
+        const second = call(telegram, "Robert");
+        await assert.rejects(first, /deadline/);
+        assert.match(text(await second), /Ran out of time before adding the contact; nothing was changed/);
+      } finally {
+        Date.now = realNow;
+      }
       assert.equal(lookups, 1);
     });
 
