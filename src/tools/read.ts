@@ -1,5 +1,6 @@
 import {
   formatChatFolder,
+  messageLinkText,
   NO_DISCUSSION_TEXT,
   NO_REPLIES_TEXT,
   NO_TOPICS_TEXT,
@@ -625,8 +626,8 @@ export const READ_TOOLS: ToolDefinition[] = [
     },
     annotations: READ_OPEN,
     handler: async ({ chatId, messageId, thread }, { telegram }) => {
-      const link = await telegram.getMessageLink(chatId, messageId, thread);
-      return textResult(sanitize(link));
+      const result = await telegram.getMessageLink(chatId, messageId, thread);
+      return textResult(sanitize(messageLinkText(result)));
     },
   },
 

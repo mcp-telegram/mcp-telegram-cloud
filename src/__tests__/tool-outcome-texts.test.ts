@@ -95,4 +95,22 @@ describe("tool texts for outcomes that are not failures", () => {
       expect(text(out)).toBe("Nothing to transcribe: this message is not a voice or video note.");
     }
   });
+
+  it("get-message-link prints the link or why there is none", async () => {
+    const link = tool(READ_TOOLS, "telegram-get-message-link");
+    const run = (result: unknown) =>
+      link.handler(
+        { chatId: "@club", messageId: 1, thread: false } as never,
+        deps({ getMessageLink: async () => result }),
+      );
+    expect(text(await run({ status: "ok", link: "https://t.me/club/1" }))).toBe("https://t.me/club/1");
+    for (const [status, part] of [
+      ["no_links", "only in channels and supergroups"],
+      ["no_message", "no message with this ID"],
+    ]) {
+      const out = await run({ status });
+      expect(out.isError).toBeFalsy();
+      expect(text(out)).toContain(part);
+    }
+  });
 });
