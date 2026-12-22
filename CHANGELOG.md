@@ -7,6 +7,14 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.70.8] - 2026-12-22
+
+### Fixed
+
+- Messages that hold only a poll, giveaway, location, contact or another
+  attachment without a file no longer look empty when you read or search
+  messages. A poll shows its question and options, the others say what they are.
+
 ## [2.70.7] - 2026-12-22
 
 ### Changed

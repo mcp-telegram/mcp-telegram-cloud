@@ -1,5 +1,5 @@
 # Release v1.43.4: immutable source identity shared by build and runtime label.
-ARG MCP_TELEGRAM_COMMIT=4b4bc862ebc2c714e9874c8acd60c8e923d305d5
+ARG MCP_TELEGRAM_COMMIT=418cd696edca38f6d422aff5fce20b0f490d502c
 
 # Stage 1: Build mcp-telegram from source (with declarations)
 # Core lib (mcp-telegram) is npm-native but Bun compiles it fine.

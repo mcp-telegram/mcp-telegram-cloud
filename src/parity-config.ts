@@ -75,6 +75,11 @@ export const EXPLICIT_EXCLUDED: ExclusionEntry[] = [
     reason:
       "Permanent exclusion: the upstream tool is dual-mode — terminate a specific session by hash, or `terminateAllOther=true` to revoke every session except the caller's. The all-other path is the worry: a prompt-injected LLM call could revoke the user's official Telegram clients on phone/desktop in one round-trip while the cloud session keeps working, leaving the user locked out of their own UI. The risk-vs-utility asymmetry is unfavorable. Users should manage sessions via official Telegram clients.",
   },
+  {
+    name: "telegram-export-chat",
+    reason:
+      "Writes the chat history to a file on the machine the server runs on. In the cloud that is our own disk, where the user cannot reach the file and other people's messages must not pile up. `telegram-read-messages` pages through the same history.",
+  },
   // Phase X (cloud v2.15.0) — the 6 FS-bound media tools previously listed here have
   // been re-exposed via a `source` discriminated union: { kind: "upload", uploadId } |
   // { kind: "url", url }. Bytes flow user → /my/upload (cookie-auth multipart) → SQLite

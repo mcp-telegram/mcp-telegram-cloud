@@ -5,7 +5,7 @@ priorities shift, dates are not promises. Maintained by one person in spare time
 (see [README §Maintenance](README.md#maintenance)).
 
 **Last updated:** 2026-12-22
-**Current version:** 2.70.7 (server) / 2.69.0 (website) / [`@overpod/mcp-telegram` 1.51.4](https://github.com/mcp-telegram/mcp-telegram) (upstream)
+**Current version:** 2.70.8 (server) / 2.69.0 (website) / [`@overpod/mcp-telegram` 1.52.1](https://github.com/mcp-telegram/mcp-telegram) (upstream)
 
 > **Planned work and its status now live on the public
 > [roadmap board](https://github.com/orgs/mcp-telegram/projects/1)** (horizons
@@ -20,14 +20,15 @@ priorities shift, dates are not promises. Maintained by one person in spare time
 
 **Full 1:1 parity with upstream `@overpod/mcp-telegram` — achieved.**
 
-As of v2.70.1 the cloud whitelist covers **181 of 184 upstream tools** -
-**100% of what is achievable on a shared HTTP server**. The remaining 3 are
-permanently `EXPLICIT_EXCLUDED` auth-lifecycle tools that conflict with cloud's
-OAuth/QR flow (`telegram-login`, `telegram-logout`, `telegram-terminate-session`).
+As of v2.70.8 the cloud whitelist covers **181 of 185 upstream tools** -
+**100% of what is achievable on a shared HTTP server**. The remaining 4 are
+permanently `EXPLICIT_EXCLUDED`: 3 auth-lifecycle tools that conflict with cloud's
+OAuth/QR flow (`telegram-login`, `telegram-logout`, `telegram-terminate-session`)
+and `telegram-export-chat`, which writes to the disk of the server it runs on.
 The whitelist also adds **6 cloud-only tools** that have no upstream
 equivalent (`telegram-accounts-{list,current,switch,add,remove}` and
 `telegram-create-upload-link`), so `bun check-parity` reports
-`upstream=184 whitelist=187 excluded=3 pending=0`.
+`upstream=185 whitelist=187 excluded=4 pending=0`.
 Parity was first reached in v2.15.0 (178 of 181 at the time), when the
 Phase X filesystem-upload path shipped: 6 FS-bound media tools
 (`telegram-send-file`/`-voice`/`-video-note`/`-album`/`-story` + `telegram-set-profile-photo`)
