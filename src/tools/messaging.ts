@@ -1,4 +1,4 @@
-import { BOT_RESPONSE_TIMEOUT_TEXT } from "@overpod/mcp-telegram/service";
+import { BOT_RESPONSE_TIMEOUT_TEXT, NOT_A_VOICE_TEXT } from "@overpod/mcp-telegram/service";
 import { z } from "zod";
 import type { ToolDefinition } from "../tool-registry.js";
 import {
@@ -740,6 +740,7 @@ export const MESSAGING_TOOLS: ToolDefinition[] = [
     annotations: OUTBOUND_WRITE,
     handler: async ({ chatId, messageId }, { telegram }) => {
       const result = await telegram.transcribeAudio(chatId, messageId);
+      if (!result) return textResult(NOT_A_VOICE_TEXT);
       const trialInfo =
         result.trialRemainsNum !== undefined
           ? `\nTrial remaining: ${result.trialRemainsNum} free transcription(s)`

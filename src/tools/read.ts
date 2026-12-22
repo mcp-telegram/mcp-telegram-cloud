@@ -1,4 +1,11 @@
-import { formatChatFolder, NO_TOPICS_TEXT, type TelegramService } from "@overpod/mcp-telegram/service";
+import {
+  formatChatFolder,
+  NO_DISCUSSION_TEXT,
+  NO_REPLIES_TEXT,
+  NO_TOPICS_TEXT,
+  NOT_A_VOICE_TEXT,
+  type TelegramService,
+} from "@overpod/mcp-telegram/service";
 import { z } from "zod";
 import { config as appConfig } from "../config.js";
 import { DOWNLOAD_CHUNK_BYTES, DOWNLOAD_LIMITS, normalizeMimeType } from "../download-store.js";
@@ -635,7 +642,7 @@ export const READ_TOOLS: ToolDefinition[] = [
     handler: async ({ chatId, messageId, limit }, { telegram }) => {
       const replies = await telegram.getReplies(chatId, messageId, limit);
       const text = replies.map(renderMessage).join("\n\n");
-      return textResult(sanitize(text) || "No replies");
+      return textResult(sanitize(text) || NO_REPLIES_TEXT);
     },
   },
 
@@ -650,6 +657,7 @@ export const READ_TOOLS: ToolDefinition[] = [
     annotations: READ_OPEN,
     handler: async ({ chatId, messageId }, { telegram }) => {
       const d = await telegram.getDiscussionMessage(chatId, messageId);
+      if (!d) return textResult(NO_DISCUSSION_TEXT);
       const lines: string[] = [
         `Discussion group: ${d.discussionGroupId}`,
         `Discussion message id: ${d.discussionMsgId}`,
@@ -983,6 +991,7 @@ export const READ_TOOLS: ToolDefinition[] = [
     annotations: OUTBOUND_WRITE,
     handler: async ({ chatId, messageId }, { telegram }) => {
       const r = await telegram.transcribeAudio(chatId, messageId);
+      if (!r) return textResult(NOT_A_VOICE_TEXT);
       const trial = r.trialRemainsNum !== undefined ? `\nTrial remaining: ${r.trialRemainsNum}` : "";
       if (r.pending) {
         return textResult(`Transcription pending for #${messageId}\nTranscriptionId: ${r.transcriptionId}${trial}`);

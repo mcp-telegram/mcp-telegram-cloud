@@ -7,6 +7,15 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.70.2] - 2026-12-22
+
+### Fixed
+
+- `telegram-get-replies`, `telegram-get-discussion-message`,
+  `telegram-transcribe-audio` and `telegram-get-transcription` say that there
+  are no replies, no discussion thread or no voice in the message instead of
+  returning an error.
+
 ## [2.70.0] - 2026-12-21
 
 ### Changed
