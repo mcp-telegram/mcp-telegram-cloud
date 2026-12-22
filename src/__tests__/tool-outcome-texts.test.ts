@@ -59,4 +59,40 @@ describe("tool texts for outcomes that are not failures", () => {
     expect(out.isError).toBeFalsy();
     expect(text(out)).toContain("BOT_RESPONSE_TIMEOUT");
   });
+
+  it("get-replies explains an empty result and still lists replies", async () => {
+    const replies = tool(READ_TOOLS, "telegram-get-replies");
+    const args = { chatId: "@club", messageId: 1, limit: 20 } as never;
+    const none = await replies.handler(args, deps({ getReplies: async () => [] }));
+    expect(none.isError).toBeFalsy();
+    expect(text(none)).toStartWith("No replies: ");
+    const one = { id: 5, text: "hello", sender: "Ann", date: "2026-12-22T00:00:00.000Z" };
+    const some = await replies.handler(args, deps({ getReplies: async () => [one] }));
+    expect(text(some)).toContain("hello");
+    expect(text(some)).not.toContain("No replies");
+  });
+
+  it("get-discussion-message reports a post without a thread", async () => {
+    const discussion = tool(READ_TOOLS, "telegram-get-discussion-message");
+    const out = await discussion.handler(
+      { chatId: "@club", messageId: 1 } as never,
+      deps({ getDiscussionMessage: async () => null }),
+    );
+    expect(out.isError).toBeFalsy();
+    expect(text(out)).toStartWith("No discussion thread: ");
+  });
+
+  it("transcribe-audio and get-transcription report a message without a voice", async () => {
+    for (const [list, name] of [
+      [MESSAGING_TOOLS, "telegram-transcribe-audio"],
+      [READ_TOOLS, "telegram-get-transcription"],
+    ] as const) {
+      const out = await tool(list, name).handler(
+        { chatId: "@club", messageId: 1 } as never,
+        deps({ transcribeAudio: async () => null }),
+      );
+      expect(out.isError).toBeFalsy();
+      expect(text(out)).toBe("Nothing to transcribe: this message is not a voice or video note.");
+    }
+  });
 });
