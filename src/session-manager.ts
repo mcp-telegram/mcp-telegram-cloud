@@ -630,12 +630,12 @@ export class SessionManager {
     return ownerId === telegramId ? candidate : telegramId;
   }
 
-  getSession(userId: string): TelegramService | undefined {
+  getSession(userId: string, accountId?: number): TelegramService | undefined {
     // v2.32.0 multi-account: if owner has a non-primary active account, route reads/writes
     // through that account's TelegramService instead of the primary. Pool key for secondary
     // accounts is `${ownerUserId}#${accountId}` so two accounts of the same owner never
     // share a `UserSession` slot.
-    const activeId = this.getActiveAccountId(userId);
+    const activeId = accountId ?? this.getActiveAccountId(userId);
     if (activeId > 0) {
       const session = this.sessions.get(secondaryKey(userId, activeId));
       if (session) {
@@ -1378,8 +1378,9 @@ export class SessionManager {
    *
    * Pool key for secondary is `secondaryKey(ownerUserId, accountId)`.
    */
-  async ensureActiveSession(ownerUserId: string): Promise<TelegramService> {
-    return this.connectAccount(ownerUserId, this.getActiveAccountId(ownerUserId), true);
+  async ensureActiveSession(ownerUserId: string, expected?: number): Promise<TelegramService> {
+    // `expected`: the account the caller saw as active, connected even if the user has switched since.
+    return this.connectAccount(ownerUserId, expected ?? this.getActiveAccountId(ownerUserId), true);
   }
 
   /**
@@ -1391,10 +1392,10 @@ export class SessionManager {
     return this.connectAccount(ownerUserId, accountId, false);
   }
 
-  private async connectAccount(ownerUserId: string, accountId: number, isActive: boolean): Promise<TelegramService> {
+  private async connectAccount(ownerUserId: string, accountId: number, orActive: boolean): Promise<TelegramService> {
     if (accountId === 0) return this.getOrCreateSession(ownerUserId);
     const key = secondaryKey(ownerUserId, accountId);
-    return this.withLock(key, async () => {
+    const connected = await this.withLock(key, async () => {
       const pooled = this.sessions.get(key);
       if (pooled) {
         pooled.lastActivity = new Date();
@@ -1419,11 +1420,16 @@ export class SessionManager {
         .prepare("SELECT session_string FROM telegram_accounts WHERE owner_user_id = ? AND account_id = ?")
         .get(ownerUserId, accountId) as { session_string: string } | undefined;
       if (!row?.session_string) {
-        if (!isActive) throw new Error(`Account ${accountId} is no longer attached`);
-        // Account disappeared from under us — demote to primary so we don't
-        // wedge tool dispatch.
-        this.setActiveAccount(ownerUserId, 0);
-        return this.getOrCreateSession(ownerUserId);
+        if (!orActive) throw new Error(`Account ${accountId} is no longer attached`);
+        // Account disappeared from under us — demote to primary so we don't wedge tool
+        // dispatch. Only while it is still the active one: the user may have switched to
+        // another account while this call waited for the lock.
+        this.db
+          .prepare(
+            "UPDATE active_account SET account_id = 0, switched_at = datetime('now') WHERE owner_user_id = ? AND account_id = ?",
+          )
+          .run(ownerUserId, accountId);
+        return null;
       }
       const telegram = this.telegramFactory(this.apiId, this.apiHash);
       telegram.setSessionString(decryptSecret(row.session_string));
@@ -1440,6 +1446,8 @@ export class SessionManager {
       }
       return telegram;
     });
+    // Outside the lock: whatever is active now may need this very lock.
+    return connected ?? this.ensureActiveSession(ownerUserId);
   }
 
   // ── add-account capability tokens ────────────────────────────────────────
