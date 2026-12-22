@@ -1,8 +1,8 @@
 # Configuration Reference
 
-All configuration is via environment variables. The application reads them
-once at startup through [`src/config.ts`](../src/config.ts) — there is no
-runtime reload. To change a value, set the env and restart.
+All configuration is via environment variables, most of them read through
+[`src/config.ts`](../src/config.ts). There is no runtime reload: to change a
+value, set the env and restart.
 
 This document covers **what each variable does and how to choose a value**.
 For a copy-pasteable starter, see [`.env.example`](../.env.example).
@@ -19,7 +19,7 @@ permissions), see [`docs/self-hosting.md`](./self-hosting.md).
 | `ISSUER` | ✅ | — | Public origin (no trailing slash) |
 | `ADMIN_TOKEN` | ⚠️ | empty | Bearer for `/api/*`. Empty → admin endpoints return 401 |
 | `PORT` | | `3000` | HTTP listen port |
-| `BRAND_NAME` | | `MCP Telegram` | Display name on landing/MCP metadata |
+| `BRAND_NAME` | | `Chatroost` | Display name on pages and in Telegram's device list |
 | `CONTACT_EMAIL` | | empty | Shown on landing/privacy/terms |
 | `CONTACT_TELEGRAM` | | empty | Same, Telegram handle (no `@`) |
 | `SOURCE_REPO_URL` | | upstream cloud repo | Used in landing/privacy/terms "Open source" links |
@@ -29,14 +29,19 @@ permissions), see [`docs/self-hosting.md`](./self-hosting.md).
 | `MCP_TELEGRAM_TELEMETRY` | | `local-only` | Master kill-switch: `local-only` (default, zero outbound) / `on` / `off` |
 | `SIGNOZ_ENDPOINT` | | empty | OTLP HTTP endpoint for remote logs + metrics |
 | `SIGNOZ_AUTH` | | empty | Optional HTTP Basic auth for OTLP endpoint, format `user:password`. Empty = no Authorization header |
-| `LOG_SERVICE_NAME` | | `mcp-telegram-cloud` | Service name in OTLP attributes |
+| `LOG_SERVICE_NAME` | | `mcp-telegram-cloud` | Service name in OTLP attributes and `name` in MCP server metadata |
 | `LOG_USER_IDS` | | `false` | Default hashes user IDs in logs; set `true` only for local debugging |
-| `LOG_HASH_SALT` | conditional | empty | Required when `LOG_USER_IDS=false` (which is the default) |
+| `LOG_HASH_SALT` | recommended | built-in value | Key for hashing user IDs in logs. Set your own while `LOG_USER_IDS=false` (the default); otherwise the server starts with a warning |
 | `DATABASE_PATH` | | `./data/cloud.db` | SQLite file path |
+| `SESSION_ENCRYPTION_KEY` | recommended | empty | Encrypts stored Telegram sessions (AES-256-GCM): 32 bytes as 64 hex characters or 44-character base64. Empty = sessions are stored in plain text. See [`docs/self-hosting.md`](./self-hosting.md) |
 | `USAGE_LOG_RETENTION_DAYS` | | `90` | Daily purge of `usage_log`. `0` = keep forever |
 | `FREE_TIER_LIMIT` | | `100` | Per-user daily tool-call quota. `0` = unlimited |
+| `DESTRUCTIVE_DAILY_LIMIT` | | `20` | Per-user daily quota of successful destructive calls, separate from `FREE_TIER_LIMIT`. `0` = unlimited |
+| `DESTRUCTIVE_AUDIT_RETENTION_DAYS` | | `90` | How long `/my/audit` history is kept. `0` = keep forever |
 | `HEAVY_CALL_LIMIT` | | `200` | Listing tools (`read-messages`, `search-messages`, `list-chats`, `get-contacts`, `get-chat-members` and similar) with a larger `limit` run one at a time per user; later ones wait. `0` disables |
 | `HEAVY_CALL_WAIT_MS` | | `120000` | How long such a call waits for the user's previous one before it is refused without reaching Telegram. A listing that never finishes gives up its turn after twice `TOOL_TIMEOUT_MS` (10 minutes when that is `0`) |
+| `MCP_RATE_LIMIT` | | `240` | HTTP requests per issued Bearer token (IP otherwise) per window on `/mcp`. `0` disables |
+| `MCP_RATE_WINDOW_MS` | | `60000` | Window duration in milliseconds |
 | `OAUTH_RATE_LIMIT` | | `30` | Requests per IP per window on `/oauth/*`. `0` disables |
 | `OAUTH_RATE_WINDOW_MS` | | `60000` | Window duration in milliseconds |
 | `UPLOAD_RATE_LIMIT` | | `20` | Uploads per issued Bearer token (IP otherwise) per window on `/my/upload`. `0` disables |
@@ -46,8 +51,63 @@ permissions), see [`docs/self-hosting.md`](./self-hosting.md).
 | `QR_LOGIN_MAX_CONCURRENT` | | `50` | QR sign-ins running at once across all IPs. `0` disables |
 | `TRANSFER_LINK_RATE_LIMIT` | | `60` | Requests per IP per window on the one-time `/d/<token>` and `/u/<token>` links. `0` disables |
 | `TRANSFER_LINK_RATE_WINDOW_MS` | | `60000` | Window duration in milliseconds |
+| `REVIEW_RATE_LIMIT` | | `10` | Review code and review link attempts per IP per window. `0` disables |
+| `REVIEW_RATE_WINDOW_MS` | | `900000` | Window duration in milliseconds |
 | `UPLOAD_FILE_MAX_BYTES` | | `52428800` | Per-file cap for `/my/upload` (50 MB) |
 | `UPLOAD_TTL_SECONDS` | | `900` | Lifetime of an unused `uploadId` |
+
+Setting a `*_WINDOW_MS` variable to `0` turns its limit off as well.
+
+### Optional tools
+
+A tool group is registered only when its variable is exactly `1`. The
+published Docker image sets the ones marked "on".
+
+| Variable | Docker image | Tools |
+| --- | --- | --- |
+| `MCP_TELEGRAM_ENABLE_GROUP_CALLS` | on | Voice chat details and participants |
+| `MCP_TELEGRAM_ENABLE_QUICK_REPLIES` | on | Quick reply shortcuts and their messages |
+| `MCP_TELEGRAM_ENABLE_CONTACT_EDITS` | on | Add, rename and delete contacts |
+| `MCP_TELEGRAM_ENABLE_PERSONAL_DATA` | off | Tools that handle phone numbers, birth dates or a precise location |
+| `MCP_TELEGRAM_ENABLE_STARS` | off | Telegram Stars balance, gifts and subscriptions |
+
+### Telegram connection
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `TELEGRAM_PROXY_IP`, `TELEGRAM_PROXY_PORT` | empty | Connect through a proxy; both are needed |
+| `TELEGRAM_PROXY_SECRET` | empty | MTProxy secret. Set = MTProxy, empty = SOCKS |
+| `TELEGRAM_PROXY_SOCKS_TYPE` | `5` | SOCKS version, `4` or `5` |
+| `TELEGRAM_PROXY_USERNAME`, `TELEGRAM_PROXY_PASSWORD` | empty | SOCKS credentials |
+| `TELEGRAM_USE_WSS` | `false` | `true` connects over WebSocket instead of TCP (both use port 443). A proxy takes precedence |
+| `TELEGRAM_LOG_LEVEL` | `error` | Log level of the Telegram client: `none`, `error`, `warn`, `info` or `debug` |
+| `TELEGRAM_CONNECT_TIMEOUT_MS` | `15000` | Deadline for connecting an account. `0` disables |
+| `TELEGRAM_SYSTEM_VERSION` | library default | System version shown in Telegram's device list |
+
+Do not set `TELEGRAM_SESSION_PATH` here. It belongs to the single-user
+`@overpod/mcp-telegram` package and points at one session file, while this
+server keeps every user's session in the database.
+
+### Advanced
+
+Defaults suit most installations.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `TOOL_TIMEOUT_MS` | `180000` | Deadline for the work of one tool, not counting the wait of large listings (`HEAVY_CALL_WAIT_MS`) and the connection check. The Telegram request itself is not cancelled. `0` disables |
+| `TOOL_TIMEOUT_SLOW_MS` | `900000` | The same for uploads, downloads and transcription. Sending a file also has its own limit: this value minus one minute, but at least one minute, so `0` leaves only one minute for it |
+| `MCP_IDLE_REAP_MS` | `600000` | Close MCP sessions idle for this long. `0` disables |
+| `MCP_IDLE_REAP_INTERVAL_MS` | `60000` | How often idle sessions are looked for. `0` turns the cleanup off |
+| `MCP_DRAIN_HEALTH_DELAY_MS` | `10000` | On shutdown: pause after `/health` starts failing, so the proxy stops sending traffic |
+| `MCP_DRAIN_TIMEOUT_MS` | `60000` | On shutdown: how long to wait for calls still running |
+| `MCP_DRAIN_POLL_MS` | `500` | On shutdown: how often running calls are counted |
+| `REGISTER_RATE_LIMIT` | `5` | OAuth client registrations per IP per window, restored clients included. `0` disables |
+| `REGISTER_RATE_WINDOW_MS` | `3600000` | Window duration in milliseconds |
+| `MAX_OAUTH_CLIENTS` | `5000` | Ceiling on registered clients that never received a token and have no pending authorization code. `0` disables |
+| `UNUSED_CLIENT_TTL_DAYS` | `30` | Clients that never authorized may be deleted this many days after registration. `0` turns off all client cleanup, including the next row |
+| `AUTHORIZED_CLIENT_TTL_DAYS` | `365` | Clients that did authorize may be deleted this many days after their last token was issued, if they have no tokens or codes left and are older than `UNUSED_CLIENT_TTL_DAYS`. `0` keeps them |
+| `CLIENT_RECOVERY_DELAY_MS` | `600000` | `/oauth/authorize` restores a lost client only this long after start. A value above any uptime turns recovery off |
+| `MAX_JSON_BODY_BYTES` | `1048576` | Largest request body on `/oauth/*` and `/mcp`, in bytes. Values above 4 MiB have no effect: a server-wide limit applies first |
 
 ## Required core
 
@@ -110,8 +170,8 @@ your reverse proxy. Default `3000`.
 
 ### `BRAND_NAME`
 
-Plain string shown on the landing page hero, in `<title>`, and as
-`name` in MCP server metadata. Default `MCP Telegram`. Override for
+Plain string shown on the server's pages, in `<title>`, and as the device
+name in Telegram's list of active sessions. Default `Chatroost`. Override for
 forks (`MyTeam Telegram Connector`).
 
 ## Public-facing contact
@@ -239,19 +299,18 @@ incident response, not as routine.
 ### `DATABASE_PATH`
 
 SQLite file path. The directory must exist and be writable by the
-container user. The published image currently runs as root (no `USER`
-directive in the Dockerfile); if you switch to a non-root user via a
-custom Dockerfile or `user:` in compose, ensure that UID owns the
-volume. Defaults to `./data/cloud.db` — if you mount a host volume at
+container user. The published image runs as the non-root user `bun`
+(UID and GID 1000), which needs read and write access to a mounted host
+directory, for example `chown -R 1000:1000 <data dir>`. Defaults to `./data/cloud.db` — if you mount a host volume at
 `/app/data`, the default path is correct.
 
 The DB stores:
 
-- Telegram session strings (plaintext — see [self-hosting threat model](./self-hosting.md#threat-model--read-this-first))
+- Telegram session strings (encrypted when `SESSION_ENCRYPTION_KEY` is set, plaintext otherwise - see [self-hosting threat model](./self-hosting.md#threat-model--read-this-first))
 - OAuth clients, access codes, tokens, refresh tokens
 - Per-user usage counters
 
-Single-writer (better-sqlite3). Not horizontally shardable.
+Single-writer (`bun:sqlite`). Not horizontally shardable.
 
 ### `USAGE_LOG_RETENTION_DAYS`
 
@@ -381,5 +440,4 @@ submitting to the directory should leave it empty.
 
 ## Deprecated / removed
 
-None. If a variable is referenced in old logs or stack files but not in
-this table, it is no longer read by the code — safe to remove.
+`UPLOAD_QUOTA_BYTES` was removed and is safe to delete from old stack files.
