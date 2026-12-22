@@ -7,6 +7,16 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.70.3] - 2026-12-22
+
+### Fixed
+
+- `telegram-search-chats` no longer waits about 30 seconds when Telegram
+  limits requests for chat descriptions. The search answers at once; some
+  results may come without a description.
+- `telegram-get-message-link` says why there is no link (a private chat, a
+  basic group or an unknown message) instead of returning an error.
+
 ## [2.70.2] - 2026-12-22
 
 ### Fixed
