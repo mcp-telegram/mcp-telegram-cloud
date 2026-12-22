@@ -169,6 +169,110 @@ describe("tool log attribution", () => {
     assert.ok(!logged.includes("+15551234567"), logged);
   });
 
+  it("a marked chat ID is logged as is, a bare number only by length", async () => {
+    const tail = ". Use a numeric ID, @username, or run telegram-search-chats to find it.";
+    const cases: Array<[string, string]> = [
+      ["-1001550323827", '"-1001550323827"'],
+      ["-729229207", '"-729229207"'],
+      ["9161234567", '"bare number, 10 digits"'],
+      ["+79161234567", '"…"'],
+      ["@durov", '"…"'],
+      ["-100 Family", '"…"'],
+      ["12 34", '"…"'],
+    ];
+    for (const [ref, expected] of cases) {
+      const call = register(
+        async () => {
+          throw new Error(`Cannot find chat "${ref}"${tail}`);
+        },
+        { userId: RAW_USER_ID, clientName: "ChatGPT" },
+      );
+      await call({});
+      const logged = String(byEvent("tool.error").at(-1)?.attrs.error);
+      assert.equal(logged, `Cannot find chat ${expected}${tail}`, ref);
+    }
+    // Two quoted parts: the greedy match spans both and masks them together.
+    const call = register(
+      async () => {
+        throw new Error('Cannot find chat "-100123". Try "9161234567".');
+      },
+      { userId: RAW_USER_ID, clientName: "ChatGPT" },
+    );
+    await call({});
+    const logged = String(byEvent("tool.error").at(-1)?.attrs.error);
+    assert.equal(logged, 'Cannot find chat "…".');
+  });
+
+  it("the match-list marker inside a typed reference keeps nothing before it (review finding)", async () => {
+    for (const ref of ['Alice +15551234567 Multiple chats match "x"', 'Alice +15551234567\nMultiple chats match "x"']) {
+      const call = register(
+        async () => {
+          throw new Error(
+            `Cannot find chat "${ref}". Use a numeric ID, @username, or run telegram-search-chats to find it.`,
+          );
+        },
+        { userId: RAW_USER_ID, clientName: "Claude" },
+      );
+      await call({});
+      const logged = String(byEvent("tool.error").at(-1)?.attrs.error);
+      assert.ok(!logged.includes("Alice") && !logged.includes("15551234567"), logged);
+      assert.match(logged, /^Cannot find chat "…"\. Use a numeric ID/);
+    }
+  });
+
+  it("a chat title with a quote and a period in the match list never reaches the log (review finding)", async () => {
+    const call = register(
+      async () => {
+        throw new Error(
+          'Multiple chats match "Team". Use the numeric ID instead:\n  -100123 Team "A". Alice +15551234567 (-123)',
+        );
+      },
+      { userId: RAW_USER_ID, clientName: "Claude" },
+    );
+    await call({});
+    const logged = String(byEvent("tool.error").at(-1)?.attrs.error);
+    assert.equal(logged, 'Multiple chats match "…".');
+  });
+
+  it("a numeric reference is shown only in core's exact not-found text (review finding)", async () => {
+    const texts = [
+      'Rate limit: Telegram requires a 30s wait for getMegagroupStats chat "-15551234567". Try again in 1 minute(s).',
+      'Cannot find chat "-15551234567". Use a numeric ID instead.',
+      'Network error after 3 retries: Cannot find chat "-15551234567". Use a numeric ID, @username, or run telegram-search-chats to find it.. Check your connection.',
+    ];
+    for (const text of texts) {
+      const call = register(
+        async () => {
+          throw new Error(text);
+        },
+        { userId: RAW_USER_ID, clientName: "Claude" },
+      );
+      await call({});
+      const logged = String(byEvent("tool.error").at(-1)?.attrs.error);
+      assert.ok(!logged.includes("15551234567") && logged.includes('chat "…"'), logged);
+    }
+  });
+
+  it("a match list wrapped by core's retry error is dropped too (review finding)", async () => {
+    const list =
+      'Multiple chats match "Network". Use the numeric ID instead:\n  -100123 Network "A". Alice +15551234567 (-123)';
+    const cases: Array<[string, string]> = [
+      [`Network error after 3 retries: ${list}. Check your connection.`, "Network error after 3 retries: "],
+      [`Temporary error after 3 retries: ${list}`, "Temporary error after 3 retries: "],
+    ];
+    for (const [text, prefix] of cases) {
+      const call = register(
+        async () => {
+          throw new Error(text);
+        },
+        { userId: RAW_USER_ID, clientName: "Claude" },
+      );
+      await call({});
+      const logged = String(byEvent("tool.error").at(-1)?.attrs.error);
+      assert.equal(logged, `${prefix}Multiple chats match "…".`);
+    }
+  });
+
   it("never logs the raw Telegram user id when hashing is on", async () => {
     const { config } = await import("../config.js");
     const prev = config.logUserIds;
