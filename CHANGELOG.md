@@ -7,6 +7,14 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.73.0] - 2026-12-23
+
+### Changed
+
+- Apps that sign in through `http://localhost/...` may use any port, as was
+  already the case for `127.0.0.1` and `[::1]`. The path and query must still
+  match what the app registered.
+
 ## [2.72.0] - 2026-12-23
 
 ### Added

@@ -191,6 +191,65 @@ describe("POST /oauth/authorize/approve", () => {
     assert.equal(again.status, 302);
   });
 
+  it("lets a client registered with http://localhost/callback finish from any port (cloud#34)", async () => {
+    const { oauth, app } = setup();
+    const clientId = register(oauth, "http://localhost/callback", "Claude Code");
+    const cookie = sessionCookie(oauth);
+
+    for (const port of [3118, 61000]) {
+      const uri = `http://localhost:${port}/callback`;
+      // The person sees the exact address, port included, and confirms each new port.
+      const page = await app.request(authorizeUrl(clientId, uri), { headers: { cookie } });
+      assert.equal(page.status, 200);
+      assert.ok((await page.text()).includes(`<strong>http://localhost:${port}</strong>`), "address must be shown");
+
+      const approved = await app.request("/oauth/authorize/approve", {
+        method: "POST",
+        headers: { cookie, origin: ISSUER, "content-type": "application/x-www-form-urlencoded" },
+        body: body(clientId, uri),
+      });
+      assert.equal(approved.status, 302);
+      const location = new URL(approved.headers.get("location") ?? "");
+      assert.equal(location.origin + location.pathname, uri);
+      assert.equal(location.searchParams.get("state"), "s");
+
+      const tokens = oauth.exchangeCode({
+        code: location.searchParams.get("code") ?? "",
+        clientId,
+        redirectUri: uri,
+        codeVerifier: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+      });
+      assert.ok(tokens, "the code must be exchangeable for tokens");
+
+      const again = await app.request(authorizeUrl(clientId, uri), { headers: { cookie } });
+      assert.equal(again.status, 302, "the same port is not asked twice");
+    }
+
+    const evil = await app.request(authorizeUrl(clientId, "http://localhost:3118/other"), { headers: { cookie } });
+    assert.equal(evil.status, 400);
+  });
+
+  it("a loopback client approved on one port is trusted on its registered port, not on a third one", () => {
+    for (const host of ["localhost", "127.0.0.1"]) {
+      const { oauth } = setup();
+      const clientId = register(oauth, `http://${host}:36201/callback`, "CLI");
+      const redirectUri = `http://${host}:3118/callback`;
+      const code = oauth.createAuthCode({
+        clientId,
+        userId: USER,
+        redirectUri,
+        codeChallenge: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+        codeChallengeMethod: "S256",
+      });
+      const codeVerifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
+      assert.ok(oauth.exchangeCode({ code, clientId, codeVerifier, redirectUri }));
+
+      assert.equal(oauth.hasGrant(USER, `http://${host}:3118`), true);
+      assert.equal(oauth.hasGrant(USER, `http://${host}:36201`), true);
+      assert.equal(oauth.hasGrant(USER, `http://${host}:61000`), false);
+    }
+  });
+
   it("rejects a cross-site submission (wrong Origin)", async () => {
     const { oauth, app } = setup();
     const clientId = register(oauth, "https://evil.example/cb", "Evil");

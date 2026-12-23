@@ -1,22 +1,18 @@
-// RFC 8252 §7.3 / §8.4 — for loopback redirect URIs (127.0.0.1, [::1]), the
-// authorization server MUST allow the port to vary between registration and
-// authorize, since native clients bind an ephemeral OS-assigned port that may
-// change between runs.
+// RFC 8252 §7.3 / §8.4 — for loopback redirect URIs the authorization server MUST allow
+// the port to vary between registration and authorize, since native clients bind an
+// ephemeral OS-assigned port that may change between runs.
 //
 // Match algorithm:
 //   - if any registered URI is byte-equal to incoming → match
 //   - else, for each registered URI: if both registered and incoming are
-//     http:// loopback URIs (host = 127.0.0.1 or [::1]) AND scheme + hostname
-//     + pathname + search are equal → match (port + hash ignored)
+//     http:// loopback URIs AND scheme + hostname + pathname + search are
+//     equal → match (port + hash ignored)
 //
-// `localhost` is intentionally NOT treated as a loopback alias — RFC 8252
-// §8.3 prefers IP literals; DNS resolution is out of scope.
+// The RFC asks this for the IP literals and only discourages `localhost` (§8.3), but Claude
+// Code declares `http://localhost/callback` without a port, so `localhost` gets the same
+// treatment (cloud#34). It is not an alias: `localhost` never matches `127.0.0.1`.
 
-const LOOPBACK_HOSTNAMES = new Set(["127.0.0.1", "[::1]"]);
-
-function isLoopbackHostname(hostname: string): boolean {
-  return LOOPBACK_HOSTNAMES.has(hostname);
-}
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 function parseUri(uri: string): URL | null {
   try {
@@ -29,7 +25,7 @@ function parseUri(uri: string): URL | null {
 function loopbackEquivalent(registered: URL, incoming: URL): boolean {
   if (registered.protocol !== "http:") return false;
   if (incoming.protocol !== "http:") return false;
-  if (!isLoopbackHostname(registered.hostname)) return false;
+  if (!LOOPBACK_HOSTS.has(registered.hostname)) return false;
   if (registered.hostname !== incoming.hostname) return false;
   if (registered.pathname !== incoming.pathname) return false;
   if (registered.search !== incoming.search) return false;
@@ -47,7 +43,6 @@ const UNSAFE_SCHEMES = new Set([
   "filesystem:",
   "view-source:",
 ]);
-const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 /**
  * Where an authorization code may be sent: https, http only to loopback (native apps on
