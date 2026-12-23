@@ -1,5 +1,5 @@
 # Release v1.43.4: immutable source identity shared by build and runtime label.
-ARG MCP_TELEGRAM_COMMIT=4ce7851993b9fc59db6c5da30fdc68fb05c18b14
+ARG MCP_TELEGRAM_COMMIT=e4ff4d5f577cd2d95c96b334f5e6b8d7973b51fe
 
 # Stage 1: Build mcp-telegram from source (with declarations)
 # Core lib (mcp-telegram) is npm-native but Bun compiles it fine.
@@ -28,6 +28,12 @@ FROM oven/bun:1.5.0-alpine AS builder
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --production --ignore-scripts
+# The core built from MCP_TELEGRAM_COMMIT replaces the npm one below. Tests run on the npm one, so
+# the two must be the same version: bump the commit together with package.json.
+COPY --from=telegram-lib /telegram/package.json /tmp/core-from-commit.json
+RUN bun -e 'const v = async (p) => (await Bun.file(p).json()).version; \
+  const [commit, npm] = [await v("/tmp/core-from-commit.json"), await v("node_modules/@overpod/mcp-telegram/package.json")]; \
+  if (commit !== npm) { console.error(`MCP_TELEGRAM_COMMIT builds core ${commit}, bun.lock has ${npm}`); process.exit(1); }'
 COPY --from=telegram-lib /telegram /app/node_modules/@overpod/mcp-telegram
 
 # Stage 2b: Build the React backend pages (app/ workspace) — client island
