@@ -1,3 +1,4 @@
+import type { DocumentClient } from "./client-metadata.js";
 import { logger, logUser } from "./logger.js";
 import type { OAuthProvider } from "./oauth.js";
 import { type QrErrorCode, type QrLoginHooks, type QrLoginOutcome, runQrLogin } from "./qr-login-core.js";
@@ -192,6 +193,7 @@ export async function handleOAuthQrLogin(
     state: string;
     codeChallenge: string;
     codeChallengeMethod: string;
+    documentClient?: DocumentClient;
   },
   userIdHint: string | undefined,
   signal: AbortSignal,
@@ -257,14 +259,11 @@ export async function handleOAuthQrLogin(
               redirectUri: oauthParams.redirectUri,
               codeChallenge: oauthParams.codeChallenge,
               codeChallengeMethod: oauthParams.codeChallengeMethod,
+              documentClient: oauthParams.documentClient,
             });
 
-            const url = new URL(oauthParams.redirectUri);
-            url.searchParams.set("code", code);
-            if (oauthParams.state) url.searchParams.set("state", oauthParams.state);
-
             send("redirect", {
-              url: url.toString(),
+              url: oauth.codeRedirect(oauthParams.redirectUri, code, oauthParams.state),
               name: me.firstName ?? "",
               username: me.username ?? "unknown",
               id: me.id,
@@ -320,11 +319,8 @@ export async function handleOAuthQrLogin(
             redirectUri: oauthParams.redirectUri,
             codeChallenge: oauthParams.codeChallenge,
             codeChallengeMethod: oauthParams.codeChallengeMethod,
+            documentClient: oauthParams.documentClient,
           });
-
-          const url = new URL(oauthParams.redirectUri);
-          url.searchParams.set("code", code);
-          if (oauthParams.state) url.searchParams.set("state", oauthParams.state);
 
           const oauthClient = oauth.getClient(oauthParams.clientId);
           const clientName = oauthClient?.client_name ?? "";
@@ -338,7 +334,7 @@ export async function handleOAuthQrLogin(
           });
 
           send("redirect", {
-            url: url.toString(),
+            url: oauth.codeRedirect(oauthParams.redirectUri, code, oauthParams.state),
             name: me.firstName ?? "",
             username: me.username ?? "unknown",
             id: me.id,

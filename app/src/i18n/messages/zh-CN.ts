@@ -24,6 +24,8 @@ export const zhCN: Messages = {
     sessionSaved: "会话已保存。你可以关闭此页面。",
     connectionLost: "连接已断开。刷新以重试。",
     codeGoesTo: "访问代码将发送至：",
+    appDomain: "应用域名：",
+    localApp: "代码将发送给此设备上的某个程序。仅当你本人在该程序中发起了登录时才继续。",
   },
   twoFactor: {
     title: "两步验证",
@@ -43,6 +45,11 @@ export const zhCN: Messages = {
     title: "请重新设置连接",
     body: "你的应用正在使用此服务器上已不存在的注册信息登录。请在应用中删除 Telegram 连接器，重新添加，然后扫描二维码登录。",
     hint: "如果此页面反复出现，请在应用中清除此服务器保存的登录信息，然后重新连接。",
+  },
+  appDocument: {
+    title: "无法验证应用",
+    body: "应用通过自己网站上的说明文件表明身份。我们未能加载该文件，或该文件未通过检查。",
+    hint: "请过几分钟再尝试连接。如果此页面反复出现，请联系应用的开发者。",
   },
   settings: {
     title: "设置",

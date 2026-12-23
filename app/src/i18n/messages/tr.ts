@@ -24,6 +24,9 @@ export const tr: Messages = {
     sessionSaved: "Oturum kaydedildi. Bu sayfayı kapatabilirsiniz.",
     connectionLost: "Bağlantı koptu. Yeniden denemek için sayfayı yenileyin.",
     codeGoesTo: "Erişim kodu şuraya gönderilecek:",
+    appDomain: "Uygulamanın alan adı:",
+    localApp:
+      "Kod, bu cihazdaki bir programa gönderilecek. Yalnızca o programda girişi kendiniz başlattıysanız devam edin.",
   },
   twoFactor: {
     title: "İki adımlı doğrulama",
@@ -43,6 +46,11 @@ export const tr: Messages = {
     title: "Bağlantıyı yeniden kur",
     body: "Uygulaman, bu sunucuda artık bulunmayan bir kayıtla giriş yapmaya çalışıyor. Uygulamadaki Telegram bağlayıcısını kaldır, yeniden ekle ve QR koduyla giriş yap.",
     hint: "Bu sayfa tekrar tekrar açılıyorsa, uygulamada bu sunucu için kayıtlı girişi temizle ve yeniden bağlan.",
+  },
+  appDocument: {
+    title: "Uygulama doğrulanamadı",
+    body: "Uygulama kendini kendi web sitesindeki bir açıklamayla tanıtıyor. Bu açıklamayı yükleyemedik ya da açıklama kontrollerimizden geçmedi.",
+    hint: "Birkaç dakika sonra yeniden bağlanmayı dene. Bu sayfa tekrar tekrar çıkıyorsa uygulamanın geliştiricisine ulaş.",
   },
   settings: {
     title: "Ayarlar",

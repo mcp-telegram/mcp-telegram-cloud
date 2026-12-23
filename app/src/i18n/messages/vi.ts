@@ -24,6 +24,9 @@ export const vi: Messages = {
     sessionSaved: "Đã lưu phiên. Bạn có thể đóng trang này.",
     connectionLost: "Mất kết nối. Làm mới để thử lại.",
     codeGoesTo: "Mã truy cập sẽ được gửi tới:",
+    appDomain: "Tên miền của ứng dụng:",
+    localApp:
+      "Mã sẽ được gửi tới một chương trình trên thiết bị này. Chỉ tiếp tục nếu chính bạn đã bắt đầu đăng nhập từ đó.",
   },
   twoFactor: {
     title: "Xác thực hai yếu tố",
@@ -43,6 +46,11 @@ export const vi: Messages = {
     title: "Thiết lập lại kết nối",
     body: "Ứng dụng của bạn đang đăng nhập bằng một đăng ký mà máy chủ này không còn lưu. Hãy xóa trình kết nối Telegram trong ứng dụng, thêm lại và đăng nhập bằng mã QR.",
     hint: "Nếu trang này cứ xuất hiện lại, hãy xóa thông tin đăng nhập đã lưu cho máy chủ này trong ứng dụng rồi kết nối lại.",
+  },
+  appDocument: {
+    title: "Không thể xác minh ứng dụng",
+    body: "Ứng dụng tự giới thiệu bằng một bản mô tả trên trang web của mình. Chúng tôi không tải được bản mô tả đó hoặc nó không vượt qua bước kiểm tra.",
+    hint: "Hãy thử kết nối lại sau vài phút. Nếu trang này vẫn tiếp tục xuất hiện, hãy liên hệ với nhà phát triển ứng dụng.",
   },
   settings: {
     title: "Cài đặt",

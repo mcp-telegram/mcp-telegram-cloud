@@ -24,6 +24,9 @@ export const pl: Messages = {
     sessionSaved: "Sesja zapisana. Możesz zamknąć tę stronę.",
     connectionLost: "Utracono połączenie. Odśwież, aby spróbować ponownie.",
     codeGoesTo: "Kod dostępu zostanie wysłany do:",
+    appDomain: "Domena aplikacji:",
+    localApp:
+      "Kod trafi do programu na tym urządzeniu. Kontynuuj tylko wtedy, gdy logowanie zostało tam rozpoczęte przez Ciebie.",
   },
   twoFactor: {
     title: "Uwierzytelnianie dwuskładnikowe",
@@ -43,6 +46,11 @@ export const pl: Messages = {
     title: "Skonfiguruj połączenie ponownie",
     body: "Aplikacja loguje się przy użyciu rejestracji, której ten serwer już nie ma. Usuń łącznik Telegram w aplikacji, dodaj go ponownie i zaloguj się kodem QR.",
     hint: "Jeśli ta strona wciąż się pojawia, wyczyść w aplikacji zapisane logowanie do tego serwera i połącz się ponownie.",
+  },
+  appDocument: {
+    title: "Nie udało się zweryfikować aplikacji",
+    body: "Aplikacja przedstawia się opisem na swojej stronie internetowej. Nie udało się wczytać tego opisu albo nie przeszedł on naszej kontroli.",
+    hint: "Spróbuj połączyć się ponownie za kilka minut. Jeśli ta strona nadal się pojawia, skontaktuj się z twórcą aplikacji.",
   },
   settings: {
     title: "Ustawienia",

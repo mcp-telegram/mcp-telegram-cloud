@@ -233,4 +233,44 @@ describe("fetchUrlSafely — fetch path (stubbed global fetch)", () => {
     if (res.ok) return;
     assert.equal(res.reason, "fetch_failed");
   });
+
+  it("follows no redirect at all when told so", async () => {
+    let requests = 0;
+    globalThis.fetch = (() => {
+      requests++;
+      return Promise.resolve(new Response(null, { status: 302, headers: { location: "https://93.184.215.14/next" } }));
+    }) as unknown as typeof fetch;
+    const res = await fetchUrlSafely("https://93.184.215.14/r", { maxBytes: 1024, maxRedirects: 0 });
+    assert.equal(!res.ok && res.reason, "redirect_limit");
+    assert.equal(requests, 1);
+  });
+
+  it("passes extra headers without letting them replace Host, and can ask for a fresh connection", async () => {
+    const seen: RequestInit[] = [];
+    globalThis.fetch = ((_url: string, init: RequestInit) => {
+      seen.push(init);
+      return Promise.resolve(new Response("{}", { status: 200, headers: { "cache-control": "max-age=60" } }));
+    }) as unknown as typeof fetch;
+    const res = await fetchUrlSafely("https://93.184.215.14/a", {
+      maxBytes: 1024,
+      headers: { Accept: "application/json", Host: "evil.example" },
+      reuseConnection: false,
+    });
+    assert.ok(res.ok);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("cache-control"), "max-age=60");
+    const headers = new Headers(seen[0]?.headers);
+    assert.equal(headers.get("accept"), "application/json");
+    assert.equal(headers.get("host"), "93.184.215.14");
+    assert.equal(seen[0]?.keepalive, false);
+
+    await fetchUrlSafely("https://93.184.215.14/a", { maxBytes: 1024 });
+    assert.equal(seen[1]?.keepalive, true);
+  });
+
+  it("reports the upstream status of a refusal", async () => {
+    globalThis.fetch = (() => Promise.resolve(new Response("", { status: 503 }))) as unknown as typeof fetch;
+    const res = await fetchUrlSafely("https://93.184.215.14/a", { maxBytes: 1024 });
+    assert.equal(!res.ok && res.status, 503);
+  });
 });

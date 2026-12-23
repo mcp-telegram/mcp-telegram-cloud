@@ -12,7 +12,7 @@
 // Code declares `http://localhost/callback` without a port, so `localhost` gets the same
 // treatment (cloud#34). It is not an alias: `localhost` never matches `127.0.0.1`.
 
-const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+export const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 function parseUri(uri: string): URL | null {
   try {

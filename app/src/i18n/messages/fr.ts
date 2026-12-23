@@ -24,6 +24,9 @@ export const fr: Messages = {
     sessionSaved: "Session enregistrée. Vous pouvez fermer cette page.",
     connectionLost: "Connexion perdue. Actualisez pour réessayer.",
     codeGoesTo: "Le code d’accès sera envoyé à :",
+    appDomain: "Domaine de l’application :",
+    localApp:
+      "Le code sera transmis à un programme sur cet appareil. Continuez uniquement si vous y avez vous-même lancé la connexion.",
   },
   twoFactor: {
     title: "Authentification à deux facteurs",
@@ -44,6 +47,11 @@ export const fr: Messages = {
     title: "Reconfigurez la connexion",
     body: "Votre application se connecte avec un enregistrement que ce serveur ne possède plus. Supprimez le connecteur Telegram dans votre application, ajoutez-le de nouveau et connectez-vous avec le code QR.",
     hint: "Si cette page réapparaît, effacez dans votre application la connexion enregistrée pour ce serveur, puis reconnectez-vous.",
+  },
+  appDocument: {
+    title: "Impossible de vérifier l’application",
+    body: "L’application s’identifie par une description publiée sur son propre site. Nous n’avons pas pu charger cette description, ou elle n’a pas passé nos vérifications.",
+    hint: "Réessayez de vous connecter dans quelques minutes. Si cette page continue d’apparaître, contactez le développeur de l’application.",
   },
   settings: {
     title: "Paramètres",

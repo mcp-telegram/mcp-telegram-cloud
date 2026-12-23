@@ -95,6 +95,12 @@ function Body() {
         <div className={s.checkRow}>
           <TbCircleCheck size={19} className={s.checkIcon} aria-hidden />
           <span>
+            <strong>RFC 9207</strong> — {t("rfc9207")}
+          </span>
+        </div>
+        <div className={s.checkRow}>
+          <TbCircleCheck size={19} className={s.checkIcon} aria-hidden />
+          <span>
             <strong>RFC 9728</strong> — {t("rfc9728")}
           </span>
         </div>
@@ -139,6 +145,10 @@ function Body() {
         <StepCard num={5} title={t("flowStep5Title")} description={t("flowStep5Desc")} />
       </Stepper>
 
+      <h2 className={s.h2}>{t("clientDocumentHeading")}</h2>
+      <p className={s.desc}>{t("clientDocumentDesc")}</p>
+      <p className={s.desc}>{t("clientDocumentRules")}</p>
+
       <h2 className={s.h2}>{t("redirectUriHeading")}</h2>
       <p className={s.desc}>{t("redirectUriLead")}</p>
 
@@ -176,6 +186,7 @@ function Body() {
       <Troubleshooting
         items={[
           { title: t("troubleshootInvalidRedirectTitle"), body: t("troubleshootInvalidRedirectDesc") },
+          { title: t("troubleshootDocumentTitle"), body: t("troubleshootDocumentDesc") },
           { title: t("troubleshootUnknownClientTitle"), body: t("troubleshootUnknownClientDesc") },
           { title: t("troubleshootNeedsAuthTitle"), body: t("troubleshootNeedsAuthDesc") },
         ]}

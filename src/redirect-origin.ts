@@ -1,3 +1,6 @@
+import { isDocumentClientId } from "./client-metadata.js";
+import { LOOPBACK_HOSTS } from "./redirect-uri-matcher.js";
+
 /**
  * Canonical "where does the authorization code actually go" key.
  *
@@ -35,4 +38,28 @@ export function redirectOrigin(redirectUri: string): string | null {
   // only distinguishing part, so keep it — minus query and fragment, which are
   // per-request noise, not identity.
   return `${scheme}${url.pathname}`;
+}
+
+/**
+ * Key a user's approval is stored under.
+ *
+ * The destination alone, except for an app identified by a metadata document whose
+ * destination is not on the document's own origin (Claude Code: a claude.ai document, a
+ * localhost callback). There the approval belongs to that app at that destination: another
+ * document may list the same callback and must ask for itself.
+ */
+export function grantKey(clientId: string, redirectUri: string): string | null {
+  const origin = redirectOrigin(redirectUri);
+  if (!origin || !isDocumentClientId(clientId) || new URL(clientId).origin === origin) return origin;
+  return `${clientId} ${origin}`;
+}
+
+/** Does the code go to a program on the user's own machine? Nothing there proves which one. */
+export function isLoopbackRedirect(redirectUri: string): boolean {
+  try {
+    const url = new URL(redirectUri);
+    return /^https?:$/.test(url.protocol) && LOOPBACK_HOSTS.has(url.hostname);
+  } catch {
+    return false;
+  }
 }

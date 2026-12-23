@@ -24,6 +24,9 @@ export const de: Messages = {
     sessionSaved: "Sitzung gespeichert. Du kannst diese Seite schließen.",
     connectionLost: "Verbindung verloren. Zum erneuten Versuch aktualisieren.",
     codeGoesTo: "Der Zugriffscode wird gesendet an:",
+    appDomain: "Domain der App:",
+    localApp:
+      "Der Code geht an ein Programm auf diesem Gerät. Fahre nur fort, wenn du die Anmeldung dort selbst gestartet hast.",
   },
   twoFactor: {
     title: "Zwei-Faktor-Authentifizierung",
@@ -45,6 +48,11 @@ export const de: Messages = {
     title: "Verbindung neu einrichten",
     body: "Deine App meldet sich mit einer Registrierung an, die dieser Server nicht mehr kennt. Entferne den Telegram-Connector in deiner App, füge ihn erneut hinzu und melde dich per QR-Code an.",
     hint: "Wenn diese Seite immer wieder erscheint, lösche in deiner App die gespeicherte Anmeldung für diesen Server und verbinde dich erneut.",
+  },
+  appDocument: {
+    title: "App konnte nicht überprüft werden",
+    body: "Die App weist sich mit einer Beschreibung auf ihrer eigenen Website aus. Wir konnten diese Beschreibung nicht laden oder sie hat unsere Prüfung nicht bestanden.",
+    hint: "Versuche in ein paar Minuten erneut, dich zu verbinden. Wenn diese Seite immer wieder erscheint, wende dich an den Entwickler der App.",
   },
   settings: {
     title: "Einstellungen",

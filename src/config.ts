@@ -237,6 +237,16 @@ export const config = {
    */
   clientRecoveryDelayMs: intOr(process.env.CLIENT_RECOVERY_DELAY_MS, 600_000),
 
+  /**
+   * Tell apps in the OAuth metadata that a client_id may be the URL of a metadata document
+   * (CIMD). Only the announcement: such ids are accepted either way, so switching it off
+   * keeps apps that already signed in this way working.
+   */
+  cimdAdvertised: process.env.CIMD_ADVERTISED === "true",
+  /** Metadata documents fetched for one IP per window; visits answered from memory are free. 0 disables. */
+  clientDocumentRateLimit: intOr(process.env.CLIENT_DOCUMENT_RATE_LIMIT, 20),
+  clientDocumentRateWindowMs: intOr(process.env.CLIENT_DOCUMENT_RATE_WINDOW_MS, 10 * 60_000),
+
   /** Per-token rate-limit on /mcp: max requests per window per Bearer token. 0 disables. */
   mcpRateLimit: intOr(process.env.MCP_RATE_LIMIT, 240),
   mcpRateWindowMs: intOr(process.env.MCP_RATE_WINDOW_MS, 60_000),

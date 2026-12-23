@@ -138,10 +138,19 @@ cloud      ──[6] SSE `redirect` event {url, name, username, id, handoff}─�
 browser    ──[7] POST /oauth/authorize/qr/cookie {handoff} ──▶ cloud  (best-effort;
                 trades the single-use ticket for the HttpOnly tg_sid session
                 cookie; failures ignored — the redirect still happens)
-browser    ──[8] window.location.href = url      ──▶ Claude.ai (carrying ?code=… &state=…)
+browser    ──[8] window.location.href = url      ──▶ Claude.ai (carrying ?code=… &state=… &iss=…)
 Claude.ai  ──[9] POST /oauth/token (code + PKCE verifier)──▶ cloud  ─▶ oauth_tokens
 Claude.ai  ──[10] /mcp with Bearer token  (initialize)─────▶ cloud
 ```
+
+Step 2 is skipped by an app that identifies itself with a **metadata document**: its
+`client_id` is an https URL, and the JSON behind it carries the name and the redirect
+URIs ([`src/client-metadata.ts`](../src/client-metadata.ts), CIMD). The document is
+fetched at step 4 without redirects, up to 5 KB, through the same address checks as media
+links, and kept in memory for 5 minutes to a day. The `oauth_clients` row is written only
+together with the authorization code. Such ids are always accepted; the metadata of step 1
+mentions them only with `CIMD_ADVERTISED=true`. Every authorization response also carries
+`iss` (RFC 9207).
 
 After step 10, every tool call is `Authorization: Bearer …` →
 `SessionManager.getOrCreateSession(userId)` → MCP request dispatched.
@@ -169,12 +178,16 @@ record would expire on every reconnect and put a confirmation screen in front
 of every returning user. A destination the user has no grant for renders
 `ConsentPage` instead, showing the destination HOST — `client_name` is
 attacker-chosen at registration and can say "Claude", the host cannot be
-faked. Approving POSTs to `/oauth/authorize/approve` (Origin-checked, and the
+faked. For an app with a metadata document the page also names the document's
+domain, and when the callback is on another origin than the document (Claude Code: a
+`claude.ai` document, a `localhost` callback) the grant is stored per app and origin
+(`grantKey()`), so one document cannot use an approval given to another. Approving POSTs to `/oauth/authorize/approve` (Origin-checked, and the
 `SameSite=Lax` cookie is not attached to a cross-site POST at all).
 
 Users who already held a token for a destination are grandfathered by
 `OAuthProvider.hasGrant()`, so the change was invisible to everyone connected
-at the time it shipped.
+at the time it shipped. This covers registered apps only: approvals of apps with a
+metadata document are always in `oauth_grants`.
 
 ### Subsequent calls (warm client)
 
@@ -203,9 +216,9 @@ All in one SQLite file at `DATABASE_PATH`. Tables:
 | Table | Purpose | Notes |
 | --- | --- | --- |
 | `user_sessions` | `userId → MTProto session string` | Encrypted at rest with AES-GCM when `SESSION_ENCRYPTION_KEY` is set (since v2.40.0); without the key it is stored as plaintext. See threat model. |
-| `oauth_clients` | RFC 7591 dynamic registration entries | One row per Claude.ai/ChatGPT install |
+| `oauth_clients` | RFC 7591 dynamic registration entries, and apps known by a metadata document | One row per registration, or one per document URL |
 | `oauth_codes` | Short-lived authorization codes | TTL 10 min, indexed on `expires_at` |
-| `oauth_tokens` | Access tokens (10 years, revocable) | Indexed on `user_id`, `expires_at` |
+| `oauth_tokens` | Access tokens (10 years, revocable) | Indexed on `user_id`, `expires_at`; `chain_id` ties a token to its sign-in, empty for tokens issued before v2.74.0 (a replay of the same app and user revokes those too) |
 | `oauth_refresh_tokens` | Refresh tokens (no expiry; end by rotation or revocation) | Indexed on `user_id`, `expires_at` |
 | `oauth_grants` | Callback destinations the user has knowingly connected | PK `(user_id, redirect_origin)`; gates the silent authorize fast path |
 | `usage_log` | Per-call counter for quotas + analytics | Purged daily by retention |
@@ -241,6 +254,8 @@ cookie is now ignored and cleared. `/login/qr` always requires a scan.
 Standard OAuth 2.0:
 
 - Dynamic client registration — RFC 7591.
+- Client ID metadata documents (draft-ietf-oauth-client-id-metadata-document).
+- Issuer in the authorization response — RFC 9207.
 - Authorization code + PKCE S256 — RFC 7636.
 - Authorization server metadata — RFC 8414.
 - Protected-resource metadata — RFC 9728.
@@ -368,6 +383,7 @@ src/
   logger.ts               console + OTLP, logUser() helper
   session-manager.ts      Map<userId, TelegramService>
   oauth.ts                OAuth provider core (8414/7591/7636/7009)
+  client-metadata.ts      client_id as a URL: fetch, check and cache the document
   routes/oauth.tsx        OAuth HTTP routes + 9728 well-known
   cookie-handler.ts       tg_sid browser session cookie + QR handoff decision
   qr-login.ts             SSE handler for QR auth

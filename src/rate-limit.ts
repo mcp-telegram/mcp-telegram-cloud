@@ -106,6 +106,13 @@ export const registerRateLimit = rateLimit({
   scope: "oauth_register",
 });
 
+/** Outbound fetches of client metadata documents, caused by whoever opens /oauth/authorize. */
+export const clientDocumentRateLimit = rateLimit({
+  limit: config.clientDocumentRateLimit,
+  windowMs: config.clientDocumentRateWindowMs,
+  scope: "client_document",
+});
+
 /**
  * Bucket key for a Bearer token the server actually issued (hashed, so raw tokens never sit
  * in the bucket map), with the token's owner for the log. Anything else, including a missing or

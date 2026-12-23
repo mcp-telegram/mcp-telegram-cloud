@@ -24,6 +24,9 @@ export const id: Messages = {
     sessionSaved: "Sesi disimpan. Anda dapat menutup halaman ini.",
     connectionLost: "Koneksi terputus. Segarkan untuk mencoba lagi.",
     codeGoesTo: "Kode akses akan dikirim ke:",
+    appDomain: "Domain aplikasi:",
+    localApp:
+      "Kode akan dikirim ke program di perangkat ini. Lanjutkan hanya jika Anda sendiri yang memulai proses masuk di sana.",
   },
   twoFactor: {
     title: "Autentikasi dua faktor",
@@ -43,6 +46,11 @@ export const id: Messages = {
     title: "Siapkan koneksi lagi",
     body: "Aplikasi Anda masuk dengan pendaftaran yang sudah tidak ada di server ini. Hapus konektor Telegram di aplikasi, tambahkan lagi, lalu masuk dengan kode QR.",
     hint: "Jika halaman ini terus muncul, hapus info masuk yang tersimpan untuk server ini di aplikasi, lalu sambungkan lagi.",
+  },
+  appDocument: {
+    title: "Aplikasi tidak dapat diverifikasi",
+    body: "Aplikasi memperkenalkan diri dengan deskripsi di situs webnya sendiri. Kami tidak dapat memuat deskripsi itu, atau deskripsi itu tidak lolos pemeriksaan kami.",
+    hint: "Coba hubungkan lagi dalam beberapa menit. Jika halaman ini terus muncul, hubungi pengembang aplikasi.",
   },
   settings: {
     title: "Pengaturan",
