@@ -7,6 +7,22 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.71.0] - 2026-12-23
+
+### Added
+
+- `telegram-get-replies` takes an optional `offsetId`, so you can read older
+  replies of a long thread.
+
+### Changed
+
+- `telegram-get-replies`, `telegram-read-topic-messages` and
+  `telegram-search-global` return as many messages as you ask for, up to 500 per
+  call. Until now Telegram's limit of 100 per request applied. If there may be
+  more, the answer says how to get the older ones.
+- Service events, such as joins or pins, no longer take the place of messages in
+  these lists.
+
 ## [2.70.8] - 2026-12-22
 
 ### Fixed
