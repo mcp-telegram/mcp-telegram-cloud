@@ -10,6 +10,7 @@ import {
   readBrowserSessionToken,
 } from "../cookie-handler.js";
 import { logger, logUser } from "../logger.js";
+import { refuseHead } from "../middleware/refuse-head.js";
 import { contentSecurityPolicy, formActionSource } from "../middleware/security-headers.js";
 import { type OAuthProvider, parsedUris, RECOVERABLE_CLIENT_ID } from "../oauth.js";
 import { AuthorizePage } from "../pages/AuthorizePage.js";
@@ -370,7 +371,7 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
     );
   });
 
-  app.get("/authorize/qr", qrLoginRateLimit, async (c) => {
+  app.get("/authorize/qr", refuseHead, qrLoginRateLimit, async (c) => {
     const clientId = c.req.query("client_id") ?? "";
     const redirectUri = c.req.query("redirect_uri") ?? "";
     const state = c.req.query("state") ?? "";

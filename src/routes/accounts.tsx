@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { refuseHead } from "../middleware/refuse-head.js";
 import { AddAccountPage } from "../pages/AddAccountPage.js";
 import { handleAddAccountQr } from "../qr-login.js";
 import { detectRequestLocale, islandScripts, reactPagesAvailable, renderReactPage } from "../react-pages.js";
@@ -44,7 +45,7 @@ export function createAccountsRoutes({ sessions }: AccountsRoutesDeps): Hono {
 
   // SSE stream — consumes the token (single-use); reusing the same URL after
   // success or after this endpoint opens will 404.
-  app.get("/add/:token/qr", async (c) => {
+  app.get("/add/:token/qr", refuseHead, async (c) => {
     const token = c.req.param("token");
     const consumed = sessions.consumeAddAccountToken(token);
     if (!consumed) return c.text("Link expired or already used", 404);
