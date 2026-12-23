@@ -95,6 +95,14 @@ export interface AccountSummary {
  *  with each other or with the primary slot (which keys by raw `ownerUserId`). */
 const secondaryKey = (ownerUserId: string, accountId: number): string => `${ownerUserId}#${accountId}`;
 
+/**
+ * Before a sign-out: parallel callers share one connection attempt, and one that hangs would use
+ * up the whole deadline, leaving the key alive on Telegram's side with nobody to revoke it.
+ */
+function reconnectAfresh(telegram: TelegramService): void {
+  if (!telegram.isConnected()) telegram.markUnhealthy("signing out");
+}
+
 export class SessionManager {
   private sessions = new Map<string, UserSession>();
   /**
@@ -952,6 +960,7 @@ export class SessionManager {
         // a half-open socket would wedge the user on the "Disconnect" path too. Local
         // teardown below must happen regardless of whether Telegram answers.
         loggedOut = await withDeadline("logOut", config.telegramConnectTimeoutMs, async () => {
+          reconnectAfresh(session.telegram);
           await session.telegram.ensureConnected();
           return session.telegram.logOut();
         });
@@ -1053,6 +1062,7 @@ export class SessionManager {
           // unbounded version leaks a live client plus a promise that never settles for the
           // lifetime of the process.
           const loggedOut = await withDeadline("logOut", config.telegramConnectTimeoutMs, async () => {
+            reconnectAfresh(existing.telegram);
             await existing.telegram.ensureConnected();
             return existing.telegram.logOut();
           });

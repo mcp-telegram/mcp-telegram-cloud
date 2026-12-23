@@ -104,7 +104,14 @@ logger.warn("multi", {
 
   it("requires userId and client on every caller event (cloud#40)", () => {
     // Spelled out: a name dropped from CALLER_EVENTS must fail here.
-    for (const event of ["tool.call", "tool.duration", "tool.error", "tool.auth_error", "rate_limit.exceeded"]) {
+    for (const event of [
+      "tool.call",
+      "tool.duration",
+      "tool.error",
+      "tool.auth_error",
+      "tool.not_connected",
+      "rate_limit.exceeded",
+    ]) {
       const missing = scanText(`logger.warn("x", { event: "${event}", count: 1 });`, "f.ts");
       assert.deepEqual(
         missing.map((f) => [f.key, f.kind]),

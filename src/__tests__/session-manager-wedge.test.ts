@@ -417,3 +417,64 @@ describe("destroyUserSession stays bounded (issue #19 review finding)", () => {
     assert.ok(Date.now() - afterwards < 5000, "the per-user lock was pinned by the hung teardown");
   });
 });
+
+describe("sign-out does not wait for someone else's hung connect", () => {
+  /** The core shares one attempt between callers; markUnhealthy() lets the next one start anew. */
+  class SharedAttempt extends HealthyTelegramService {
+    attempt: Promise<never> | undefined;
+    signedOut = 0;
+    override isConnected(): boolean {
+      return !this.attempt && super.isConnected();
+    }
+    override markUnhealthy(reason: string): void {
+      super.markUnhealthy(reason);
+      this.attempt = undefined;
+    }
+    override async ensureConnected(): Promise<boolean> {
+      if (this.attempt) return this.attempt;
+      await this.connect();
+      return true;
+    }
+    async logOut(): Promise<boolean> {
+      this.signedOut++;
+      return true;
+    }
+  }
+
+  async function withHungAttempt(userId: string) {
+    const client = new SharedAttempt();
+    const { sm } = makeManager([client]);
+    sm.saveSessionString(userId, `session-${userId}`);
+    await sm.getOrCreateSession(userId);
+    client.attempt = never();
+    return { sm, client };
+  }
+
+  it("destroyUserSession revokes the key", async () => {
+    const { sm, client } = await withHungAttempt("user-S");
+    assert.deepEqual(await sm.destroyUserSession("user-S"), { loggedOut: true });
+    assert.equal(client.signedOut, 1);
+  });
+
+  it("adoptSession revokes the key of the replaced login", async () => {
+    const { sm, client } = await withHungAttempt("user-T");
+    const fresh = new HealthyTelegramService();
+    fresh.setSessionString("session-new");
+    await fresh.connect();
+    sm.saveSessionString("user-T", "session-new");
+    await sm.adoptSession("user-T", fresh as unknown as TelegramService);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal(client.signedOut, 1);
+    assert.deepEqual(fresh.unhealthyReasons, [], "the new login is left alone");
+  });
+
+  it("a live connection is used as it is", async () => {
+    const client = new SharedAttempt();
+    const { sm } = makeManager([client]);
+    sm.saveSessionString("user-U", "session-U");
+    await sm.getOrCreateSession("user-U");
+    await sm.destroyUserSession("user-U");
+    assert.equal(client.signedOut, 1);
+    assert.deepEqual(client.unhealthyReasons, []);
+  });
+});

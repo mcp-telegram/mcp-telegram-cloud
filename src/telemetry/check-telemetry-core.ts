@@ -51,6 +51,7 @@ export const CALLER_EVENTS = [
   "tool.duration",
   "tool.error",
   "tool.auth_error",
+  "tool.not_connected",
   "rate_limit.exceeded",
 ] as const;
 

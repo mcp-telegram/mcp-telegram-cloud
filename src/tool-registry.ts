@@ -568,6 +568,13 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
           // since another container may remove the session between two.
           const now = currentAccount();
           if (now.attachmentId !== undefined && !sameAccount(now, account)) return accountChanged(args);
+          logger.warn(`Tool ${tool.name} not started: no Telegram connection`, {
+            component: "tools",
+            event: "tool.not_connected",
+            tool: tool.name,
+            error: loggableToolError(connErr),
+            ...caller,
+          });
           if (isDestructive) opts.recordDestructive?.(tool.name, args, "error");
           return { content: [{ type: "text", text: connErr }] };
         }
