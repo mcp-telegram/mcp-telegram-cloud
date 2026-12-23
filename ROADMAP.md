@@ -5,7 +5,7 @@ priorities shift, dates are not promises. Maintained by one person in spare time
 (see [README §Maintenance](README.md#maintenance)).
 
 **Last updated:** 2026-12-23
-**Current version:** 2.72.1 (server) / 2.71.1 (website) / [`@overpod/mcp-telegram` 1.54.0](https://github.com/mcp-telegram/mcp-telegram) (upstream)
+**Current version:** 2.73.0 (server) / 2.73.0 (website) / [`@overpod/mcp-telegram` 1.54.0](https://github.com/mcp-telegram/mcp-telegram) (upstream)
 
 > **Planned work and its status now live on the public
 > [roadmap board](https://github.com/orgs/mcp-telegram/projects/1)** (horizons
@@ -212,6 +212,7 @@ Explicitly **not** on the roadmap. If this changes, it'll be noted in the
   rejection, malformed URI safety, and multi-URI lists. 498/498 backend
   tests green (479 prior + 19 new), parity 178/3, validate-translations
   19 locales, web build 502/502 prerender unchanged.
+  Changed 2026-12-23 (v2.73.0): `localhost` now has the same port flexibility.
 
 - **2026-05-20** — **Dependency refresh wave** (cloud v2.29.2, OSS dev-deps).
   Patch-level bumps following v2.29.1. Cloud root: `hono` 4.12.19 → 4.12.21.

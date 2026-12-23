@@ -387,6 +387,10 @@ export class OAuthProvider {
    * `cleanup()` deletes expired access tokens, and a user whose grant row was
    * somehow lost but who still holds a working refresh token must not be
    * bounced through a confirmation screen mid-session.
+   *
+   * Loopback clients may finish on another port than they registered, so (2) also covers
+   * the registered port nobody confirmed. Accepted: it is the approved app's own address on
+   * the user's machine. Any other new port asks again.
    */
   hasGrant(userId: string, redirectOriginKey: string): boolean {
     if (!userId || !redirectOriginKey) return false;

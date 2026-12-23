@@ -56,8 +56,44 @@ describe("matchRedirectUri — RFC 8252 §7.3 loopback port flexibility", () => 
     expect(matchRedirectUri(["https://127.0.0.1:36201/callback"], "https://127.0.0.1:50000/callback")).toBe(false);
   });
 
-  test("localhost is NOT treated as loopback alias — exact match only", () => {
-    expect(matchRedirectUri(["http://localhost:36201/callback"], "http://localhost:50000/callback")).toBe(false);
+  test("localhost with different port matches", () => {
+    expect(matchRedirectUri(["http://localhost:36201/callback"], "http://localhost:50000/callback")).toBe(true);
+  });
+
+  for (const host of ["localhost", "127.0.0.1", "[::1]"]) {
+    test(`${host} registered without a port matches any port`, () => {
+      const registered = [`http://${host}/callback`];
+      expect(matchRedirectUri(registered, `http://${host}:50000/callback`)).toBe(true);
+      expect(matchRedirectUri(registered, `http://${host}/callback`)).toBe(true);
+    });
+  }
+
+  test("Claude Code declaration (localhost + 127.0.0.1, no port) matches either host on any port", () => {
+    const registered = ["http://localhost/callback", "http://127.0.0.1/callback"];
+    expect(matchRedirectUri(registered, "http://localhost:3118/callback")).toBe(true);
+    expect(matchRedirectUri(registered, "http://127.0.0.1:61000/callback")).toBe(true);
+    expect(matchRedirectUri(registered, "http://[::1]:61000/callback")).toBe(false);
+  });
+
+  test("localhost with different path or query does NOT match", () => {
+    expect(matchRedirectUri(["http://localhost/callback"], "http://localhost:50000/evil")).toBe(false);
+    expect(matchRedirectUri(["http://localhost/callback"], "http://localhost:50000/callback/")).toBe(false);
+    expect(matchRedirectUri(["http://localhost/callback"], "http://localhost:50000/callback?x=1")).toBe(false);
+  });
+
+  test("localhost and 127.0.0.1 are not aliases of each other", () => {
+    expect(matchRedirectUri(["http://localhost:36201/callback"], "http://127.0.0.1:36201/callback")).toBe(false);
+    expect(matchRedirectUri(["http://127.0.0.1:36201/callback"], "http://localhost:36201/callback")).toBe(false);
+  });
+
+  test("https://localhost gets no port flexibility", () => {
+    expect(matchRedirectUri(["https://localhost:36201/callback"], "https://localhost:50000/callback")).toBe(false);
+  });
+
+  test("hosts that only look like localhost do NOT match", () => {
+    for (const host of ["localhost.evil.example", "evil.localhost", "localhost.", "localhost@evil.example"]) {
+      expect(matchRedirectUri(["http://localhost/callback"], `http://${host}:50000/callback`)).toBe(false);
+    }
   });
 
   test("loopback vs non-loopback hostname does not match via port-flex path", () => {
