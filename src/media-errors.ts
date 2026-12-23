@@ -1,5 +1,6 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { isTelegramAuthError } from "./auth-errors.js";
+import type { CallerLogFields } from "./caller-log-fields.js";
 import { logger } from "./logger.js";
 import {
   type confirmSessionRevoked,
@@ -130,8 +131,8 @@ function loggedDetail(code: string, message: string): string {
  * call's own client returns null: the registry confirms it on the main connection (see
  * {@link confirmSessionRevoked}) before it revokes anything, as for every tool.
  */
-export function mediaToolOnError(toolName: string): (e: unknown) => CallToolResult | null {
-  return (e) => {
+export function mediaToolOnError(toolName: string): (e: unknown, caller?: CallerLogFields) => CallToolResult | null {
+  return (e, caller) => {
     // Errors of other accounts' clients never get here as auth errors (see onAccount).
     if (isTelegramAuthError(e)) return null;
     const { code, message, retryAfterMs } = classifyMediaError(e);
@@ -142,6 +143,7 @@ export function mediaToolOnError(toolName: string): (e: unknown) => CallToolResu
       tool: toolName,
       error: logged,
       ...tlParseErrorFields(e),
+      ...caller,
     });
     return {
       content: [{ type: "text", text: mediaErrorText(code, message, retryAfterMs) }],

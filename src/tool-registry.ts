@@ -3,6 +3,7 @@ import type { ShapeOutput, ZodRawShapeCompat } from "@modelcontextprotocol/sdk/s
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { TelegramService } from "@overpod/mcp-telegram/service";
 import { isTelegramAuthError } from "./auth-errors.js";
+import { type CallerLogFields, callerLogFields } from "./caller-log-fields.js";
 // Aliased: `config` is shadowed by a local per-tool registration object below.
 import { config as appConfig } from "./config.js";
 import { isDeadlineError, withDeadline } from "./deadline.js";
@@ -15,7 +16,7 @@ import {
   heavyHoldMaxMs,
   isHeavyCall,
 } from "./heavy-call-gate.js";
-import { logger, logUser } from "./logger.js";
+import { logger } from "./logger.js";
 import {
   confirmSessionRevoked,
   UNCONFIRMED_REVOCATION_MESSAGE,
@@ -132,7 +133,7 @@ export interface ToolDefinition<TShape extends ZodRawShapeCompat = ZodRawShapeCo
   /** Main handler. Errors thrown propagate to handleToolError unless onError handles them. */
   handler: (args: Args<TShape>, deps: ToolDeps) => Promise<CallToolResult>;
   /** Custom error mapper. Return a result to short-circuit, null to fall through to default. */
-  onError?: (e: unknown) => CallToolResult | null | Promise<CallToolResult | null>;
+  onError?: (e: unknown, caller?: CallerLogFields) => CallToolResult | null | Promise<CallToolResult | null>;
 }
 
 /**
@@ -244,23 +245,6 @@ function timeoutMessage(toolName: string, timeoutMs: number, stage: "connect" | 
     "The connection has been reset and the next call will reconnect automatically. " +
     "Note the operation may still have completed on Telegram's side — check before retrying a send or delete."
   );
-}
-
-/**
- * Who made the call, in the same form `tool.call` already logs it (hashed user + MCP client).
- *
- * `tool.duration` / `tool.error` used to carry only the tool name, so slow or failing calls
- * could not be told apart as "one heavy user" vs "everyone": a single user whose calls queue
- * behind their own per-user lock routinely pushes 20-35% of all calls over 5s, which made a
- * tool-latency alert impossible. With these fields the alert can count distinct users.
- */
-type CallerLogFields = { userId?: string; client?: string };
-
-function callerLogFields(opts: Pick<RegisterAllOptions, "userId" | "clientName">): CallerLogFields {
-  return {
-    ...(opts.userId !== undefined && { userId: logUser(opts.userId) }),
-    ...(opts.clientName !== undefined && { client: opts.clientName }),
-  };
 }
 
 async function handleToolError(
@@ -424,6 +408,9 @@ const sameAccount = (a: CallAccount, b: CallAccount): boolean =>
  */
 export function registerAllTools(server: McpServer, tools: readonly ToolDefinition[], opts: RegisterAllOptions): void {
   const onRevoked = opts.onSessionRevoked ?? (async () => {});
+  // Who made the call, in the same form `tool.call` logs it. Without it slow or failing calls
+  // cannot be told apart as "one heavy user" vs "everyone": a single user whose calls queue
+  // behind their own per-user lock routinely pushes 20-35% of all calls over 5s.
   const caller = callerLogFields(opts);
 
   for (const tool of tools) {
@@ -732,7 +719,7 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
                 isError: true,
               };
             }
-            const custom = await tool.onError?.(e);
+            const custom = await tool.onError?.(e, caller);
             if (custom) return custom;
             return await handleToolError(e, onRevoked, tool.name, caller, handlerClient);
           }

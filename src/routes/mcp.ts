@@ -49,7 +49,7 @@ export function registerMcpRoutes(app: Hono, { oauth, sessions, usage, destructi
   app.use("/mcp/", corsMiddleware);
   // Per-token rate limit + request body cap (audit M1 / /mcp throttle). CORS
   // runs first so preflight OPTIONS short-circuits before these.
-  const mcpRateLimit = makeMcpRateLimit((token) => oauth.validateToken(token) !== null);
+  const mcpRateLimit = makeMcpRateLimit((token) => oauth.validateToken(token));
   app.use("/mcp", mcpRateLimit);
   app.use("/mcp/", mcpRateLimit);
   const mcpBodyLimit = bodyLimit({ maxSize: config.maxJsonBodyBytes });

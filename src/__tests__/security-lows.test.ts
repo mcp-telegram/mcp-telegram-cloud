@@ -11,6 +11,7 @@ process.env.TELEGRAM_API_HASH ??= "test-hash";
 process.env.MCP_TELEGRAM_TELEMETRY ??= "off";
 
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { describe, it } from "node:test";
 import type { TelegramService } from "@overpod/mcp-telegram/service";
 import { Hono } from "hono";
@@ -19,13 +20,14 @@ import type { SessionManager as SessionManagerType } from "../session-manager.js
 const { Database } = await import("bun:sqlite");
 const { OAuthProvider } = await import("../oauth.js");
 const { createOAuthRoutes } = await import("../routes/oauth.js");
-const { issuedBearerKey, rateLimit } = await import("../rate-limit.js");
+const { config } = await import("../config.js");
+const { issuedBearer, makeMcpRateLimit, makeUploadRateLimit, rateLimit } = await import("../rate-limit.js");
 const { isAllowedRedirectUri } = await import("../redirect-uri-matcher.js");
 const { SessionManager } = (await import("../session-manager.js")) as {
   SessionManager: typeof SessionManagerType;
 };
 const { hashToken } = await import("../crypto.js");
-const { logger } = await import("../logger.js");
+const { logger, logUser } = await import("../logger.js");
 const { accessLog } = await import("../middleware/access-log.js");
 
 describe("rate limit keys", () => {
@@ -33,7 +35,12 @@ describe("rate limit keys", () => {
     const app = new Hono();
     app.use(
       "/x",
-      rateLimit({ limit: 2, windowMs: 60_000, scope: "lows", keyOf: issuedBearerKey((t) => t === "real") }),
+      rateLimit({
+        limit: 2,
+        windowMs: 60_000,
+        scope: "lows",
+        tokenOf: issuedBearer((t) => (t === "real" ? { userId: "u", clientName: "c" } : null)),
+      }),
     );
     app.get("/x", (c) => c.text("ok"));
     const hit = (token: string) =>
@@ -45,6 +52,78 @@ describe("rate limit keys", () => {
     assert.equal((await hit("fake-3")).status, 429);
     // An issued token keeps its own bucket, so users behind one IP do not starve each other.
     assert.equal((await hit("real")).status, 200);
+  });
+
+  // Limits are read when the middleware is built, so they are restored right after.
+  function limited(make: typeof makeMcpRateLimit, identify: Parameters<typeof makeMcpRateLimit>[0]) {
+    const prev = { ...config };
+    Object.assign(config, {
+      mcpRateLimit: 1,
+      mcpRateWindowMs: 60_000,
+      uploadRateLimit: 1,
+      uploadRateWindowMs: 60_000,
+    });
+    const app = new Hono();
+    try {
+      app.use("/x", make(identify));
+    } finally {
+      Object.assign(config, prev);
+    }
+    app.get("/x", (c) => c.text("ok"));
+    return app;
+  }
+
+  async function run(app: Hono, tokens: string[], ip: string) {
+    const original = logger.warn;
+    const logged: { msg: string; attrs: Record<string, unknown> }[] = [];
+    logger.warn = ((msg: string, attrs?: Record<string, unknown>) => {
+      logged.push({ msg, attrs: attrs ?? {} });
+    }) as typeof logger.warn;
+    const statuses: number[] = [];
+    try {
+      for (const token of tokens) {
+        const res = await app.request("/x", { headers: { Authorization: `Bearer ${token}`, "X-Real-IP": ip } });
+        statuses.push(res.status);
+      }
+    } finally {
+      logger.warn = original;
+    }
+    return { statuses, logged };
+  }
+
+  // Buckets are shared by the process: fresh tokens and addresses keep a rerun independent.
+  for (const [name, make] of [
+    ["/mcp", makeMcpRateLimit],
+    ["/my/upload", makeUploadRateLimit],
+  ] as const) {
+    it(`${name}: rate_limit.exceeded names the owner of an issued token only (cloud#40)`, async () => {
+      const run40 = randomUUID();
+      const token = `issued-${run40}`;
+      const app = limited(make, (t) => (t === token ? { userId: "265716044", clientName: "ChatGPT" } : null));
+      const { statuses, logged } = await run(app, [token, token, `fake-a-${run40}`, `fake-b-${run40}`], run40);
+      assert.deepEqual(statuses, [200, 429, 200, 429]);
+      assert.equal(logged.length, 2);
+      const [issued, fake] = logged.map((l) => l.attrs);
+      assert.equal(issued?.event, "rate_limit.exceeded");
+      assert.equal(issued?.userId, logUser("265716044"));
+      assert.equal(issued?.client, "ChatGPT");
+      assert.equal(fake?.event, "rate_limit.exceeded");
+      assert.equal("userId" in (fake ?? {}), false);
+      assert.equal("client" in (fake ?? {}), false);
+      assert.ok(!JSON.stringify(logged).includes(run40), "no raw token in the log");
+      if (!config.logUserIds) assert.ok(!JSON.stringify(logged).includes("265716044"), "no raw user id in the log");
+    });
+  }
+
+  it("a token that expires during the request keeps its owner in the log (review finding)", async () => {
+    let calls = 0;
+    const token = randomUUID();
+    // Valid for the first request and for the first check of the second one.
+    const app = limited(makeMcpRateLimit, () => (++calls <= 2 ? { userId: "265716044", clientName: "ChatGPT" } : null));
+    const { statuses, logged } = await run(app, [token, token], token);
+    assert.deepEqual(statuses, [200, 429]);
+    assert.equal(logged[0]?.attrs.client, "ChatGPT");
+    assert.equal(calls, 2);
   });
 });
 

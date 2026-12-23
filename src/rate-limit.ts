@@ -1,4 +1,5 @@
 import type { Context, MiddlewareHandler } from "hono";
+import { callerLogFields } from "./caller-log-fields.js";
 import { config } from "./config.js";
 import { hashToken } from "./crypto.js";
 import { logger } from "./logger.js";
@@ -39,20 +40,25 @@ export interface RateLimitOptions {
   /** Label used in log events and bucket keys. */
   scope: string;
   /**
-   * Per-request bucket discriminator. Defaults to the client IP. Override to
-   * rate-limit by something else — e.g. the Bearer token on /mcp, so one
-   * abusive token can't hammer Telegram MTProto regardless of source IP.
-   * Returning null/empty falls back to the IP.
+   * Bucket of the request's issued token together with its owner. Null means the client IP.
+   * Lets /mcp limit by token, so one abusive token can't hammer Telegram MTProto regardless of
+   * source IP. Resolved once per request, so a token expiring midway keeps its owner in the log.
    */
-  keyOf?: (c: Context) => string | null | undefined;
+  tokenOf?: (c: Context) => IssuedToken | null;
 }
 
+/** Owner of an issued Bearer token. */
+type TokenIdentity = { userId: string; clientName: string };
+type IdentifyToken = (token: string) => TokenIdentity | null;
+type IssuedToken = { key: string; owner: TokenIdentity };
+
 export function rateLimit(opts: RateLimitOptions): MiddlewareHandler {
-  const { limit, windowMs, scope, keyOf } = opts;
+  const { limit, windowMs, scope, tokenOf } = opts;
   return async (c, next) => {
     if (limit <= 0 || windowMs <= 0) return next();
 
-    const discriminator = (keyOf?.(c) || "").trim() || getClientIp(c);
+    const issued = tokenOf?.(c) ?? null;
+    const discriminator = issued?.key || getClientIp(c);
     const now = Date.now();
     const key = `${scope}:${discriminator}`;
     const existing = buckets.get(key);
@@ -73,6 +79,7 @@ export function rateLimit(opts: RateLimitOptions): MiddlewareHandler {
         path: templatePath(c.req.path),
         count: existing.count,
         limit,
+        ...callerLogFields(issued?.owner ?? null),
       });
       c.header("Retry-After", String(retryAfterSec));
       return c.json({ error: "rate_limit_exceeded", retryAfter: retryAfterSec }, 429);
@@ -101,16 +108,18 @@ export const registerRateLimit = rateLimit({
 
 /**
  * Bucket key for a Bearer token the server actually issued (hashed, so raw tokens never sit
- * in the bucket map). Anything else, including a missing or made-up token, falls back to
- * the client IP: keying on an unverified token gave every random string a fresh bucket,
- * so a flood with fake tokens was never limited and the map grew without bound.
+ * in the bucket map), with the token's owner for the log. Anything else, including a missing or
+ * made-up token, falls back to the client IP: keying on an unverified token gave every random
+ * string a fresh bucket, so a flood with fake tokens was never limited and the map grew without
+ * bound.
  */
-export function issuedBearerKey(isIssued: (token: string) => boolean): (c: Context) => string | null {
+export function issuedBearer(identify: IdentifyToken): (c: Context) => IssuedToken | null {
   return (c) => {
     const auth = c.req.header("authorization");
     if (!auth?.startsWith("Bearer ")) return null;
     const token = auth.slice(7);
-    return token && isIssued(token) ? `t:${hashToken(token)}` : null;
+    const owner = token ? identify(token) : null;
+    return owner && { key: `t:${hashToken(token)}`, owner };
   };
 }
 
@@ -119,12 +128,12 @@ export function issuedBearerKey(isIssued: (token: string) => boolean): (c: Conte
  * can't flood the backend / downstream Telegram MTProto and trigger FLOOD_WAIT bans, while
  * many users behind one client IP (ChatGPT, Claude) keep separate buckets.
  */
-export function makeMcpRateLimit(isIssued: (token: string) => boolean): MiddlewareHandler {
+export function makeMcpRateLimit(identify: IdentifyToken): MiddlewareHandler {
   return rateLimit({
     limit: config.mcpRateLimit,
     windowMs: config.mcpRateWindowMs,
     scope: "mcp",
-    keyOf: issuedBearerKey(isIssued),
+    tokenOf: issuedBearer(identify),
   });
 }
 
@@ -140,12 +149,12 @@ export function makeMcpRateLimit(isIssued: (token: string) => boolean): Middlewa
  * imported — that keeps it configurable from a test without depending on
  * module import order.
  */
-export function makeUploadRateLimit(isIssued: (token: string) => boolean): MiddlewareHandler {
+export function makeUploadRateLimit(identify: IdentifyToken): MiddlewareHandler {
   return rateLimit({
     limit: config.uploadRateLimit,
     windowMs: config.uploadRateWindowMs,
     scope: "upload",
-    keyOf: issuedBearerKey(isIssued),
+    tokenOf: issuedBearer(identify),
   });
 }
 

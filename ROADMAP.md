@@ -4,8 +4,8 @@ Public roadmap for `mcp-telegram-cloud`. This is a **living document** — items
 priorities shift, dates are not promises. Maintained by one person in spare time
 (see [README §Maintenance](README.md#maintenance)).
 
-**Last updated:** 2026-12-22
-**Current version:** 2.70.8 (server) / 2.69.0 (website) / [`@overpod/mcp-telegram` 1.52.1](https://github.com/mcp-telegram/mcp-telegram) (upstream)
+**Last updated:** 2026-12-23
+**Current version:** 2.70.9 (server) / 2.69.0 (website) / [`@overpod/mcp-telegram` 1.52.1](https://github.com/mcp-telegram/mcp-telegram) (upstream)
 
 > **Planned work and its status now live on the public
 > [roadmap board](https://github.com/orgs/mcp-telegram/projects/1)** (horizons
