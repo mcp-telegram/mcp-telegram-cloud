@@ -45,7 +45,7 @@ afterEach(() => {
 
 function register(
   handler: () => Promise<Result>,
-  opts: { userId?: string; clientName?: string },
+  opts: { userId?: string; clientName?: string; requireConnection?: () => Promise<string | null> },
   tool: Partial<ToolDefinition> = {},
 ): Callback {
   const server = new McpServer({ name: "test", version: "0.0.0" });
@@ -95,6 +95,31 @@ describe("tool log attribution", () => {
       assert.equal(rec.attrs.userId, logUser(RAW_USER_ID), `${event} userId`);
       assert.equal(rec.attrs.client, "ChatGPT", `${event} client`);
     }
+  });
+
+  it("a call refused for lack of a connection is logged with its reason and caller", async () => {
+    let ran = false;
+    const reason = "Not connected to Telegram. Connection error: Disconnected from dc 2";
+    const call = register(
+      async () => {
+        ran = true;
+        return { content: [{ type: "text", text: "ok" }] };
+      },
+      { userId: RAW_USER_ID, clientName: "ChatGPT", requireConnection: async () => reason },
+    );
+    assert.equal((await call({})).content[0]?.text, reason);
+    assert.equal(ran, false);
+    const recs = byEvent("tool.not_connected");
+    assert.equal(recs.length, 1);
+    assert.equal(recs[0]?.level, "warn");
+    assert.deepEqual(recs[0]?.attrs, {
+      component: "tools",
+      event: "tool.not_connected",
+      tool: "attr-tool",
+      error: reason,
+      userId: logUser(RAW_USER_ID),
+      client: "ChatGPT",
+    });
   });
 
   it("a media tool's own error mapper logs the hashed userId and client too (cloud#40)", async () => {
