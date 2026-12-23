@@ -24,6 +24,8 @@ export const zhTW: Messages = {
     sessionSaved: "工作階段已儲存。你可以關閉此頁面。",
     connectionLost: "連線已中斷。重新整理以重試。",
     codeGoesTo: "存取碼將傳送至：",
+    appDomain: "應用程式網域：",
+    localApp: "存取碼將傳送給此裝置上的某個程式。只有在你本人從該程式開始登入時才繼續。",
   },
   twoFactor: {
     title: "兩步驟驗證",
@@ -43,6 +45,11 @@ export const zhTW: Messages = {
     title: "請重新設定連線",
     body: "你的應用程式正在使用此伺服器上已不存在的註冊資訊登入。請在應用程式中移除 Telegram 連接器，重新加入，然後掃描 QR 碼登入。",
     hint: "如果此頁面反覆出現，請在應用程式中清除此伺服器已儲存的登入資訊，然後重新連線。",
+  },
+  appDocument: {
+    title: "無法驗證應用程式",
+    body: "應用程式透過自家網站上的說明檔表明身分。我們無法載入該檔案，或該檔案未通過檢查。",
+    hint: "請過幾分鐘再嘗試連線。如果此頁面一再出現，請聯絡應用程式的開發者。",
   },
   settings: {
     title: "設定",

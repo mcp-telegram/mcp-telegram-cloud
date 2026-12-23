@@ -1,4 +1,5 @@
 import type { FC } from "hono/jsx";
+import { getMessages } from "../../app/src/i18n/index.js";
 import { config } from "../config.js";
 import { button, card, clientBlock, label, scope, subtitle, title } from "../styles.js";
 import { Layout } from "./Layout.js";
@@ -9,6 +10,10 @@ interface ConsentPageProps {
   redirectUri: string;
   /** Canonical destination shown to the human: scheme + host of redirectUri. */
   redirectOriginKey: string;
+  /** Host of the app's metadata document; absent for an app that registered itself. */
+  appDomain?: string;
+  /** The code goes to a program on the user's own machine. */
+  localApp?: boolean;
   state: string;
   codeChallenge: string;
   codeChallengeMethod: string;
@@ -48,6 +53,12 @@ export const ConsentPage: FC<ConsentPageProps> = (props) => {
           <br />
           <strong>{props.redirectOriginKey}</strong>
         </p>
+        {props.appDomain && (
+          <p class={label}>
+            App domain: <strong>{props.appDomain}</strong>
+          </p>
+        )}
+        {props.localApp && <p class={scope}>{getMessages("en").login.localApp}</p>}
 
         <p class={scope}>
           You have not connected this destination before. If you did not start this yourself — for example you just

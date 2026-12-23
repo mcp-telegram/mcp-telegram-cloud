@@ -1,4 +1,5 @@
 import type { FC } from "hono/jsx";
+import { getMessages } from "../../app/src/i18n/index.js";
 import { config } from "../config.js";
 import {
   card,
@@ -22,6 +23,10 @@ interface AuthorizePageProps {
   redirectUri: string;
   /** Destination the code will be delivered to (scheme + host), from the route. */
   redirectOriginKey?: string;
+  /** Host of the app's metadata document; absent for an app that registered itself. */
+  appDomain?: string;
+  /** The code goes to a program on the user's own machine. */
+  localApp?: boolean;
   state: string;
   codeChallenge: string;
   codeChallengeMethod: string;
@@ -145,6 +150,12 @@ export const AuthorizePage: FC<AuthorizePageProps> = (props) => {
         <p class={scope}>
           Access code will be sent to: <strong>{props.redirectOriginKey ?? props.redirectUri}</strong>
         </p>
+        {props.appDomain && (
+          <p class={scope}>
+            App domain: <strong>{props.appDomain}</strong>
+          </p>
+        )}
+        {props.localApp && <p class={scope}>{getMessages("en").login.localApp}</p>}
 
         <div id="qr-section">
           <div class={qrContainer} id="qr-container">

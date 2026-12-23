@@ -17,6 +17,10 @@ export type AuthorizeProps = {
    * `redirectUri` below rather than silently omitted.
    */
   redirectOriginKey?: string;
+  /** Host of the app's metadata document; absent for an app that registered itself. */
+  appDomain?: string;
+  /** The code goes to a program on the user's own machine. */
+  localApp?: boolean;
   state: string;
   codeChallenge: string;
   codeChallengeMethod: string;
@@ -90,6 +94,16 @@ function AuthorizePage(props: AuthorizeProps) {
               derived from messages/en.ts, so a missing locale is a build error. */}
           {t("login.codeGoesTo")} <strong>{destination}</strong>
         </p>
+        {props.appDomain ? (
+          <p className="muted" style={{ fontSize: "0.85rem" }}>
+            {t("login.appDomain")} <strong>{props.appDomain}</strong>
+          </p>
+        ) : null}
+        {props.localApp ? (
+          <p className="muted" style={{ fontSize: "0.85rem" }}>
+            {t("login.localApp")}
+          </p>
+        ) : null}
 
         <QrSection
           loadingText={t("login.connecting")}

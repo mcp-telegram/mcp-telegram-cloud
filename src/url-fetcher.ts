@@ -102,15 +102,28 @@ export interface FetchSuccess {
   bytes: Buffer;
   mime: string;
   finalUrl: string;
+  status: number;
+  headers: Headers;
 }
 
 export interface FetchDenied {
   ok: false;
   reason: FetchDenyReason;
   message: string;
+  /** Upstream HTTP status, set for `non_2xx`. */
+  status?: number;
 }
 
-export interface FetchOptions {
+/** How the request itself is made; the defaults suit media links pasted by a user. */
+interface RequestPolicy {
+  /** Redirect hops to follow, {@link MAX_REDIRECTS} unless lowered. */
+  maxRedirects?: number;
+  headers?: Record<string, string>;
+  /** `false` opens a fresh TLS connection, so the certificate is checked for this very request. */
+  reuseConnection?: boolean;
+}
+
+export interface FetchOptions extends RequestPolicy {
   maxBytes: number;
   timeoutMs?: number;
 }
@@ -130,7 +143,7 @@ export async function fetchUrlSafely(url: string, opts: FetchOptions): Promise<F
   // the connection (and up to maxBytes of memory) forever.
   const deadline = AbortSignal.timeout(timeoutMs);
 
-  const opened = await openResponse(url, deadline, timeoutMs);
+  const opened = await openResponse(url, deadline, timeoutMs, opts);
   if (!opened.ok) return opened;
   return streamBody(opened.res, opened.finalUrl, opts.maxBytes, deadline, timeoutMs);
 }
@@ -255,16 +268,18 @@ async function openResponse(
   url: string,
   deadline: AbortSignal,
   timeoutMs: number,
+  policy: RequestPolicy = {},
 ): Promise<{ ok: true; res: Response; finalUrl: string } | FetchDenied> {
+  const maxRedirects = policy.maxRedirects ?? MAX_REDIRECTS;
   let currentUrl = url;
-  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    const validated = await validateAndPin(currentUrl);
+  for (let hop = 0; hop <= maxRedirects; hop++) {
+    const validated = await beforeDeadline(validateAndPin(currentUrl), deadline, timeoutMs);
     if (!validated.ok) return validated;
 
     // IP pin via native fetch: hit the pre-resolved IP, carry the original host
     // in SNI + Host header. No per-connection cleanup needed — Bun's fetch owns
     // the socket lifecycle, so there's nothing to close.
-    const response = await doFetch(validated, deadline, timeoutMs);
+    const response = await doFetch(validated, deadline, timeoutMs, policy);
     if (!response.ok) return response;
     const res = response.response;
 
@@ -311,12 +326,23 @@ async function openResponse(
       } catch {
         // ignore (see above)
       }
-      return { ok: false, reason: "non_2xx", message: `Upstream returned HTTP ${res.status}` };
+      return { ok: false, reason: "non_2xx", message: `Upstream returned HTTP ${res.status}`, status: res.status };
     }
 
     return { ok: true, res, finalUrl: currentUrl };
   }
-  return { ok: false, reason: "redirect_limit", message: `Too many redirects (>${MAX_REDIRECTS})` };
+  return { ok: false, reason: "redirect_limit", message: `Too many redirects (>${maxRedirects})` };
+}
+
+/** The system resolver takes no abort signal and can hang far longer than the request may last. */
+function beforeDeadline<T>(work: Promise<T>, deadline: AbortSignal, timeoutMs: number): Promise<T | FetchDenied> {
+  return new Promise((resolve, reject) => {
+    const expired = () =>
+      resolve({ ok: false, reason: "timeout", message: `Fetch timed out after ${timeoutMs}ms (DNS)` });
+    if (deadline.aborted) return expired();
+    deadline.addEventListener("abort", expired, { once: true });
+    work.then(resolve, reject).finally(() => deadline.removeEventListener("abort", expired));
+  });
 }
 
 interface PinnedRequest {
@@ -338,6 +364,13 @@ function buildPinnedRequest(originalUrl: string, pinnedIp: string): PinnedReques
   const serverName = hostname.startsWith("[") && hostname.endsWith("]") ? hostname.slice(1, -1) : hostname;
   u.hostname = isIP(pinnedIp) === 6 ? `[${pinnedIp}]` : pinnedIp;
   return { pinnedUrl: u.toString(), host, serverName };
+}
+
+let pendingLookups = 0;
+
+/** DNS lookups still unanswered, including those whose request has already timed out. */
+export function pendingLookupCount(): number {
+  return pendingLookups;
 }
 
 interface ValidatedUrl {
@@ -374,12 +407,15 @@ async function validateAndPin(rawUrl: string): Promise<ValidatedUrl | FetchDenie
   }
 
   let resolved: Awaited<ReturnType<typeof lookup>>;
+  pendingLookups++;
   try {
     // `all: false` returns one address (system-default). For SSRF, one is enough —
     // we don't want to pick a "safe" one out of a mixed list and ignore the unsafe.
     resolved = await lookup(hostname);
   } catch (e) {
     return { ok: false, reason: "dns_failure", message: `DNS lookup failed for ${hostname}: ${(e as Error).message}` };
+  } finally {
+    pendingLookups--;
   }
 
   if (isPrivateAddress(resolved.address)) {
@@ -403,6 +439,7 @@ async function doFetch(
   validated: ValidatedUrl,
   deadline: AbortSignal,
   timeoutMs: number,
+  policy: RequestPolicy,
 ): Promise<FetchResult | FetchDenied> {
   const { pinnedUrl, host, serverName } = buildPinnedRequest(validated.url, validated.pinnedIp);
   try {
@@ -410,7 +447,8 @@ async function doFetch(
       method: "GET",
       redirect: "manual",
       signal: deadline,
-      headers: { Host: host },
+      headers: { ...policy.headers, Host: host },
+      keepalive: policy.reuseConnection ?? true,
       // Bun-specific: pin the socket to the IP in `pinnedUrl` but present the
       // real hostname for TLS SNI. Typed via cast — not in the lib DOM RequestInit.
       tls: { serverName },
@@ -452,6 +490,8 @@ async function streamBody(
       bytes: Buffer.alloc(0),
       mime: res.headers.get("content-type") ?? "application/octet-stream",
       finalUrl,
+      status: res.status,
+      headers: res.headers,
     };
   }
 
@@ -502,6 +542,8 @@ async function streamBody(
     bytes,
     mime: res.headers.get("content-type") ?? "application/octet-stream",
     finalUrl,
+    status: res.status,
+    headers: res.headers,
   };
 }
 

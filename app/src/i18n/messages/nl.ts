@@ -24,6 +24,9 @@ export const nl: Messages = {
     sessionSaved: "Sessie opgeslagen. Je kunt deze pagina sluiten.",
     connectionLost: "Verbinding verbroken. Vernieuw om opnieuw te proberen.",
     codeGoesTo: "De toegangscode wordt verzonden naar:",
+    appDomain: "Domein van de app:",
+    localApp:
+      "De code gaat naar een programma op dit apparaat. Ga alleen verder als je daar zelf met aanmelden bent begonnen.",
   },
   twoFactor: {
     title: "Tweestapsverificatie",
@@ -43,6 +46,11 @@ export const nl: Messages = {
     title: "Stel de verbinding opnieuw in",
     body: "Je app meldt zich aan met een registratie die deze server niet meer heeft. Verwijder de Telegram-connector in je app, voeg hem opnieuw toe en meld je aan met de QR-code.",
     hint: "Blijft deze pagina terugkomen? Wis in je app de opgeslagen aanmelding voor deze server en maak opnieuw verbinding.",
+  },
+  appDocument: {
+    title: "De app kon niet worden gecontroleerd",
+    body: "We controleren de app aan de hand van een beschrijving op de website van de app. We konden de beschrijving niet laden of ze voldeed niet aan onze eisen.",
+    hint: "Probeer over een paar minuten opnieuw verbinding te maken. Blijft deze pagina terugkomen, neem dan contact op met de ontwikkelaar van de app.",
   },
   settings: {
     title: "Instellingen",

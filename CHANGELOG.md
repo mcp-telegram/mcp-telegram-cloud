@@ -7,6 +7,22 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.74.0] - 2026-12-23
+
+### Added
+
+- An app can sign in without registering: its `client_id` may be the address of
+  a metadata document on its own website. The sign-in page then names the domain
+  the document is on.
+- The sign-in page says so when the access code goes to a program on your own
+  device, such as Claude Code or Cursor.
+- Sign-in responses carry the `iss` parameter (RFC 9207).
+
+### Changed
+
+- A reused refresh token ends only the sign-in it belongs to. Access tokens issued
+  before this version for the same account and app may still be revoked with it.
+
 ## [2.73.0] - 2026-12-23
 
 ### Changed

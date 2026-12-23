@@ -108,6 +108,9 @@ Defaults suit most installations.
 | `UNUSED_CLIENT_TTL_DAYS` | `30` | Clients that never authorized may be deleted this many days after registration. `0` turns off all client cleanup, including the next row |
 | `AUTHORIZED_CLIENT_TTL_DAYS` | `365` | Clients that did authorize may be deleted this many days after their last token was issued, if they have no tokens or codes left and are older than `UNUSED_CLIENT_TTL_DAYS`. `0` keeps them |
 | `CLIENT_RECOVERY_DELAY_MS` | `600000` | `/oauth/authorize` restores a lost client only this long after start. A value above any uptime turns recovery off |
+| `CIMD_ADVERTISED` | `false` | `true` announces in the OAuth metadata that a `client_id` may be the URL of a metadata document. Such ids are accepted either way |
+| `CLIENT_DOCUMENT_RATE_LIMIT` | `20` | Metadata documents fetched for one IP per window; documents in memory do not count. `0` disables |
+| `CLIENT_DOCUMENT_RATE_WINDOW_MS` | `600000` | Window duration in milliseconds |
 | `MAX_JSON_BODY_BYTES` | `1048576` | Largest request body on `/oauth/*` and `/mcp`, in bytes. Values above 4 MiB have no effect: a server-wide limit applies first |
 
 ## Required core

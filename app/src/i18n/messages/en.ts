@@ -35,6 +35,10 @@ export const en = {
      * registered `client_name` cannot fake. Keep it short: it renders on one
      * line next to the host. */
     codeGoesTo: "Access code will be sent to:",
+    /** Followed by the host the app publishes its metadata document on. */
+    appDomain: "App domain:",
+    /** The callback is on localhost, where nothing proves which program is listening. */
+    localApp: "The code goes to a program on this device. Continue only if you started signing in there yourself.",
   },
   twoFactor: {
     title: "Two-factor authentication",
@@ -57,6 +61,13 @@ export const en = {
     title: "Set up the connection again",
     body: "Your app is signing in with a registration this server no longer has. Remove the Telegram connector in your app, add it again and sign in with the QR code.",
     hint: "If this page keeps coming back, clear the saved sign-in for this server in your app, then connect again.",
+  },
+  appDocument: {
+    /** Shown by /oauth/authorize when the app's client_id is a URL and the metadata document
+     * behind it could not be fetched or was refused. */
+    title: "Could not verify the app",
+    body: "The app identifies itself with a description on its own website. We could not load that description, or it did not pass our checks.",
+    hint: "Try connecting again in a few minutes. If this page keeps coming back, contact the app's developer.",
   },
   settings: {
     title: "Settings",

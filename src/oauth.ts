@@ -1,9 +1,10 @@
 import type { Database } from "bun:sqlite";
 import { createHash, randomBytes } from "node:crypto";
+import { type DocumentClient, isDocumentClientId } from "./client-metadata.js";
 import { config } from "./config.js";
 import { hashToken, isHashedToken } from "./crypto.js";
 import { logger, logUser } from "./logger.js";
-import { redirectOrigin } from "./redirect-origin.js";
+import { grantKey, redirectOrigin } from "./redirect-origin.js";
 import { matchRedirectUri } from "./redirect-uri-matcher.js";
 
 /** OAuth 2.0 Authorization Server for MCP (RFC 8414, RFC 7591, RFC 7636) */
@@ -249,6 +250,13 @@ export class OAuthProvider {
           if (!cols.some((c) => c.name === "authorized_at")) {
             this.db.exec("ALTER TABLE oauth_clients ADD COLUMN authorized_at TEXT");
           }
+          // Chain of the refresh token an access token came with, '' for rows written before the
+          // column (or by an older container during a rollout). Two computers may share one
+          // client_id, so a replay on one must not take the other's access tokens along.
+          const tokenCols = this.db.prepare("PRAGMA table_info(oauth_tokens)").all() as Array<{ name: string }>;
+          if (!tokenCols.some((c) => c.name === "chain_id")) {
+            this.db.exec("ALTER TABLE oauth_tokens ADD COLUMN chain_id TEXT NOT NULL DEFAULT ''");
+          }
           this.db.exec(`
             CREATE TRIGGER IF NOT EXISTS oauth_tokens_mark_client_authorized
             AFTER INSERT ON oauth_tokens
@@ -281,7 +289,29 @@ export class OAuthProvider {
       token_endpoint_auth_methods_supported: ["none", "client_secret_post"],
       code_challenge_methods_supported: ["S256"],
       scopes_supported: ["mcp:read"],
+      // RFC 9207, see codeRedirect().
+      authorization_response_iss_parameter_supported: true,
+      ...(config.cimdAdvertised && { client_id_metadata_document_supported: true }),
     };
+  }
+
+  /**
+   * Build the `redirect_uri?code=…&state=…&iss=…` destination. Returns null when the URI
+   * cannot be parsed; callers must then refuse rather than redirect to something
+   * half-formed. In practice matchRedirectUri has already accepted it.
+   *
+   * `iss` (RFC 9207) lets an app that talks to several servers see which one answered.
+   */
+  codeRedirect(redirectUri: string, code: string, state: string): string | null {
+    try {
+      const url = new URL(redirectUri);
+      url.searchParams.set("code", code);
+      if (state) url.searchParams.set("state", state);
+      url.searchParams.set("iss", this.issuer);
+      return url.toString();
+    } catch {
+      return null;
+    }
   }
 
   /** RFC 7591 — Dynamic Client Registration */
@@ -355,21 +385,20 @@ export class OAuthProvider {
   }
 
   /**
-   * Remember that `userId` knowingly connected this callback destination.
+   * Remember that `userId` knowingly connected this callback destination
+   * (`key` comes from grantKey()).
    * Called from the explicit-approval route and from every token issue, so the
    * table self-populates for active users instead of needing a data migration.
    */
-  recordGrant(userId: string, redirectOriginKey: string): void {
-    if (!userId || !redirectOriginKey) return;
-    this.db
-      .prepare("INSERT OR IGNORE INTO oauth_grants (user_id, redirect_origin) VALUES (?, ?)")
-      .run(userId, redirectOriginKey);
+  recordGrant(userId: string, key: string): void {
+    if (!userId || !key) return;
+    this.db.prepare("INSERT OR IGNORE INTO oauth_grants (user_id, redirect_origin) VALUES (?, ?)").run(userId, key);
   }
 
-  /** Convenience wrapper: derive the origin key from a full redirect URI. */
-  recordGrantForRedirect(userId: string, redirectUri: string): void {
-    const originKey = redirectOrigin(redirectUri);
-    if (originKey) this.recordGrant(userId, originKey);
+  /** Convenience wrapper: derive the key from the client and its full redirect URI. */
+  recordGrantForRedirect(userId: string, clientId: string, redirectUri: string): void {
+    const key = grantKey(clientId, redirectUri);
+    if (key) this.recordGrant(userId, key);
   }
 
   /**
@@ -391,27 +420,32 @@ export class OAuthProvider {
    * Loopback clients may finish on another port than they registered, so (2) also covers
    * the registered port nobody confirmed. Accepted: it is the approved app's own address on
    * the user's machine. Any other new port asks again.
+   *
+   * Apps with a metadata document are left out of (2): they are newer than the grants table,
+   * so each of their approvals is in (1), and the document may list callbacks nobody approved.
    */
-  hasGrant(userId: string, redirectOriginKey: string): boolean {
-    if (!userId || !redirectOriginKey) return false;
+  hasGrant(userId: string, key: string): boolean {
+    if (!userId || !key) return false;
 
     const explicit = this.db
       .prepare("SELECT 1 FROM oauth_grants WHERE user_id = ? AND redirect_origin = ? LIMIT 1")
-      .get(userId, redirectOriginKey);
+      .get(userId, key);
     if (explicit) return true;
 
     // Origins live inside a JSON array column, so the comparison happens in JS.
     // Bounded by the number of DISTINCT clients this one user holds tokens for.
     const rows = this.db
       .prepare(
-        `SELECT DISTINCT c.redirect_uris AS uris
+        `SELECT DISTINCT c.client_id AS id, c.redirect_uris AS uris
            FROM oauth_clients c
           WHERE c.client_id IN (SELECT client_id FROM oauth_tokens WHERE user_id = ?)
              OR c.client_id IN (SELECT client_id FROM oauth_refresh_tokens WHERE user_id = ? AND revoked = 0)`,
       )
-      .all(userId, userId) as Array<{ uris: string }>;
+      .all(userId, userId) as Array<{ id: string; uris: string }>;
 
-    return rows.some((row) => parsedUris(row.uris).some((uri) => redirectOrigin(uri) === redirectOriginKey));
+    return rows.some(
+      (row) => !isDocumentClientId(row.id) && parsedUris(row.uris).some((uri) => redirectOrigin(uri) === key),
+    );
   }
 
   /**
@@ -578,13 +612,20 @@ export class OAuthProvider {
     return row?.user_id ?? null;
   }
 
-  /** Create authorization code (after user approves) */
+  /**
+   * Create authorization code (after user approves).
+   *
+   * `documentClient`: the app is known from its metadata document. Its row is written here,
+   * with the code, and not earlier: until a person approved it, it is only a URL somebody
+   * sent. The row lets /oauth/token and the token owner's name work as for any other client.
+   */
   createAuthCode(params: {
     clientId: string;
     userId: string;
     redirectUri: string;
     codeChallenge: string;
     codeChallengeMethod: string;
+    documentClient?: DocumentClient;
   }): string {
     const code = randomBytes(32).toString("hex");
     const expiresAt = Math.floor(Date.now() / 1000) + AUTH_CODE_TTL_SECONDS;
@@ -592,19 +633,30 @@ export class OAuthProvider {
     // Store the hash; the plaintext code is returned to the client and matched via dual-read
     // on exchange. Codes are single-use and short-lived (10 min) but hashing keeps the
     // at-rest invariant uniform across all OAuth secrets.
-    this.db
-      .prepare(
-        "INSERT INTO oauth_codes (code, client_id, user_id, redirect_uri, code_challenge, code_challenge_method, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      )
-      .run(
-        hashToken(code),
-        params.clientId,
-        params.userId,
-        params.redirectUri,
-        params.codeChallenge,
-        params.codeChallengeMethod,
-        expiresAt,
-      );
+    this.db.transaction(() => {
+      if (params.documentClient) {
+        const { client_id, client_name, redirect_uris } = params.documentClient;
+        this.db
+          .prepare(
+            `INSERT INTO oauth_clients (client_id, client_secret, redirect_uris, client_name) VALUES (?, NULL, ?, ?)
+             ON CONFLICT(client_id) DO UPDATE SET redirect_uris = excluded.redirect_uris, client_name = excluded.client_name`,
+          )
+          .run(client_id, redirect_uris, client_name);
+      }
+      this.db
+        .prepare(
+          "INSERT INTO oauth_codes (code, client_id, user_id, redirect_uri, code_challenge, code_challenge_method, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        )
+        .run(
+          hashToken(code),
+          params.clientId,
+          params.userId,
+          params.redirectUri,
+          params.codeChallenge,
+          params.codeChallengeMethod,
+          expiresAt,
+        );
+    })();
 
     return code;
   }
@@ -663,7 +715,7 @@ export class OAuthProvider {
 
         // The user completed a full authorization for this destination \u2014 record it so
         // the next visit takes the silent fast path instead of a confirmation screen.
-        this.recordGrantForRedirect(row.user_id, row.redirect_uri);
+        this.recordGrantForRedirect(row.user_id, row.client_id, row.redirect_uri);
 
         return this.issueTokenPair(row.client_id, row.user_id, randomBytes(16).toString("hex"));
       })
@@ -682,7 +734,7 @@ export class OAuthProvider {
    *     treated as a benign network retry (returns `null` without revoking the chain) and
    *     logged as `oauth.token.refresh_concurrent`.
    *   - On reuse of an already-rotated token after that window: the entire chain is suspect
-   *     — revoke every refresh_token in the chain and every access_token of (user, client),
+   *     — revoke every refresh_token in the chain and the access tokens issued with it,
    *     return `null`, emit `oauth.token.replay_detected`.
    *
    * Tokens issued before v2.23.0 (no chain_id, finite expires_at) are accepted on first
@@ -845,7 +897,8 @@ export class OAuthProvider {
   }
 
   /**
-   * Revoke every refresh_token in a chain plus every active access_token of (user, client).
+   * Revoke every refresh_token in a chain plus the access tokens issued with it. Access
+   * tokens of (user, client) with no chain recorded go too: they may belong to this one.
    * Atomic: if either UPDATE/DELETE fails we don't half-revoke.
    *
    * `fallbackToken` is used when `chainId` is empty (truly stranded legacy row that was
@@ -869,7 +922,12 @@ export class OAuthProvider {
             .run(fallbackToken);
           refreshChanges = r.changes;
         }
-        const a = this.db.prepare("DELETE FROM oauth_tokens WHERE user_id = ? AND client_id = ?").run(userId, clientId);
+        // Rows without a chain could belong to this one; without a chain id all of them could.
+        const a = this.db
+          .prepare(
+            "DELETE FROM oauth_tokens WHERE user_id = ?1 AND client_id = ?2 AND (?3 = '' OR chain_id IN (?3, ''))",
+          )
+          .run(userId, clientId, chainId);
         accessChanges = a.changes;
       })
       .immediate();
@@ -906,8 +964,10 @@ export class OAuthProvider {
     // Store only the SHA-256 hash; the plaintext is returned to the client below and never
     // persisted. Lookups hash the incoming token to match (see dual-read helpers).
     this.db
-      .prepare("INSERT INTO oauth_tokens (access_token, client_id, user_id, expires_at) VALUES (?, ?, ?, ?)")
-      .run(hashToken(accessToken), clientId, userId, Math.floor(Date.now() / 1000) + ACCESS_TOKEN_TTL_SECONDS);
+      .prepare(
+        "INSERT INTO oauth_tokens (access_token, client_id, user_id, expires_at, chain_id) VALUES (?, ?, ?, ?, ?)",
+      )
+      .run(hashToken(accessToken), clientId, userId, Math.floor(Date.now() / 1000) + ACCESS_TOKEN_TTL_SECONDS, chainId);
 
     // expires_at = 0 ⇒ never expires. Lifetime is bounded by rotation, replay revoke, or
     // explicit /oauth/revoke; cleanup() leaves these rows alone.

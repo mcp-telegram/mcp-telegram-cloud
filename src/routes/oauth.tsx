@@ -1,6 +1,13 @@
-import type { Context } from "hono";
+import type { Context, MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import {
+  ClientDocuments,
+  type DocumentClient,
+  type DocumentFailure,
+  documentHost,
+  isDocumentClientId,
+} from "../client-metadata.js";
 import { config } from "../config.js";
 import {
   buildBrowserSessionCookie,
@@ -13,13 +20,20 @@ import { logger, logUser } from "../logger.js";
 import { refuseHead } from "../middleware/refuse-head.js";
 import { contentSecurityPolicy, formActionSource } from "../middleware/security-headers.js";
 import { type OAuthProvider, parsedUris, RECOVERABLE_CLIENT_ID } from "../oauth.js";
+import { AppDocumentPage } from "../pages/AppDocumentPage.js";
 import { AuthorizePage } from "../pages/AuthorizePage.js";
 import { ConsentPage } from "../pages/ConsentPage.js";
 import { UnknownClientPage } from "../pages/UnknownClientPage.js";
 import { handleOAuthQrLogin } from "../qr-login.js";
-import { oauthRateLimit, qrLoginRateLimit, registerRateLimit, reviewRateLimit } from "../rate-limit.js";
+import {
+  clientDocumentRateLimit,
+  oauthRateLimit,
+  qrLoginRateLimit,
+  registerRateLimit,
+  reviewRateLimit,
+} from "../rate-limit.js";
 import { detectRequestLocale, islandScripts, reactPagesAvailable, renderReactPage } from "../react-pages.js";
-import { redirectOrigin } from "../redirect-origin.js";
+import { grantKey, isLoopbackRedirect, redirectOrigin } from "../redirect-origin.js";
 import { isAllowedRedirectUri, matchRedirectUri } from "../redirect-uri-matcher.js";
 import type { SessionManager } from "../session-manager.js";
 import { incr, OAUTH_FLOW } from "../telemetry/metrics.js";
@@ -28,6 +42,16 @@ import { extractReviewToken, reviewPage } from "./review.js";
 export interface OAuthRoutesDeps {
   oauth: OAuthProvider;
   sessions: SessionManager;
+  /** Overridden in tests; by default documents are fetched from the apps' own sites. */
+  documents?: ClientDocuments;
+}
+
+/** What /authorize and its follow-ups need to know about the app, however it identified itself. */
+interface KnownClient {
+  name: string;
+  redirectUris: string[];
+  /** Set for an app known from its metadata document; goes into createAuthCode. */
+  document?: DocumentClient;
 }
 
 /**
@@ -63,20 +87,20 @@ function unknownClient(c: Context): Response | Promise<Response> {
   return c.html(<UnknownClientPage locale={detectRequestLocale(c)} />, 400);
 }
 
+/** 400 or 503 for an app whose metadata document could not be used. Never redirects (draft §6.1). */
+function documentRefused(c: Context, failure: DocumentFailure): Response | Promise<Response> {
+  return c.html(<AppDocumentPage locale={detectRequestLocale(c)} />, failure.transient ? 503 : 400);
+}
+
 /**
- * Build the `redirect_uri?code=…&state=…` destination. Returns null when the
- * URI cannot be parsed; callers must then refuse rather than redirect to
- * something half-formed. In practice matchRedirectUri has already accepted it.
+ * Spend one request of a limiter outside its usual place in front of a route. Its own 429
+ * answer is dropped (the caller shows a page of its own) along with Retry-After, which does
+ * not belong on that page.
  */
-function buildCodeRedirect(redirectUri: string, code: string, state: string): string | null {
-  try {
-    const url = new URL(redirectUri);
-    url.searchParams.set("code", code);
-    if (state) url.searchParams.set("state", state);
-    return url.toString();
-  } catch {
-    return null;
-  }
+async function withinLimit(c: Context, limiter: MiddlewareHandler): Promise<boolean> {
+  if (!(await limiter(c, async () => {}))) return true;
+  c.header("Retry-After", undefined);
+  return false;
 }
 
 async function parseTokenParams(c: Context): Promise<Record<string, string>> {
@@ -161,7 +185,11 @@ export function createOAuthWellKnownRoutes(oauth: OAuthProvider): Hono {
   return app;
 }
 
-export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
+export function createOAuthRoutes({
+  oauth,
+  sessions,
+  documents = new ClientDocuments({ issuer: config.issuer }),
+}: OAuthRoutesDeps): Hono {
   const app = new Hono();
 
   app.use("/*", oauthRateLimit);
@@ -232,12 +260,7 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
     if (!RECOVERABLE_CLIENT_ID.test(clientId) || !isAllowedRedirectUri(redirectUri)) return undefined;
     if (!codeChallenge || codeChallengeMethod !== "S256") return undefined;
     if (process.uptime() * 1000 < config.clientRecoveryDelayMs) return undefined;
-    // The limiter answers with a 429 response when the budget is spent (dropped here, the
-    // caller shows the Unknown client page) and sets Retry-After, which does not belong on it.
-    if (await registerRateLimit(c, async () => {})) {
-      c.header("Retry-After", undefined);
-      return undefined;
-    }
+    if (!(await withinLimit(c, registerRateLimit))) return undefined;
     if (config.maxOauthClients > 0 && oauth.pendingClientCount() >= config.maxOauthClients) return undefined;
     try {
       return oauth.recoverClient(clientId, redirectUri);
@@ -249,6 +272,26 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
     }
   }
 
+  /**
+   * The app behind `client_id`, or the page to answer with. A document URL is always resolved
+   * through its document, never through the row an earlier sign-in left: the row may be old.
+   */
+  async function findClient(c: Context, clientId: string, step: string): Promise<KnownClient | Response> {
+    if (isDocumentClientId(clientId)) {
+      const result = await documents.resolve(clientId, () => withinLimit(c, clientDocumentRateLimit));
+      if (result.ok) {
+        const { client } = result;
+        return { name: client.client_name, redirectUris: parsedUris(client.redirect_uris), document: client };
+      }
+      incr(OAUTH_FLOW, { step, outcome: result.transient ? "document_unreachable" : "document_rejected" });
+      return documentRefused(c, result);
+    }
+    const row = oauth.getClient(clientId);
+    if (row) return { name: row.client_name, redirectUris: parsedUris(row.redirect_uris) };
+    incr(OAUTH_FLOW, { step, outcome: "unknown_client" });
+    return unknownClient(c);
+  }
+
   app.get("/authorize", async (c) => {
     const clientId = c.req.query("client_id") ?? "";
     const redirectUri = c.req.query("redirect_uri") ?? "";
@@ -256,18 +299,16 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
     const codeChallenge = c.req.query("code_challenge") ?? "";
     const codeChallengeMethod = c.req.query("code_challenge_method") ?? "S256";
 
-    let client = oauth.getClient(clientId);
-    if (!client) {
-      client = await recoverClient(c, clientId, redirectUri, codeChallenge, codeChallengeMethod);
-      if (!client) {
-        incr(OAUTH_FLOW, { step: "authorize", outcome: "unknown_client" });
-        return unknownClient(c);
-      }
+    if (
+      !oauth.getClient(clientId) &&
+      (await recoverClient(c, clientId, redirectUri, codeChallenge, codeChallengeMethod))
+    ) {
       incr(OAUTH_FLOW, { step: "authorize", outcome: "client_recovered" });
     }
+    const client = await findClient(c, clientId, "authorize");
+    if (client instanceof Response) return client;
 
-    const allowedUris = parsedUris(client.redirect_uris);
-    if (!matchRedirectUri(allowedUris, redirectUri)) {
+    if (!matchRedirectUri(client.redirectUris, redirectUri)) {
       incr(OAUTH_FLOW, { step: "authorize", outcome: "bad_redirect" });
       return c.text("Invalid redirect_uri", 400);
     }
@@ -290,11 +331,25 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
     // before this fix). Unknown destination ⇒ ask the human first. Returning
     // users see no change: hasGrant() also counts tokens they already hold.
     const userIdHint = sessionUser(c, oauth);
-    const originKey = redirectOrigin(redirectUri);
+    const approvalKey = grantKey(clientId, redirectUri);
+    const app = {
+      clientId,
+      clientName: client.name,
+      // The part of the app's identity it cannot choose: whose site its document is on.
+      appDomain: client.document && documentHost(clientId),
+      redirectUri,
+      // Where the code will actually be delivered. Shown on the page because scanning the
+      // QR IS the consent action, and `client_name` is chosen by whoever registered the client.
+      redirectOriginKey: redirectOrigin(redirectUri) ?? redirectUri,
+      localApp: isLoopbackRedirect(redirectUri),
+      state,
+      codeChallenge,
+      codeChallengeMethod,
+    };
 
     if (userIdHint) {
       const telegram = await sessions.tryReconnectSession(userIdHint);
-      if (telegram && !(originKey && oauth.hasGrant(userIdHint, originKey))) {
+      if (telegram && !(approvalKey && oauth.hasGrant(userIdHint, approvalKey))) {
         incr(OAUTH_FLOW, { step: "authorize", outcome: "consent_required" });
         logger.info(`Consent required for ${logUser(userIdHint)}`, {
           component: "oauth",
@@ -302,17 +357,7 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
           userId: logUser(userIdHint),
         });
         allowFormRedirectTo(c, redirectUri);
-        return c.html(
-          <ConsentPage
-            clientId={clientId}
-            clientName={client.client_name}
-            redirectUri={redirectUri}
-            redirectOriginKey={originKey ?? redirectUri}
-            state={state}
-            codeChallenge={codeChallenge}
-            codeChallengeMethod={codeChallengeMethod}
-          />,
-        );
+        return c.html(<ConsentPage {...app} />);
       }
       if (telegram) {
         const code = oauth.createAuthCode({
@@ -321,8 +366,9 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
           redirectUri,
           codeChallenge,
           codeChallengeMethod,
+          documentClient: client.document,
         });
-        const target = buildCodeRedirect(redirectUri, code, state);
+        const target = oauth.codeRedirect(redirectUri, code, state);
         if (!target) return c.text("Invalid redirect_uri", 400);
 
         logger.info(`Fast OAuth redirect for ${logUser(userIdHint)} (302)`, {
@@ -342,33 +388,14 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
     if (reactPagesAvailable()) {
       const locale = detectRequestLocale(c);
       const html = await renderReactPage("authorize", {
-        clientId,
-        clientName: client.client_name,
-        redirectUri,
-        // Where the code will actually be delivered. Shown on the page because
-        // scanning the QR IS the consent action, and `client_name` is chosen by
-        // whoever registered the client.
-        redirectOriginKey: originKey ?? redirectUri,
-        state,
-        codeChallenge,
-        codeChallengeMethod,
+        ...app,
         locale,
         scripts: islandScripts("language-switcher", "qr-flow"),
       });
       return c.html(html);
     }
 
-    return c.html(
-      <AuthorizePage
-        clientId={clientId}
-        clientName={client.client_name}
-        redirectUri={redirectUri}
-        redirectOriginKey={originKey ?? redirectUri}
-        state={state}
-        codeChallenge={codeChallenge}
-        codeChallengeMethod={codeChallengeMethod}
-      />,
-    );
+    return c.html(<AuthorizePage {...app} />);
   });
 
   app.get("/authorize/qr", refuseHead, qrLoginRateLimit, async (c) => {
@@ -378,13 +405,10 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
     const codeChallenge = c.req.query("code_challenge") ?? "";
     const codeChallengeMethod = c.req.query("code_challenge_method") ?? "S256";
 
-    const client = oauth.getClient(clientId);
-    if (!client) {
-      return unknownClient(c);
-    }
+    const client = await findClient(c, clientId, "authorize_qr");
+    if (client instanceof Response) return client;
 
-    const allowedUris = parsedUris(client.redirect_uris);
-    if (!matchRedirectUri(allowedUris, redirectUri)) {
+    if (!matchRedirectUri(client.redirectUris, redirectUri)) {
       incr(OAUTH_FLOW, { step: "authorize_qr", outcome: "bad_redirect" });
       return c.text("Invalid redirect_uri", 400);
     }
@@ -401,13 +425,13 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
     // ungranted destination drops the hint, so the visitor must actually scan
     // the QR — a deliberate act — instead of the code appearing by itself.
     const rawHint = sessionUser(c, oauth);
-    const qrOriginKey = redirectOrigin(redirectUri);
-    const userIdHint = rawHint && qrOriginKey && oauth.hasGrant(rawHint, qrOriginKey) ? rawHint : undefined;
+    const approvalKey = grantKey(clientId, redirectUri);
+    const userIdHint = rawHint && approvalKey && oauth.hasGrant(rawHint, approvalKey) ? rawHint : undefined;
 
     const stream = await handleOAuthQrLogin(
       sessions,
       oauth,
-      { clientId, redirectUri, state, codeChallenge, codeChallengeMethod },
+      { clientId, redirectUri, state, codeChallenge, codeChallengeMethod, documentClient: client.document },
       userIdHint,
       c.req.raw.signal,
     );
@@ -453,12 +477,9 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
     const codeChallenge = field("code_challenge");
     const codeChallengeMethod = field("code_challenge_method") || "S256";
 
-    const client = oauth.getClient(clientId);
-    if (!client) {
-      incr(OAUTH_FLOW, { step: "approve", outcome: "unknown_client" });
-      return unknownClient(c);
-    }
-    if (!matchRedirectUri(parsedUris(client.redirect_uris), redirectUri)) {
+    const client = await findClient(c, clientId, "approve");
+    if (client instanceof Response) return client;
+    if (!matchRedirectUri(client.redirectUris, redirectUri)) {
       incr(OAUTH_FLOW, { step: "approve", outcome: "bad_redirect" });
       return c.text("Invalid redirect_uri", 400);
     }
@@ -480,15 +501,22 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
       return c.text("Session expired — start again from your client", 403);
     }
 
-    const originKey = redirectOrigin(redirectUri);
-    if (!originKey) {
+    const approvalKey = grantKey(clientId, redirectUri);
+    if (!approvalKey) {
       incr(OAUTH_FLOW, { step: "approve", outcome: "bad_redirect" });
       return c.text("Invalid redirect_uri", 400);
     }
-    oauth.recordGrant(userId, originKey);
+    oauth.recordGrant(userId, approvalKey);
 
-    const code = oauth.createAuthCode({ clientId, userId, redirectUri, codeChallenge, codeChallengeMethod });
-    const target = buildCodeRedirect(redirectUri, code, state);
+    const code = oauth.createAuthCode({
+      clientId,
+      userId,
+      redirectUri,
+      codeChallenge,
+      codeChallengeMethod,
+      documentClient: client.document,
+    });
+    const target = oauth.codeRedirect(redirectUri, code, state);
     if (!target) return c.text("Invalid redirect_uri", 400);
 
     logger.info(`Connection approved by ${logUser(userId)}`, {
@@ -539,12 +567,9 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
     const codeChallenge = field("code_challenge");
     const codeChallengeMethod = field("code_challenge_method") || "S256";
 
-    const client = oauth.getClient(clientId);
-    if (!client) {
-      incr(OAUTH_FLOW, { step: "review_code", outcome: "unknown_client" });
-      return unknownClient(c);
-    }
-    if (!matchRedirectUri(parsedUris(client.redirect_uris), redirectUri)) {
+    const client = await findClient(c, clientId, "review_code");
+    if (client instanceof Response) return client;
+    if (!matchRedirectUri(client.redirectUris, redirectUri)) {
       incr(OAUTH_FLOW, { step: "review_code", outcome: "bad_redirect" });
       return c.text("Invalid redirect_uri", 400);
     }
@@ -552,8 +577,8 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
       incr(OAUTH_FLOW, { step: "review_code", outcome: "bad_pkce" });
       return c.text("PKCE required: code_challenge with code_challenge_method=S256", 400);
     }
-    const originKey = redirectOrigin(redirectUri);
-    if (!originKey) {
+    const approvalKey = grantKey(clientId, redirectUri);
+    if (!approvalKey) {
       incr(OAUTH_FLOW, { step: "review_code", outcome: "bad_redirect" });
       return c.text("Invalid redirect_uri", 400);
     }
@@ -591,15 +616,16 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
       );
     }
 
-    oauth.recordGrant(resolved.userId, originKey);
+    oauth.recordGrant(resolved.userId, approvalKey);
     const code = oauth.createAuthCode({
       clientId,
       userId: resolved.userId,
       redirectUri,
       codeChallenge,
       codeChallengeMethod,
+      documentClient: client.document,
     });
-    const target = buildCodeRedirect(redirectUri, code, state);
+    const target = oauth.codeRedirect(redirectUri, code, state);
     if (!target) return c.text("Invalid redirect_uri", 400);
 
     logger.info("Review code used", {
