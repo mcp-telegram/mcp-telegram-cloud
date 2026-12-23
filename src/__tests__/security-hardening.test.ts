@@ -2,7 +2,7 @@
  * Security hardening shipped in v2.43.0 (audit findings H1, H2, M1, /mcp limit):
  *   - securityHeaders middleware sets HSTS/CSP/nosniff/frame-deny/referrer
  *   - OAuthProvider.clientCount() + pruneUnusedClients() back the DCR ceiling/GC
- *   - rateLimit honors a custom keyOf (per-token /mcp throttle)
+ *   - rateLimit honors a custom tokenOf (per-token /mcp throttle)
  *
  * Env-before-import (config + crypto resolve env at load).
  */
@@ -43,7 +43,7 @@ describe("securityHeaders middleware", () => {
   });
 });
 
-describe("rateLimit keyOf (per-token /mcp throttle)", () => {
+describe("rateLimit tokenOf (per-token /mcp throttle)", () => {
   it("buckets by the custom key, not the IP", async () => {
     const app = new Hono();
     app.use(
@@ -52,7 +52,10 @@ describe("rateLimit keyOf (per-token /mcp throttle)", () => {
         limit: 2,
         windowMs: 60_000,
         scope: "mcp-test",
-        keyOf: (c) => c.req.header("authorization")?.slice(7) ?? null,
+        tokenOf: (c) => {
+          const key = c.req.header("authorization")?.slice(7);
+          return key ? { key, owner: { userId: "u", clientName: "c" } } : null;
+        },
       }),
     );
     app.post("/mcp", (c) => c.text("ok"));

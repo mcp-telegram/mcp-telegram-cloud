@@ -19,7 +19,9 @@ import type { TelegramService } from "@overpod/mcp-telegram/service";
 const { registerAllTools } = await import("../tool-registry.js");
 const { READ_ONLY } = await import("../tools/helpers.js");
 const { logger, logUser } = await import("../logger.js");
+const { mediaToolOnError } = await import("../media-errors.js");
 
+type ToolDefinition = import("../tool-registry.js").ToolDefinition;
 type Result = { content: { type: "text"; text: string }[]; isError?: boolean };
 type Callback = (args: unknown) => Promise<Result>;
 type Captured = { level: string; msg: string; attrs: Record<string, unknown> };
@@ -41,7 +43,11 @@ afterEach(() => {
   Object.assign(logger, original);
 });
 
-function register(handler: () => Promise<Result>, opts: { userId?: string; clientName?: string }): Callback {
+function register(
+  handler: () => Promise<Result>,
+  opts: { userId?: string; clientName?: string },
+  tool: Partial<ToolDefinition> = {},
+): Callback {
   const server = new McpServer({ name: "test", version: "0.0.0" });
   let cb: Callback | undefined;
   const orig = server.registerTool.bind(server);
@@ -50,7 +56,7 @@ function register(handler: () => Promise<Result>, opts: { userId?: string; clien
     cb = callback;
     return orig(name, config as never, callback as never);
   };
-  registerAllTools(server, [{ name: "attr-tool", description: "t", annotations: READ_ONLY, handler }], {
+  registerAllTools(server, [{ name: "attr-tool", description: "t", annotations: READ_ONLY, handler, ...tool }], {
     getTelegram: () => ({}) as TelegramService,
     requireConnection: async () => null,
     ...opts,
@@ -89,6 +95,24 @@ describe("tool log attribution", () => {
       assert.equal(rec.attrs.userId, logUser(RAW_USER_ID), `${event} userId`);
       assert.equal(rec.attrs.client, "ChatGPT", `${event} client`);
     }
+  });
+
+  it("a media tool's own error mapper logs the hashed userId and client too (cloud#40)", async () => {
+    const call = register(
+      async () => {
+        throw new Error("400: FILE_REFERENCE_EXPIRED");
+      },
+      { userId: RAW_USER_ID, clientName: "ChatGPT" },
+      { onError: mediaToolOnError("attr-tool") },
+    );
+    const res = await call({});
+    assert.equal(res.isError, true);
+    const recs = byEvent("tool.error");
+    assert.equal(recs.length, 1);
+    // The general handler logs at `error`, so this proves the tool's own mapper ran.
+    assert.equal(recs[0]?.level, "warn");
+    assert.equal(recs[0]?.attrs.userId, logUser(RAW_USER_ID));
+    assert.equal(recs[0]?.attrs.client, "ChatGPT");
   });
 
   // The model gets the plain-language text, the log keeps the raw GramJS message.

@@ -72,7 +72,7 @@ export function createDeadSessionHandler(
       const revoked = oauth.revokeAllUserTokens(userId);
       logger.info(`OAuth tokens invalidated after session revoke: ${revoked}`, {
         component: "oauth",
-        userId: uid,
+        userId: logUser(userId),
         event: "oauth.token.revoke_on_session_death",
       });
     });

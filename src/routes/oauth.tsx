@@ -704,14 +704,14 @@ export function createOAuthRoutes({ oauth, sessions }: OAuthRoutesDeps): Hono {
       const uid = logUser(userId);
       logger.info(`Destroying Telegram session for ${uid}`, {
         component: "oauth",
-        userId: uid,
+        userId: logUser(userId),
         event: "oauth.revoke.cleanup",
       });
       const { loggedOut } = await sessions.destroyUserSession(userId);
       oauth.revokeAllUserTokens(userId);
       logger.info(`Full cleanup done for ${uid} (loggedOut=${loggedOut})`, {
         component: "oauth",
-        userId: uid,
+        userId: logUser(userId),
         event: "oauth.revoke.done",
       });
       incr(OAUTH_FLOW, { step: "revoke", outcome: "ok" });

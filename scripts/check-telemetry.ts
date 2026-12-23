@@ -6,6 +6,8 @@
  * `attrs` object literal contains a blacklisted key (raw PII / secrets) without
  * going through a known sanitizer (`logUser(...)`, hashing helper, etc).
  *
+ * Also requires `client` and `userId` on the events listed in CALLER_EVENTS.
+ *
  * Detection is intentionally conservative — false positives are acceptable
  * (operator can refactor the call site or add an allowlist comment), false
  * negatives are not.
@@ -57,15 +59,18 @@ const json = process.argv.includes("--json");
 if (json) {
   process.stdout.write(`${JSON.stringify({ findings, ok: findings.length === 0 }, null, 2)}\n`);
 } else if (findings.length === 0) {
-  process.stdout.write("[check-telemetry] ✅ OK — no raw PII keys in logger/recordError attrs\n");
+  process.stdout.write("[check-telemetry] ✅ OK — no raw PII keys, caller events are attributed\n");
 } else {
   process.stdout.write(`[check-telemetry] ❌ ${findings.length} finding(s):\n`);
   for (const f of findings) {
     const rel = f.file.replace(`${ROOT}/`, "src/");
-    process.stdout.write(`  ${rel}:${f.line}  key="${f.key}"\n    ${f.snippet}\n`);
+    process.stdout.write(
+      `  ${rel}:${f.line}  ${f.kind === "missing" ? "missing " : ""}key="${f.key}"\n    ${f.snippet}\n`,
+    );
   }
   process.stdout.write(
-    "\nFix: route the value through logUser(...) (HMAC-hashed) or add `// telemetry-allow` on the line if intentionally allowed.\n",
+    "\nFix: route the value through logUser(...) (HMAC-hashed) or add `// telemetry-allow` on the line if intentionally allowed.\n" +
+      "A missing key: spread callerLogFields(...) into the attrs.\n",
   );
 }
 

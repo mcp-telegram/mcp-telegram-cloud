@@ -89,4 +89,76 @@ logger.warn("multi", {
     assert.equal(findings.length, 1);
     assert.equal(findings[0].key, "userId");
   });
+
+  it("looks past placeholders of a template message to the attrs object", () => {
+    const text = `logger.warn(\`Tool \${name} failed: \${fn({ a: 1 })}\`, {
+  component: "x",
+  peer,
+});`;
+    const findings = scanText(text, "f.ts");
+    assert.deepEqual(
+      findings.map((f) => [f.key, f.line, f.kind]),
+      [["peer", 3, "raw"]],
+    );
+  });
+
+  it("requires userId and client on every caller event (cloud#40)", () => {
+    // Spelled out: a name dropped from CALLER_EVENTS must fail here.
+    for (const event of ["tool.call", "tool.duration", "tool.error", "tool.auth_error", "rate_limit.exceeded"]) {
+      const missing = scanText(`logger.warn("x", { event: "${event}", count: 1 });`, "f.ts");
+      assert.deepEqual(
+        missing.map((f) => [f.key, f.kind]),
+        [
+          ["userId", "missing"],
+          ["client", "missing"],
+        ],
+        event,
+      );
+    }
+    const half = scanText(`logger.warn("x", { event: "tool.error", userId: logUser(uid) });`, "f.ts");
+    assert.deepEqual(
+      half.map((f) => f.key),
+      ["client"],
+    );
+  });
+
+  it("does not count commented-out fields and reads any quotes around the event name", () => {
+    for (const attrs of [
+      `event: "tool.error",\n  // ...caller,\n`,
+      `event: "tool.error", /* ...callerLogFields(owner) */`,
+      `event: "tool.call",\n  // userId: logUser(uid),\n  //client: name,\n`,
+      `event: 'tool.error'`,
+      `event: "tool.error", ...callerLogFields`,
+    ]) {
+      const findings = scanText(`logger.warn("x", { ${attrs} });`, "f.ts");
+      assert.deepEqual(
+        findings.filter((f) => f.kind === "missing").map((f) => f.key),
+        ["userId", "client"],
+        attrs,
+      );
+    }
+    assert.deepEqual(scanText(`logger.warn("x", { event: "tool.error", path: "https://a", ...caller });`, "f.ts"), []);
+  });
+
+  it("a commented-out hashed id does not hide a raw one below it (review finding)", () => {
+    const text = `logger.info("x", {
+  // userId: logUser(userId),
+  userId,
+});`;
+    assert.deepEqual(
+      scanText(text, "f.ts").map((f) => [f.key, f.line, f.kind]),
+      [["userId", 3, "raw"]],
+    );
+  });
+
+  it("accepts a caller spread or both keys, and leaves other events alone", () => {
+    for (const attrs of [
+      `event: "tool.error", ...caller`,
+      `event: "rate_limit.exceeded", ...callerLogFields(owner)`,
+      `event: "tool.call", userId: logUser(uid), client: name`,
+      `event: "server.start"`,
+    ]) {
+      assert.deepEqual(scanText(`logger.info("x", { ${attrs} });`, "f.ts"), [], attrs);
+    }
+  });
 });
