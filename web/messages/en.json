@@ -81,7 +81,7 @@
     "heading": "FAQ",
     "subheading": "Common questions about security and privacy",
     "safeQ": "Is it safe to connect my Telegram?",
-    "safeA": "Yes. Your account connects via QR code, the same way you link Telegram Desktop, so you stay in control. Read-only tools work out of the box. Write tools (send a reply, react, edit a message you sent, save a draft) are available so the AI can act on your behalf when you ask it to, and AI clients ask you to confirm them. Irreversible actions (deleting messages, banning or kicking members, leaving groups) are off by default: you switch them on in your <settings>account settings</settings> (sign in with a QR scan), they are limited to 20 a day, and every attempt goes to an <audit>audit log</audit>. You can end the session at any time from Telegram → Settings → Devices.",
+    "safeA": "Yes. Your account connects via QR code, the same way you link Telegram Desktop, so you stay in control. Read-only tools work out of the box. Write tools (send a reply, react, edit a message you sent, save a draft) are available so the AI can act on your behalf when you ask it to, and AI clients ask you to confirm them. Irreversible actions (deleting messages, banning or kicking members, leaving groups) are off by default: you switch them on in your <settings>account settings</settings> (sign in with a QR scan), they are limited to 20 a day, and every request that reaches that check, allowed or refused, goes to an <audit>audit log</audit>. You can end the session at any time from Telegram → Settings → Devices.",
     "readQ": "Can you read my messages on the server?",
     "readAStart": "We don't store your messages. Each tool call fetches data directly from Telegram's API and returns it to the AI assistant. Your Telegram session key is stored on our server, encrypted, so the connector can keep working between requests, and is deleted when you disconnect (see \"What happens when I disconnect?\" below). Storage details and hardening guidance are in our",
     "readALinkLabel": "SECURITY.md",
@@ -360,8 +360,8 @@
     "multiAccountStep3Title": "Switch active account",
     "multiAccountStep3Desc": "Call telegram-accounts-switch with identifier=label, @username, account_id, or 'primary'. The next telegram-* tool call uses that account immediately. No reconnect.",
     "multiAccountStep4Title": "Detach a secondary",
-    "multiAccountStep4Desc": "Call telegram-accounts-remove identifier=… on a secondary. The Telegram account itself is NOT logged out — only the binding here. The primary cannot be removed this way; use your client's Disconnect flow to fully sign out.",
-    "multiAccountSecurityNote": "Each OAuth connection is isolated: accounts you attach via Hermes are invisible to Claude.ai or ChatGPT, even if it's the same Telegram identity. To connect different accounts to different MCP clients, register each client separately and use telegram-accounts-add inside its own session."
+    "multiAccountStep4Desc": "Sign in to the account settings with your primary account, switch on irreversible actions, then call telegram-accounts-remove identifier=… on a secondary. The Telegram account itself is NOT logged out — only the binding here. The primary cannot be removed this way; use your client's Disconnect flow to fully sign out.",
+    "multiAccountSecurityNote": "Attached accounts belong to your primary Telegram account, not to a single AI client: the list and the active account are shared by every client connected with it, so switching in one client switches in the others too."
   },
   "featureGuides": {
     "discover": {
@@ -390,7 +390,7 @@
       "step4Title": "Switch between accounts",
       "step4Desc": "Say: \"Switch to my primary account\" or \"Switch to the 'work' account.\" The AI calls telegram-accounts-switch and the next tool call uses that account. Use \"list my Telegram accounts\" to see what's attached.",
       "step5Title": "Detach an account when you're done",
-      "step5Desc": "Say: \"Remove the 'work' Telegram account.\" The AI calls telegram-accounts-remove. Only the binding here is removed — the Telegram account itself is NOT logged out. Your primary account cannot be removed this way; use the Disconnect flow in your AI client.",
+      "step5Desc": "Say: \"Remove the 'work' Telegram account.\" The AI calls telegram-accounts-remove. Only the binding here is removed — the Telegram account itself is NOT logged out. Your primary account cannot be removed this way; use the Disconnect flow in your AI client. Removing an additional account is off by default: first sign in to the account settings by scanning the QR code with your primary account (not the one you are removing) and switch on irreversible actions. The setting applies to all your AI clients and attached accounts.",
       "promptsHeading": "Try these prompts",
       "prompt1": "List my Telegram accounts and tell me which one is active",
       "prompt2": "Add a new Telegram account, label it 'testing'",
@@ -416,7 +416,7 @@
       "step3Title": "Post a new story",
       "step3Desc": "Upload an image or short video first (open {uploadsUrl}, sign in with a QR scan, drop the file, copy the uploadId) or pass an https:// URL the cloud can fetch. Then say: \"Post a new story to my profile from this uploadId.\" The AI calls telegram-send-story. Privacy rules (everyone / contacts / close friends) are passed explicitly.",
       "step4Title": "Pin highlights or edit captions",
-      "step4Desc": "Say: \"Add story 12345 to my profile.\" The AI calls telegram-toggle-story-pinned. To show it at the very top of your profile, say \"Pin story 12345 to the top\": the AI calls telegram-toggle-story-pinned-to-top (Telegram allows up to 3 stories at the top). To edit a caption: \"Change the caption of story 12345 to 'New caption'\", and the AI calls telegram-edit-story. Replacing the media file is not supported in the cloud; post a fresh story instead.",
+      "step4Desc": "Say: \"Add story 12345 to my profile.\" The AI calls telegram-toggle-story-pinned. To show it at the very top of your profile, say \"Pin story 12345 to the top\": the AI calls telegram-toggle-story-pinned-to-top (Telegram allows up to 3 stories at the top). To edit a caption: \"Change the caption of story 12345 to 'New caption'\", and the AI calls telegram-edit-story. Editing a story needs irreversible actions switched on in the account settings of your primary account. Replacing the media file is not supported in the cloud; post a fresh story instead.",
       "promptsHeading": "Try these prompts",
       "prompt1": "Show me active stories from contacts, then read them aloud",
       "prompt2": "Who viewed my last story? Group viewers by reaction emoji.",
@@ -465,7 +465,7 @@
     "title": "Privacy Policy",
     "metaDescription": "Privacy policy for {brand} hosted Telegram MCP connector.",
     "lastUpdated": "Last updated: {date}",
-    "updatedDate": "December 21, 2026",
+    "updatedDate": "December 23, 2026",
     "overview": {
       "heading": "Overview",
       "body": "{brand} (<host>{hostLabel}</host>) is a hosted connector that lets AI assistants (Claude, ChatGPT) access your Telegram account via the MCP protocol. Your privacy is important to us. This policy explains what the connector can reach, what we store, and your rights."
@@ -492,7 +492,7 @@
         },
         "4": {
           "term": "Actions you ask for",
-          "desc": "Sending, editing, forwarding and deleting messages, reactions, and chat administration. Each one runs only on your explicit request, and irreversible actions stay switched off until you enable them."
+          "desc": "Sending, editing, forwarding and deleting messages, reactions, and chat administration. Each one runs only on your explicit request, and deleting messages, banning members, leaving groups and other irreversible actions stay switched off until you enable them."
         }
       }
     },
@@ -501,11 +501,11 @@
       "items": {
         "0": {
           "term": "Telegram session data",
-          "desc": "An encrypted session token is stored on our server so you stay connected between requests. It is deleted when you disconnect."
+          "desc": "An encrypted session token is stored on our server so you stay connected between requests. With it we store your numeric Telegram user ID and the account identifier chosen when you connected (your username at that time, or the numeric ID), so that the account stays yours if the username changes. It is deleted when you disconnect. For each additional account you connect, we also store its encrypted session token, its Telegram username (or numeric user ID if it has none) and the label you give it."
         },
         "1": {
           "term": "Usage logs",
-          "desc": "We log which MCP tool was called (e.g. \"list-chats\", \"read-messages\"), the time, which AI client called it, and your Telegram user ID. Usage logs carry <em>no</em> message content. They are deleted automatically after 90 days."
+          "desc": "We log which MCP tool was called (e.g. \"list-chats\", \"read-messages\"), the time, which AI client called it, and your account identifier. This is the Telegram username or numeric user ID saved when you first connected your main account, so it can differ from your current username. Usage logs carry <em>no</em> message content. They are deleted automatically after 90 days."
         },
         "2": {
           "term": "OAuth tokens",
@@ -513,7 +513,7 @@
         },
         "3": {
           "term": "Audit of irreversible actions",
-          "desc": "If you switch on irreversible actions, every attempt is recorded: the tool name, the outcome, and a short summary of the arguments of up to 200 characters, which can include a chat identifier and the first characters of a message. The full record is visible to you in your account, and is deleted after 90 days."
+          "desc": "Every request that reaches the check for irreversible actions is recorded, including one refused because you have not switched these actions on: the tool name, the outcome, and a short summary of the arguments of up to 200 characters, which can include a chat identifier and the first characters of a message. Your account page shows the latest 100 entries, and entries are deleted after 90 days."
         },
         "4": {
           "term": "Files you upload to send",
@@ -554,8 +554,8 @@
     "notCollect": {
       "heading": "What we never store",
       "items": {
-        "0": "Message content, media files or chat history — they pass through our server in memory and are gone once the answer reaches your AI client",
-        "1": "Contact lists and phone numbers — they are returned to your AI client when you ask for them, and never written to our database",
+        "0": "Message content, media files or chat history — they pass through our server in memory and are gone once the answer reaches your AI client (the one exception is the short argument summary in the audit log of irreversible actions, which can include a short text in full)",
+        "1": "Contact lists and phone numbers — they are returned to your AI client when you ask for them, and never written to our database from your contacts (a phone number passed to an irreversible action as an argument can appear in its audit summary)",
         "2": "Passwords or Telegram 2FA codes"
       },
       "twoFactorNote": "If your account uses a Telegram cloud password (2FA), that password is used <strong>only</strong> to complete the login — it passes through our server in memory for the duration of the sign-in check and is <strong>never stored or logged</strong>."
@@ -573,7 +573,7 @@
         },
         "1": {
           "term": "Usage logs",
-          "desc": "Tool name, time, AI client and your user ID, kept for rate limiting and usage statistics. Deleted automatically after 90 days."
+          "desc": "Tool name, time, AI client and your account identifier, kept for rate limiting and usage statistics. Deleted automatically after 90 days."
         },
         "2": {
           "term": "OAuth tokens",
@@ -634,7 +634,7 @@
     "metaDescription": "{brand} is an unofficial client for Telegram: each person signs in to their own account through Telegram's public API. What it adds on top of the API, and how it follows Telegram's rules for third-party apps.",
     "title": "How {brand} accesses Telegram",
     "lastUpdated": "Last updated: {date}",
-    "updatedDate": "December 10, 2026",
+    "updatedDate": "December 23, 2026",
     "intro": "{brand} is an unofficial client for Telegram. It is not a bot and it does not scrape Telegram: each person signs in to their own Telegram account, and the assistant they connect works only with that account. This page explains how the access works, what {brand} adds on top of Telegram's API, and how it follows Telegram's rules for third-party apps.",
     "access": {
       "heading": "How access works",
@@ -666,7 +666,7 @@
         },
         "1": {
           "term": "Irreversible actions off by default",
-          "desc": "Deleting messages, leaving groups, banning members and similar actions stay off until you switch them on in your <settings>account settings</settings> (sign in with a QR scan). Even then they are limited to 20 a day, and every attempt is recorded in a <audit>log</audit> you can read."
+          "desc": "Deleting messages, leaving groups, banning members and similar actions stay off until you switch them on in your <settings>account settings</settings> (sign in with a QR scan). Even then they are limited to 20 a day, and every request that reaches that check, allowed or refused, is recorded in a <audit>log</audit> you can read."
         },
         "2": {
           "term": "Confirmation before sending",
@@ -692,7 +692,7 @@
       "items": {
         "0": {
           "term": "Actions only with your knowledge",
-          "desc": "Telegram forbids clients from acting for a user without the user's knowledge and consent. {brand} acts only on requests from the assistant you connected, tools that change something are labelled as such, and irreversible ones need your opt-in."
+          "desc": "Telegram forbids clients from acting for a user without the user's knowledge and consent. {brand} acts only on requests from the assistant you connected, tools that change something are labelled as such, and deleting messages, banning members, leaving groups and similar actions stay off until you switch them on."
         },
         "1": {
           "term": "No AI training",

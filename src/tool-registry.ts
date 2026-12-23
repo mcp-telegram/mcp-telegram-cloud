@@ -16,6 +16,7 @@ import {
   heavyHoldMaxMs,
   isHeavyCall,
 } from "./heavy-call-gate.js";
+import { loggableToolError } from "./loggable-error.js";
 import { logger } from "./logger.js";
 import {
   confirmSessionRevoked,
@@ -317,42 +318,7 @@ export function tlParseErrorFields(e: unknown): { tlConstructorId?: string; tlRe
   return {};
 }
 
-/**
- * Tool error text as it may be logged (and shipped to SigNoz). Telegram error codes and
- * entity ids stay for debugging; what the user typed or owns does not: lines after the
- * first (e.g. the list of chat titles in "Multiple chats match") are dropped, and the
- * quoted chat reference is masked. Only core's exact "Cannot find chat" text with a numeric
- * reference shows it (see loggableChatRef).
- */
-export function loggableToolError(msg: string): string {
-  // The match list after the reference holds chat titles, and a title with `". ` inside would
-  // end the greedy match below on its own line, so nothing after the header is kept. Only at
-  // the start (after core's retry wrapper, whose prefix is ours): the same words inside a typed
-  // reference must not keep the text before them.
-  const multi = /^(?:Error: )?((?:Network|Temporary) error after \d+ retries: )?Multiple chats match "/i.exec(msg);
-  if (multi) return `${multi[1] ?? ""}Multiple chats match "…".`;
-  // The whole text is core's template, so nothing else the user typed or owns is in it.
-  const notFound = /^(?:Error: )?Cannot find chat "(-?\d{1,20})"([\s\S]*)$/.exec(msg);
-  if (notFound?.[1] && notFound[2] === NOT_FOUND_TAIL) {
-    return `Cannot find chat "${loggableChatRef(notFound[1])}"${NOT_FOUND_TAIL}`;
-  }
-  // Mask first, across lines: the typed reference may itself contain quotes or a newline.
-  // Greedy up to the last quote before a sentence end.
-  const masked = msg.replace(/\b(chats? match|chat) "[\s\S]*"(?=\.)/gi, '$1 "…"');
-  return (masked.split("\n", 1)[0] ?? "").slice(0, 300);
-}
-
-/** Core's "Cannot find chat" text after the quoted reference. */
-const NOT_FOUND_TAIL = ". Use a numeric ID, @username, or run telegram-search-chats to find it.";
-
-/**
- * A marked chat ID (-100… channel, -… group) is logged as is: it names a chat, not a person,
- * and the privacy policy lists chat IDs in error logs. A bare number can be a user ID or a phone
- * typed without "+", so only its length is logged. Names, @usernames and phones stay masked.
- */
-function loggableChatRef(ref: string): string {
-  return ref.startsWith("-") ? ref : `bare number, ${ref.length} digits`;
-}
+export { loggableToolError };
 
 export interface RegisterAllOptions {
   /** Client of the given account of this user; without a number, of the active one. */

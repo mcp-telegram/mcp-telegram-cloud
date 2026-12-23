@@ -9,7 +9,7 @@
  *   [rate-limiter] event {"event":"...","context":"...",...}
  * which we parse here.
  *
- * Composition: this wrapper ALWAYS delegates to the previously-installed
+ * Composition (matched lines are passed on with what the caller typed removed): this wrapper ALWAYS delegates to the previously-installed
  * console.error after logging, including for matched rate-limiter lines.
  * That means:
  *   - Earlier interceptors (Sentry, Datadog, etc.) still see every line.
@@ -25,6 +25,7 @@
  * the dependency is bumped.
  */
 
+import { loggableToolError } from "./loggable-error.js";
 import { logger } from "./logger.js";
 import { PREFIX, parseEvent, truncate } from "./rate-limiter-events-parser.js";
 
@@ -37,6 +38,7 @@ export function installRateLimiterEventListener(): void {
   const originalError = console.error.bind(console);
 
   console.error = (...args: unknown[]) => {
+    let forwarded = args;
     const first = args[0];
     if (typeof first === "string" && first.startsWith(PREFIX)) {
       // Wrap in try/catch so a malformed upstream line never breaks console.error
@@ -44,15 +46,21 @@ export function installRateLimiterEventListener(): void {
       try {
         const parsed = parseEvent(first);
         if (parsed) {
+          // The context names the call and then what the caller typed (chat, @username): keep
+          // the operation name only, in SigNoz and in the container log alike.
+          const context = parsed.context.split(" ", 1)[0] ?? "";
+          const error = parsed.error ? loggableToolError(parsed.error) : undefined;
+          const safe = { ...JSON.parse(first.slice(PREFIX.length)), context, ...(error && { error }) };
+          forwarded = [`${PREFIX}${JSON.stringify(safe)}`, ...args.slice(1)];
           logger.warn(`rate-limiter ${parsed.event}`, {
             component: "rate-limiter",
             event: parsed.event,
-            context: truncate(parsed.context, 200),
+            context: truncate(context, 200),
             attempt: parsed.attempt,
             maxRetries: parsed.maxRetries,
             ...(parsed.seconds !== undefined ? { seconds: parsed.seconds } : {}),
             ...(parsed.delayMs !== undefined ? { delayMs: parsed.delayMs } : {}),
-            ...(parsed.error ? { error: truncate(parsed.error, 200) } : {}),
+            ...(error ? { error: truncate(error, 200) } : {}),
           });
         }
       } catch {
@@ -60,6 +68,6 @@ export function installRateLimiterEventListener(): void {
       }
     }
     // Always delegate so earlier interceptors (and docker logs) see every line.
-    originalError(...args);
+    originalError(...forwarded);
   };
 }

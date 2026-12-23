@@ -89,7 +89,7 @@
     "heading": "FAQ",
     "subheading": "Najczęstsze pytania o bezpieczeństwo i prywatność",
     "safeQ": "Czy podłączenie mojego Telegrama jest bezpieczne?",
-    "safeA": "Tak. Twoje konto łączy się przez kod QR, tak samo jak przy łączeniu Telegram Desktop, więc to Ty zachowujesz kontrolę. Narzędzia tylko do odczytu działają od razu. Narzędzia do zapisu (wysłanie odpowiedzi, reakcja, edycja wysłanej przez Ciebie wiadomości, zapisanie wersji roboczej) są dostępne, aby AI mogło działać w Twoim imieniu, gdy je o to poprosisz, a klienty AI proszą Cię o ich potwierdzenie. Działania nieodwracalne (usuwanie wiadomości, blokowanie lub wyrzucanie członków, opuszczanie grup) są domyślnie wyłączone: włączasz je w <settings>ustawieniach konta</settings> (logowanie przez zeskanowanie kodu QR), obowiązuje dla nich limit 20 dziennie, a każda próba trafia do <audit>dziennika audytu</audit>. Sesję możesz zakończyć w dowolnym momencie w Telegram → Ustawienia → Urządzenia.",
+    "safeA": "Tak. Twoje konto łączy się za pomocą kodu QR, tak samo jak przy łączeniu Telegram Desktop, więc zachowujesz kontrolę. Narzędzia tylko do odczytu działają od razu. Narzędzia zapisu (wysłanie odpowiedzi, dodanie reakcji, edycja wysłanej przez Ciebie wiadomości, zapisanie szkicu) są dostępne, aby AI mogła działać w Twoim imieniu, gdy ją o to poprosisz, a klienty AI proszą Cię o ich potwierdzenie. Nieodwracalne działania (usuwanie wiadomości, banowanie lub wyrzucanie członków, opuszczanie grup) są domyślnie wyłączone: włączasz je w <settings>ustawieniach konta</settings> (zaloguj się, skanując kod QR), są ograniczone do 20 dziennie, a każde żądanie, które dotrze do tej kontroli, dozwolone lub odrzucone, trafia do <audit>dziennika audytu</audit>. Sesję możesz zakończyć w dowolnym momencie w Telegram → Ustawienia → Urządzenia.",
     "readQ": "Czy możecie czytać moje wiadomości na serwerze?",
     "readAStart": "Nie przechowujemy Twoich wiadomości. Każde wywołanie narzędzia pobiera dane bezpośrednio z API Telegrama i zwraca je asystentowi AI. Klucz Twojej sesji Telegrama jest przechowywany na naszym serwerze w postaci zaszyfrowanej, aby konektor mógł działać między żądaniami, i jest usuwany po rozłączeniu (zobacz poniżej „Co się dzieje, gdy się rozłączam?”). Szczegóły przechowywania i wskazówki dotyczące zabezpieczeń znajdują się w naszym",
     "readALinkLabel": "SECURITY.md",
@@ -368,8 +368,8 @@
     "multiAccountStep3Title": "Przełączyć aktywne konto",
     "multiAccountStep3Desc": "Wywołać telegram-accounts-switch z identifier=label, @username, account_id lub 'primary'. Następne wywołanie telegram-* zostanie natychmiast wykonane z poziomu tego konta. Bez ponownego łączenia.",
     "multiAccountStep4Title": "Odłączyć konto pomocnicze",
-    "multiAccountStep4Desc": "Wywołać telegram-accounts-remove identifier=… na koncie pomocniczym. Samo konto Telegram NIE zostanie wylogowane — usuwane jest tylko powiązanie w tym miejscu. Konta primary nie można w ten sposób usunąć; aby całkowicie się wylogować, należy użyć Disconnect w kliencie.",
-    "multiAccountSecurityNote": "Każde połączenie OAuth jest odizolowane: konta podłączone przez Hermes są niewidoczne dla Claude.ai ani ChatGPT, nawet jeśli chodzi o tę samą tożsamość Telegram. Aby podłączyć różne konta do różnych klientów MCP, należy zarejestrować każdego klienta osobno i użyć telegram-accounts-add w obrębie jego własnej sesji."
+    "multiAccountStep4Desc": "Zaloguj się do ustawień konta za pomocą swojego głównego konta, włącz działania nieodwracalne, a następnie wywołaj telegram-accounts-remove identifier=… dla konta dodatkowego. Samo konto Telegram NIE zostaje wylogowane, usuwane jest tylko powiązanie w tej usłudze. Konta głównego nie można usunąć w ten sposób; aby całkowicie się wylogować, użyj funkcji rozłączania (Disconnect) w swoim kliencie.",
+    "multiAccountSecurityNote": "Dołączone konta należą do Twojego głównego konta Telegram, a nie do pojedynczego klienta AI: lista kont i aktywne konto są wspólne dla wszystkich klientów połączonych za jego pomocą, więc przełączenie w jednym kliencie powoduje przełączenie również w pozostałych."
   },
   "featureGuides": {
     "discover": {
@@ -398,7 +398,7 @@
       "step4Title": "Przełączaj się między kontami",
       "step4Desc": "Powiedz: „Przełącz na moje konto primary\" lub „Przełącz na konto 'work'.\" AI wywoła telegram-accounts-switch, a następne wywołanie narzędzia użyje tego konta. Użyj „pokaż moje konta Telegram\", aby zobaczyć, co jest podłączone.",
       "step5Title": "Odłącz konto, gdy skończysz",
-      "step5Desc": "Powiedz: „Usuń konto Telegram 'work'.\" AI wywoła telegram-accounts-remove. Usuwane jest tylko powiązanie tutaj — samo konto Telegram NIE zostaje wylogowane. Twojego konta primary nie można w ten sposób usunąć; użyj procesu Disconnect w kliencie AI.",
+      "step5Desc": "Powiedz: „Usuń konto Telegram »work«”. AI wywoła telegram-accounts-remove. Usuwane jest tylko powiązanie w tej usłudze, samo konto Telegram NIE zostaje wylogowane. Głównego konta nie można usunąć w ten sposób; użyj funkcji rozłączania (Disconnect) w swoim kliencie AI. Usuwanie dodatkowego konta jest domyślnie wyłączone: najpierw zaloguj się do ustawień konta, skanując kod QR za pomocą swojego głównego konta (nie tego, które usuwasz), i włącz działania nieodwracalne. To ustawienie obowiązuje dla wszystkich Twoich klientów AI i dołączonych kont.",
       "promptsHeading": "Wypróbuj te prompty",
       "prompt1": "Pokaż moje konta Telegram i powiedz, które jest aktywne",
       "prompt2": "Dodaj nowe konto Telegram z etykietą 'testing'",
@@ -424,7 +424,7 @@
       "step3Title": "Opublikuj nowe story",
       "step3Desc": "Najpierw prześlij obraz lub krótkie wideo (otwórz {uploadsUrl}, zaloguj się przez zeskanowanie kodu QR, upuść plik, skopiuj uploadId) albo podaj adres https://, który chmura może pobrać. Następnie powiedz: „Opublikuj nowe story na moim profilu z tego uploadId”. AI wywoła telegram-send-story. Reguły prywatności (wszyscy / kontakty / bliscy znajomi) są przekazywane jawnie.",
       "step4Title": "Przypnij wyróżnione lub edytuj podpisy",
-      "step4Desc": "Powiedz: „Dodaj story 12345 do mojego profilu”. AI wywoła telegram-toggle-story-pinned. Aby pokazać je na samej górze profilu, powiedz „Przypnij story 12345 na górze”: AI wywoła telegram-toggle-story-pinned-to-top (Telegram pozwala na maksymalnie 3 stories na górze). Aby edytować podpis: „Zmień podpis story 12345 na ‚Nowy podpis’”, a AI wywoła telegram-edit-story. Zastąpienie pliku multimedialnego nie jest obsługiwane w chmurze; zamiast tego opublikuj nowe story.",
+      "step4Desc": "Powiedz: „Dodaj relację 12345 do mojego profilu”. AI wywoła telegram-toggle-story-pinned. Aby wyświetlić ją na samej górze profilu, powiedz „Przypnij relację 12345 na górze”: AI wywoła telegram-toggle-story-pinned-to-top (Telegram pozwala na maksymalnie 3 relacje na górze). Aby edytować podpis: „Zmień podpis relacji 12345 na »Nowy podpis«”, a AI wywoła telegram-edit-story. Edytowanie relacji wymaga włączenia działań nieodwracalnych w ustawieniach konta dla Twojego głównego konta. Zastępowanie pliku multimedialnego nie jest obsługiwane w chmurze; zamiast tego opublikuj nową relację.",
       "promptsHeading": "Wypróbuj te prompty",
       "prompt1": "Pokaż aktywne stories od kontaktów, a potem przeczytaj je na głos",
       "prompt2": "Kto obejrzał moje ostatnie story? Pogrupuj widzów po emoji reakcji.",
@@ -473,7 +473,7 @@
     "title": "Polityka prywatności",
     "metaDescription": "Polityka prywatności hostowanego konektora Telegram MCP {brand}.",
     "lastUpdated": "Ostatnia aktualizacja: {date}",
-    "updatedDate": "21 grudnia 2026",
+    "updatedDate": "23 grudnia 2026",
     "overview": {
       "heading": "Przegląd",
       "body": "{brand} (<host>{hostLabel}</host>) to hostowany konektor, który umożliwia asystentom AI (Claude, ChatGPT) dostęp do Twojego konta Telegram za pośrednictwem protokołu MCP. Twoja prywatność jest dla nas ważna. Niniejsza polityka wyjaśnia, do czego konektor ma dostęp, co przechowujemy i jakie masz prawa."
@@ -500,7 +500,7 @@
         },
         "4": {
           "term": "Działania, o które prosisz",
-          "desc": "Wysyłanie, edytowanie, przesyłanie dalej i usuwanie wiadomości, reakcje oraz administrowanie czatem. Każde z nich jest wykonywane wyłącznie na Twoje wyraźne żądanie, a działania nieodwracalne pozostają wyłączone, dopóki ich nie włączysz."
+          "desc": "Wysyłanie, edytowanie, przekazywanie i usuwanie wiadomości, reakcje oraz administrowanie czatami. Każde z tych działań jest wykonywane wyłącznie na Twoje wyraźne żądanie, a usuwanie wiadomości, banowanie członków, opuszczanie grup i inne działania nieodwracalne pozostają wyłączone, dopóki ich nie włączysz."
         }
       }
     },
@@ -509,11 +509,11 @@
       "items": {
         "0": {
           "term": "Dane sesji Telegram",
-          "desc": "Zaszyfrowany token sesji jest przechowywany na naszym serwerze, abyś pozostawał połączony między żądaniami. Jest usuwany po rozłączeniu."
+          "desc": "Zaszyfrowany token sesji jest przechowywany na naszym serwerze, aby połączenie było utrzymywane między żądaniami. Wraz z nim przechowujemy Twój numeryczny identyfikator użytkownika Telegram oraz identyfikator konta wybrany podczas łączenia (Twoją ówczesną nazwę użytkownika lub identyfikator numeryczny), aby konto pozostało Twoje, jeśli nazwa użytkownika się zmieni. Jest on usuwany, gdy się rozłączysz. Dla każdego dodatkowego konta, które połączysz, przechowujemy również jego zaszyfrowany token sesji, jego nazwę użytkownika Telegram (lub numeryczny identyfikator użytkownika, jeśli konto nie ma nazwy) oraz nadaną mu przez Ciebie etykietę."
         },
         "1": {
           "term": "Dzienniki użycia",
-          "desc": "Rejestrujemy, które narzędzie MCP zostało wywołane (np. „list-chats”, „read-messages”), czas, który klient AI je wywołał, oraz Twój identyfikator użytkownika Telegram. Dzienniki użycia <em>nie</em> zawierają treści wiadomości. Są usuwane automatycznie po 90 dniach."
+          "desc": "Zapisujemy, które narzędzie MCP zostało wywołane (np. „list-chats”, „read-messages”), czas wywołania, klienta AI, który je wywołał, oraz identyfikator Twojego konta. Jest to nazwa użytkownika Telegram lub numeryczny identyfikator użytkownika zapisany przy pierwszym podłączeniu Twojego głównego konta, dlatego może różnić się od Twojej obecnej nazwy użytkownika. Dzienniki użycia <em>nie</em> zawierają treści wiadomości. Są automatycznie usuwane po 90 dniach."
         },
         "2": {
           "term": "Tokeny OAuth",
@@ -521,7 +521,7 @@
         },
         "3": {
           "term": "Rejestr działań nieodwracalnych",
-          "desc": "Jeśli włączysz działania nieodwracalne, każda próba jest rejestrowana: nazwa narzędzia, wynik oraz krótkie podsumowanie argumentów o długości do 200 znaków, które może zawierać identyfikator czatu i pierwsze znaki wiadomości. Pełny zapis jest dla Ciebie widoczny na Twoim koncie i jest usuwany po 90 dniach."
+          "desc": "Rejestrowane jest każde żądanie, które dociera do kontroli działań nieodwracalnych, w tym żądanie odrzucone dlatego, że te działania nie zostały przez Ciebie włączone: nazwa narzędzia, wynik oraz krótkie podsumowanie argumentów o długości do 200 znaków, które może zawierać identyfikator czatu i pierwsze znaki wiadomości. Na stronie Twojego konta widocznych jest 100 najnowszych wpisów, a wpisy są usuwane po 90 dniach."
         },
         "4": {
           "term": "Pliki przesyłane do wysłania",
@@ -562,8 +562,8 @@
     "notCollect": {
       "heading": "Czego nigdy nie przechowujemy",
       "items": {
-        "0": "Treści wiadomości, plików multimedialnych ani historii czatów — przechodzą przez nasz serwer w pamięci i znikają, gdy tylko odpowiedź dotrze do Twojego klienta AI",
-        "1": "List kontaktów ani numerów telefonów — są zwracane Twojemu klientowi AI, gdy o nie poprosisz, i nigdy nie są zapisywane w naszej bazie danych",
+        "0": "Treść wiadomości, pliki multimedialne ani historia czatów: przechodzą przez nasz serwer w pamięci i znikają, gdy odpowiedź dotrze do Twojego klienta AI (jedynym wyjątkiem jest krótkie podsumowanie argumentów w dzienniku audytu nieodwracalnych działań, które może zawierać krótki tekst w całości)",
+        "1": "Listy kontaktów i numery telefonów — są zwracane do Twojego klienta AI, gdy o nie poprosisz, i nigdy nie są zapisywane w naszej bazie danych z Twoich kontaktów (numer telefonu przekazany jako argument do nieodwracalnej operacji może pojawić się w jej podsumowaniu w dzienniku audytu)",
         "2": "Haseł ani kodów 2FA Telegram"
       },
       "twoFactorNote": "Jeśli Twoje konto korzysta z hasła w chmurze Telegrama (2FA), to hasło jest używane <strong>wyłącznie</strong> do dokończenia logowania — przechodzi przez nasz serwer w pamięci na czas weryfikacji i <strong>nigdy nie jest przechowywane ani zapisywane w logach</strong>."
@@ -581,7 +581,7 @@
         },
         "1": {
           "term": "Dzienniki użycia",
-          "desc": "Nazwa narzędzia, czas, klient AI i Twój identyfikator użytkownika, przechowywane na potrzeby ograniczania liczby żądań i statystyk użycia. Usuwane automatycznie po 90 dniach."
+          "desc": "Nazwa narzędzia, czas, klient AI i identyfikator Twojego konta, przechowywane na potrzeby ograniczania liczby żądań i statystyk użycia. Usuwane automatycznie po 90 dniach."
         },
         "2": {
           "term": "Tokeny OAuth",
@@ -642,7 +642,7 @@
     "metaDescription": "{brand} to nieoficjalny klient Telegrama: każda osoba loguje się na własne konto przez publiczne API Telegrama. Co {brand} dodaje ponad API i jak przestrzega zasad Telegrama dotyczących aplikacji zewnętrznych.",
     "title": "Jak {brand} uzyskuje dostęp do Telegrama",
     "lastUpdated": "Ostatnia aktualizacja: {date}",
-    "updatedDate": "10 grudnia 2026",
+    "updatedDate": "23 grudnia 2026",
     "intro": "{brand} to nieoficjalny klient Telegrama. Nie jest botem i nie pobiera danych z Telegrama metodą scrapingu: każda osoba loguje się na własne konto Telegram, a asystent, którego połączy, działa wyłącznie z tym kontem. Ta strona wyjaśnia, jak działa dostęp, co {brand} dodaje ponad API Telegrama i jak przestrzega zasad Telegrama dotyczących aplikacji zewnętrznych.",
     "access": {
       "heading": "Jak działa dostęp",
@@ -674,7 +674,7 @@
         },
         "1": {
           "term": "Nieodwracalne działania domyślnie wyłączone",
-          "desc": "Usuwanie wiadomości, opuszczanie grup, blokowanie członków i podobne działania pozostają wyłączone, dopóki nie włączysz ich w <settings>ustawieniach konta</settings> (logowanie przez zeskanowanie kodu QR). Nawet wtedy obowiązuje dla nich limit 20 dziennie, a każda próba jest zapisywana w <audit>dzienniku</audit>, który możesz przeglądać."
+          "desc": "Usuwanie wiadomości, opuszczanie grup, banowanie członków i podobne działania pozostają wyłączone, dopóki nie włączysz ich w <settings>ustawieniach konta</settings> (zaloguj się, skanując kod QR). Nawet wtedy są ograniczone do 20 dziennie, a każde żądanie, które dotrze do tej kontroli, dozwolone lub odrzucone, jest zapisywane w <audit>dzienniku</audit>, który możesz przeczytać."
         },
         "2": {
           "term": "Potwierdzenie przed wysłaniem",
@@ -700,7 +700,7 @@
       "items": {
         "0": {
           "term": "Działania wyłącznie za Twoją wiedzą",
-          "desc": "Telegram zabrania klientom działania w imieniu użytkownika bez jego wiedzy i zgody. {brand} działa wyłącznie na żądanie połączonego przez Ciebie asystenta, narzędzia, które coś zmieniają, są odpowiednio oznaczone, a nieodwracalne trzeba najpierw samodzielnie włączyć."
+          "desc": "Telegram zabrania klientom działania w imieniu użytkownika bez jego wiedzy i zgody. {brand} działa wyłącznie na żądanie podłączonego przez Ciebie asystenta, narzędzia, które coś zmieniają, są odpowiednio oznaczone, a usuwanie wiadomości, banowanie członków, opuszczanie grup i podobne działania pozostają wyłączone, dopóki ich nie włączysz."
         },
         "1": {
           "term": "Brak trenowania AI",

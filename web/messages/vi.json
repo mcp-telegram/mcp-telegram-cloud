@@ -89,7 +89,7 @@
     "heading": "FAQ",
     "subheading": "Câu hỏi thường gặp về bảo mật và quyền riêng tư",
     "safeQ": "Việc kết nối Telegram của tôi có an toàn không?",
-    "safeA": "Có. Tài khoản của bạn kết nối qua mã QR, giống như cách bạn liên kết Telegram Desktop, nên bạn luôn giữ quyền kiểm soát. Các công cụ chỉ đọc hoạt động ngay. Các công cụ ghi (gửi trả lời, bày tỏ cảm xúc, chỉnh sửa tin nhắn bạn đã gửi, lưu bản nháp) có sẵn để AI có thể thay mặt bạn hành động khi bạn yêu cầu, và các ứng dụng AI sẽ yêu cầu bạn xác nhận các công cụ này. Các thao tác không thể hoàn tác (xóa tin nhắn, cấm hoặc xóa thành viên khỏi nhóm, rời nhóm) bị tắt theo mặc định: bạn bật chúng trong <settings>cài đặt tài khoản</settings> (đăng nhập bằng cách quét mã QR), chúng bị giới hạn 20 lần mỗi ngày và mọi lần thử đều được ghi vào <audit>nhật ký kiểm tra</audit>. Bạn có thể kết thúc phiên bất cứ lúc nào trong Telegram → Cài đặt → Thiết bị.",
+    "safeA": "Có. Tài khoản của bạn kết nối qua mã QR, giống như cách bạn liên kết Telegram Desktop, nên bạn luôn giữ quyền kiểm soát. Các công cụ chỉ đọc hoạt động ngay. Các công cụ ghi (gửi trả lời, bày tỏ cảm xúc, chỉnh sửa tin nhắn bạn đã gửi, lưu bản nháp) có sẵn để AI có thể thay mặt bạn hành động khi bạn yêu cầu, và các ứng dụng AI sẽ yêu cầu bạn xác nhận chúng. Các hành động không thể hoàn tác (xóa tin nhắn, cấm hoặc loại thành viên, rời nhóm) bị tắt theo mặc định: bạn bật chúng trong <settings>cài đặt tài khoản</settings> (đăng nhập bằng cách quét mã QR), chúng bị giới hạn ở 20 lần mỗi ngày, và mọi yêu cầu đến được bước kiểm tra đó, dù được cho phép hay bị từ chối, đều được ghi vào <audit>nhật ký kiểm tra</audit>. Bạn có thể kết thúc phiên bất cứ lúc nào từ Telegram → Cài đặt → Thiết bị.",
     "readQ": "Bạn có thể đọc tin nhắn của tôi trên máy chủ không?",
     "readAStart": "Chúng tôi không lưu trữ tin nhắn của bạn. Mỗi lệnh gọi công cụ lấy dữ liệu trực tiếp từ API của Telegram và trả về cho trợ lý AI. Khóa phiên Telegram của bạn được lưu trên máy chủ của chúng tôi ở dạng mã hóa để trình kết nối có thể tiếp tục hoạt động giữa các yêu cầu, và bị xóa khi bạn ngắt kết nối (xem \"Điều gì xảy ra khi tôi ngắt kết nối?\" bên dưới). Chi tiết về lưu trữ và hướng dẫn tăng cường bảo mật có trong",
     "readALinkLabel": "SECURITY.md",
@@ -368,8 +368,8 @@
     "multiAccountStep3Title": "Chuyển tài khoản đang hoạt động",
     "multiAccountStep3Desc": "Gọi telegram-accounts-switch với identifier=label, @username, account_id, hoặc 'primary'. Lệnh gọi tool telegram-* tiếp theo sẽ sử dụng tài khoản đó ngay lập tức. Không cần reconnect.",
     "multiAccountStep4Title": "Gỡ một tài khoản phụ",
-    "multiAccountStep4Desc": "Gọi telegram-accounts-remove identifier=… trên một tài khoản phụ. Bản thân tài khoản Telegram KHÔNG bị đăng xuất — chỉ liên kết tại đây bị gỡ bỏ. Tài khoản primary không thể gỡ theo cách này; hãy sử dụng luồng Disconnect của client để đăng xuất hoàn toàn.",
-    "multiAccountSecurityNote": "Mỗi kết nối OAuth được cô lập: các tài khoản bạn gắn qua Hermes sẽ không nhìn thấy được từ Claude.ai hay ChatGPT, ngay cả khi đó là cùng một danh tính Telegram. Để kết nối các tài khoản khác nhau với các MCP client khác nhau, hãy đăng ký từng client riêng biệt và sử dụng telegram-accounts-add bên trong session của chính nó."
+    "multiAccountStep4Desc": "Đăng nhập vào phần cài đặt tài khoản bằng tài khoản chính của bạn, bật các hành động không thể hoàn tác, sau đó gọi telegram-accounts-remove identifier=… đối với một tài khoản phụ. Bản thân tài khoản Telegram KHÔNG bị đăng xuất - chỉ liên kết tại đây bị gỡ bỏ. Không thể gỡ tài khoản chính bằng cách này; hãy dùng quy trình ngắt kết nối (Disconnect) của ứng dụng khách để đăng xuất hoàn toàn.",
+    "multiAccountSecurityNote": "Các tài khoản đã liên kết thuộc về tài khoản Telegram chính của bạn, không thuộc về một ứng dụng khách AI riêng lẻ: danh sách tài khoản và tài khoản đang hoạt động được dùng chung cho mọi ứng dụng khách kết nối bằng tài khoản chính đó, vì vậy khi bạn chuyển tài khoản trong một ứng dụng khách, các ứng dụng khách khác cũng chuyển theo."
   },
   "featureGuides": {
     "discover": {
@@ -398,7 +398,7 @@
       "step4Title": "Chuyển đổi giữa các tài khoản",
       "step4Desc": "Nói: \"Chuyển sang tài khoản primary của tôi\" hoặc \"Chuyển sang tài khoản 'work'.\" AI gọi telegram-accounts-switch và lệnh tool tiếp theo sẽ sử dụng tài khoản đó. Dùng \"liệt kê các tài khoản Telegram của tôi\" để xem những tài khoản nào đang được gắn.",
       "step5Title": "Gỡ một tài khoản khi xong việc",
-      "step5Desc": "Nói: \"Gỡ tài khoản Telegram 'work'.\" AI gọi telegram-accounts-remove. Chỉ liên kết tại đây bị gỡ — bản thân tài khoản Telegram KHÔNG bị đăng xuất. Tài khoản primary không thể gỡ theo cách này; hãy dùng luồng Disconnect trong client AI của bạn.",
+      "step5Desc": "Hãy nói: \"Gỡ tài khoản Telegram 'work'.\" AI sẽ gọi telegram-accounts-remove. Chỉ liên kết tại đây bị gỡ bỏ - bản thân tài khoản Telegram KHÔNG bị đăng xuất. Không thể gỡ tài khoản chính của bạn theo cách này; hãy dùng quy trình ngắt kết nối (Disconnect) trong ứng dụng AI của bạn. Tính năng gỡ tài khoản bổ sung bị tắt theo mặc định: trước tiên hãy đăng nhập vào phần cài đặt tài khoản bằng cách quét mã QR bằng tài khoản chính của bạn (không phải tài khoản bạn đang gỡ) và bật các hành động không thể hoàn tác. Cài đặt này áp dụng cho tất cả ứng dụng AI và tài khoản đã liên kết của bạn.",
       "promptsHeading": "Thử các prompt này",
       "prompt1": "Liệt kê các tài khoản Telegram của tôi và cho tôi biết tài khoản nào đang active",
       "prompt2": "Thêm một tài khoản Telegram mới, đặt nhãn 'testing'",
@@ -424,7 +424,7 @@
       "step3Title": "Đăng một story mới",
       "step3Desc": "Trước tiên hãy tải lên ảnh hoặc video ngắn (mở {uploadsUrl}, đăng nhập bằng cách quét mã QR, thả tệp vào, sao chép uploadId) hoặc truyền một URL https:// mà dịch vụ đám mây có thể tải về. Sau đó nói: \"Đăng story mới lên trang cá nhân của tôi từ uploadId này.\" AI gọi telegram-send-story. Quy tắc quyền riêng tư (mọi người / danh bạ / bạn thân) được truyền một cách rõ ràng.",
       "step4Title": "Ghim nổi bật hoặc chỉnh chú thích",
-      "step4Desc": "Nói: \"Thêm story 12345 vào trang cá nhân của tôi.\" AI gọi telegram-toggle-story-pinned. Để hiển thị story ở vị trí trên cùng của trang cá nhân, hãy nói \"Ghim story 12345 lên đầu\": AI gọi telegram-toggle-story-pinned-to-top (Telegram cho phép tối đa 3 story ở trên cùng). Để sửa chú thích: \"Đổi chú thích của story 12345 thành “Chú thích mới”\", và AI gọi telegram-edit-story. Dịch vụ đám mây không hỗ trợ thay thế tệp media; thay vào đó, hãy đăng một story mới.",
+      "step4Desc": "Hãy nói: \"Thêm story 12345 vào hồ sơ của tôi.\" AI sẽ gọi telegram-toggle-story-pinned. Để hiển thị story ở trên cùng hồ sơ của bạn, hãy nói \"Ghim story 12345 lên đầu\": AI sẽ gọi telegram-toggle-story-pinned-to-top (Telegram cho phép tối đa 3 story ở trên cùng). Để chỉnh sửa chú thích: \"Đổi chú thích của story 12345 thành 'Chú thích mới'\", và AI sẽ gọi telegram-edit-story. Để chỉnh sửa story, cần bật các hành động không thể hoàn tác trong phần cài đặt tài khoản của tài khoản chính của bạn. Phiên bản đám mây không hỗ trợ thay thế tệp phương tiện; thay vào đó, hãy đăng một story mới.",
       "promptsHeading": "Thử các prompt này",
       "prompt1": "Hiển thị cho tôi các stories đang hoạt động từ liên hệ, sau đó đọc to chúng lên",
       "prompt2": "Ai đã xem story cuối của tôi? Nhóm người xem theo emoji phản ứng.",
@@ -473,7 +473,7 @@
     "title": "Chính sách quyền riêng tư",
     "metaDescription": "Chính sách quyền riêng tư cho trình kết nối Telegram MCP được lưu trữ {brand}.",
     "lastUpdated": "Cập nhật lần cuối: {date}",
-    "updatedDate": "21 tháng 12 năm 2026",
+    "updatedDate": "23 tháng 12 năm 2026",
     "overview": {
       "heading": "Tổng quan",
       "body": "{brand} (<host>{hostLabel}</host>) là một trình kết nối được lưu trữ trên máy chủ, cho phép các trợ lý AI (Claude, ChatGPT) truy cập tài khoản Telegram của bạn thông qua giao thức MCP. Quyền riêng tư của bạn rất quan trọng đối với chúng tôi. Chính sách này giải thích trình kết nối có thể tiếp cận những gì, chúng tôi lưu trữ những gì, và các quyền của bạn."
@@ -500,7 +500,7 @@
         },
         "4": {
           "term": "Các hành động bạn yêu cầu",
-          "desc": "Gửi, chỉnh sửa, chuyển tiếp và xóa tin nhắn, cảm xúc, và quản trị cuộc trò chuyện. Mỗi hành động chỉ được thực hiện theo yêu cầu rõ ràng của bạn, và các hành động không thể hoàn tác vẫn bị tắt cho đến khi bạn bật chúng."
+          "desc": "Gửi, chỉnh sửa, chuyển tiếp và xóa tin nhắn, bày tỏ cảm xúc và quản trị cuộc trò chuyện. Mỗi hành động chỉ được thực hiện khi bạn yêu cầu rõ ràng; việc xóa tin nhắn, cấm thành viên, rời nhóm và các hành động không thể hoàn tác khác luôn ở trạng thái tắt cho đến khi bạn bật chúng."
         }
       }
     },
@@ -509,11 +509,11 @@
       "items": {
         "0": {
           "term": "Dữ liệu phiên Telegram",
-          "desc": "Một mã thông báo phiên được mã hóa được lưu trữ trên máy chủ của chúng tôi để bạn luôn được kết nối giữa các yêu cầu. Nó sẽ bị xóa khi bạn ngắt kết nối."
+          "desc": "Một token phiên được mã hóa được lưu trên máy chủ của chúng tôi để bạn duy trì kết nối giữa các yêu cầu. Cùng với token đó, chúng tôi lưu ID người dùng Telegram dạng số của bạn và mã định danh tài khoản được chọn khi bạn kết nối (tên người dùng của bạn tại thời điểm đó hoặc ID dạng số), để tài khoản vẫn thuộc về bạn nếu tên người dùng thay đổi. Token này bị xóa khi bạn ngắt kết nối. Đối với mỗi tài khoản bổ sung mà bạn kết nối, chúng tôi cũng lưu token phiên được mã hóa của tài khoản đó, tên người dùng Telegram của tài khoản đó (hoặc ID người dùng dạng số nếu không có tên người dùng) và nhãn bạn đặt cho tài khoản đó."
         },
         "1": {
           "term": "Nhật ký sử dụng",
-          "desc": "Chúng tôi ghi lại công cụ MCP nào đã được gọi (ví dụ: \"list-chats\", \"read-messages\"), thời điểm, ứng dụng AI nào đã gọi nó, và ID người dùng Telegram của bạn. Nhật ký sử dụng <em>không</em> chứa nội dung tin nhắn. Chúng bị xóa tự động sau 90 ngày."
+          "desc": "Chúng tôi ghi lại công cụ MCP nào đã được gọi (ví dụ: \"list-chats\", \"read-messages\"), thời gian, ứng dụng AI nào đã gọi công cụ đó và mã định danh tài khoản của bạn. Đây là tên người dùng Telegram hoặc ID người dùng dạng số được lưu khi bạn kết nối tài khoản chính lần đầu, nên có thể khác với tên người dùng hiện tại của bạn. Nhật ký sử dụng <em>không</em> chứa nội dung tin nhắn. Nhật ký được tự động xóa sau 90 ngày."
         },
         "2": {
           "term": "Mã thông báo OAuth",
@@ -521,7 +521,7 @@
         },
         "3": {
           "term": "Kiểm toán các hành động không thể hoàn tác",
-          "desc": "Nếu bạn bật các hành động không thể hoàn tác, mọi lần thử đều được ghi lại: tên công cụ, kết quả, và một bản tóm tắt ngắn của các tham số tối đa 200 ký tự, có thể bao gồm mã định danh cuộc trò chuyện và các ký tự đầu tiên của một tin nhắn. Bản ghi đầy đủ hiển thị cho bạn trong tài khoản của bạn và bị xóa sau 90 ngày."
+          "desc": "Mọi yêu cầu đi đến bước kiểm tra dành cho các hành động không thể hoàn tác đều được ghi lại, kể cả yêu cầu bị từ chối vì bạn chưa bật các hành động này: tên công cụ, kết quả và bản tóm tắt ngắn các tham số dài tối đa 200 ký tự, có thể bao gồm mã định danh cuộc trò chuyện và những ký tự đầu tiên của tin nhắn. Trang tài khoản của bạn hiển thị 100 bản ghi gần nhất, và các bản ghi bị xóa sau 90 ngày."
         },
         "4": {
           "term": "Tệp bạn tải lên để gửi",
@@ -562,8 +562,8 @@
     "notCollect": {
       "heading": "Những gì chúng tôi không bao giờ lưu trữ",
       "items": {
-        "0": "Nội dung tin nhắn, tệp đa phương tiện hoặc lịch sử trò chuyện — chúng đi qua máy chủ của chúng tôi trong bộ nhớ tạm và biến mất ngay khi câu trả lời đến được ứng dụng AI của bạn",
-        "1": "Danh bạ và số điện thoại — chúng được trả về cho ứng dụng AI của bạn khi bạn yêu cầu, và không bao giờ được ghi vào cơ sở dữ liệu của chúng tôi",
+        "0": "Nội dung tin nhắn, tệp phương tiện hoặc lịch sử trò chuyện — chúng đi qua máy chủ của chúng tôi trong bộ nhớ và biến mất ngay khi câu trả lời đến ứng dụng AI của bạn (ngoại lệ duy nhất là bản tóm tắt ngắn các tham số trong nhật ký kiểm tra của những hành động không thể hoàn tác, có thể chứa toàn bộ một văn bản ngắn)",
+        "1": "Danh sách liên hệ và số điện thoại - chúng được trả về cho ứng dụng khách AI của bạn khi bạn yêu cầu và không bao giờ được ghi vào cơ sở dữ liệu của chúng tôi từ danh bạ của bạn (số điện thoại được truyền làm tham số cho một hành động không thể hoàn tác có thể xuất hiện trong bản tóm tắt nhật ký kiểm tra của hành động đó)",
         "2": "Mật khẩu hoặc mã 2FA của Telegram"
       },
       "twoFactorNote": "Nếu tài khoản của bạn dùng mật khẩu đám mây Telegram (2FA), mật khẩu đó <strong>chỉ</strong> được dùng để hoàn tất đăng nhập — nó đi qua máy chủ của chúng tôi trong bộ nhớ trong suốt quá trình kiểm tra và <strong>không bao giờ được lưu trữ hay ghi log</strong>."
@@ -581,7 +581,7 @@
         },
         "1": {
           "term": "Nhật ký sử dụng",
-          "desc": "Tên công cụ, thời điểm, ứng dụng AI và ID người dùng của bạn, được lưu giữ để giới hạn tần suất và thống kê sử dụng. Bị xóa tự động sau 90 ngày."
+          "desc": "Tên công cụ, thời gian, ứng dụng AI và mã định danh tài khoản của bạn, được lưu giữ để giới hạn tần suất yêu cầu và thống kê sử dụng. Tự động xóa sau 90 ngày."
         },
         "2": {
           "term": "Mã thông báo OAuth",
@@ -642,7 +642,7 @@
     "metaDescription": "{brand} là một ứng dụng khách không chính thức cho Telegram: mỗi người đăng nhập vào tài khoản của chính mình thông qua API công khai của Telegram. Những gì ứng dụng bổ sung ngoài API và cách ứng dụng tuân thủ các quy định của Telegram dành cho ứng dụng bên thứ ba.",
     "title": "Cách {brand} truy cập Telegram",
     "lastUpdated": "Cập nhật lần cuối: {date}",
-    "updatedDate": "10 tháng 12 năm 2026",
+    "updatedDate": "23 tháng 12 năm 2026",
     "intro": "{brand} là một ứng dụng khách không chính thức cho Telegram. Đây không phải là bot và không thu thập dữ liệu (scrape) từ Telegram: mỗi người đăng nhập vào tài khoản Telegram của chính mình, và trợ lý mà họ kết nối chỉ làm việc với tài khoản đó. Trang này giải thích cách thức truy cập, những gì {brand} bổ sung ngoài API của Telegram, và cách {brand} tuân thủ các quy định của Telegram dành cho ứng dụng bên thứ ba.",
     "access": {
       "heading": "Cách thức truy cập",
@@ -674,7 +674,7 @@
         },
         "1": {
           "term": "Các hành động không thể hoàn tác bị tắt theo mặc định",
-          "desc": "Xóa tin nhắn, rời nhóm, cấm thành viên và các thao tác tương tự luôn tắt cho đến khi bạn bật chúng trong <settings>cài đặt tài khoản</settings> (đăng nhập bằng cách quét mã QR). Ngay cả khi đó, chúng vẫn bị giới hạn 20 lần mỗi ngày, và mọi lần thử đều được ghi vào <audit>nhật ký</audit> mà bạn có thể xem."
+          "desc": "Xóa tin nhắn, rời nhóm, cấm thành viên và các hành động tương tự luôn ở trạng thái tắt cho đến khi bạn bật chúng trong <settings>cài đặt tài khoản</settings> (đăng nhập bằng cách quét mã QR). Ngay cả khi đó, chúng vẫn bị giới hạn ở 20 lần mỗi ngày, và mọi yêu cầu đến được bước kiểm tra đó, dù được cho phép hay bị từ chối, đều được ghi lại trong <audit>nhật ký</audit> mà bạn có thể đọc."
         },
         "2": {
           "term": "Xác nhận trước khi gửi",
@@ -700,7 +700,7 @@
       "items": {
         "0": {
           "term": "Chỉ hành động khi bạn biết",
-          "desc": "Telegram cấm các ứng dụng khách hành động thay mặt người dùng mà người dùng không biết và không đồng ý. {brand} chỉ hành động theo yêu cầu từ trợ lý bạn đã kết nối, các công cụ thay đổi dữ liệu đều được gắn nhãn tương ứng, và các công cụ không thể hoàn tác cần bạn chủ động bật."
+          "desc": "Telegram cấm các ứng dụng khách hành động thay cho người dùng khi người dùng không biết và không đồng ý. {brand} chỉ hành động theo yêu cầu từ trợ lý mà bạn đã kết nối, các công cụ làm thay đổi nội dung nào đó đều được gắn nhãn tương ứng, còn việc xóa tin nhắn, cấm thành viên, rời nhóm và các hành động tương tự luôn ở trạng thái tắt cho đến khi bạn bật chúng."
         },
         "1": {
           "term": "Không huấn luyện AI",

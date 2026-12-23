@@ -48,6 +48,13 @@ describe("installRateLimiterEventListener", () => {
       assert.equal(calls[1]?.[0], brokenLine);
       assert.equal(calls[2]?.[0], unrelatedLine);
       assert.deepEqual(calls[2]?.[1], { extra: 1 });
+
+      // What the caller typed leaves neither the forwarded line nor the logger (review finding).
+      console.error(
+        `${PREFIX}{"event":"network_retry","context":"transcribeAudio @secretname/12","attempt":1,"maxRetries":3,"error":"No user has \\"secretname\\" as username"}`,
+      );
+      assert.doesNotMatch(String(calls[3]?.[0]), /secretname/);
+      assert.match(String(calls[3]?.[0]), /"context":"transcribeAudio"/);
     } finally {
       console.error = originalConsoleError;
     }
