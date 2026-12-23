@@ -118,7 +118,7 @@ describe("per-IP limit on the QR sign-in routes", () => {
   it("the same limiter guards /oauth/authorize/qr", async () => {
     const { readFileSync } = await import("node:fs");
     const src = readFileSync(new URL("../routes/oauth.tsx", import.meta.url), "utf8");
-    assert.match(src, /app\.get\("\/authorize\/qr", qrLoginRateLimit,/);
+    assert.match(src, /app\.get\("\/authorize\/qr", refuseHead, qrLoginRateLimit,/);
     assert.equal(typeof qrLoginRateLimit, "function");
   });
 });

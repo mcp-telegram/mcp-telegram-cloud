@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { refuseHead } from "../middleware/refuse-head.js";
 import type { OAuthProvider } from "../oauth.js";
 import { LoginPage } from "../pages/LoginPage.js";
 import { handleQrLogin } from "../qr-login.js";
@@ -26,7 +27,7 @@ export function createLoginRoutes({ sessions, oauth }: LoginRoutesDeps): Hono {
     return c.html(<LoginPage />);
   });
 
-  app.get("/qr", qrLoginRateLimit, async (c) => {
+  app.get("/qr", refuseHead, qrLoginRateLimit, async (c) => {
     const userId = c.req.query("userId");
     if (!userId) {
       return c.text("userId required", 400);
