@@ -5,7 +5,10 @@ import {
   DESTRUCTIVE_LOCAL,
   DESTRUCTIVE_PUBLIC,
   errorResult,
+  eventText,
+  formatMediaSuffix,
   formatPeer,
+  messageText,
   OUTBOUND_WRITE,
   READ_ONLY,
   READ_OPEN,
@@ -13,6 +16,14 @@ import {
   sanitize,
   textResult,
 } from "./helpers.js";
+
+/** End of a line of updates or quick replies. The mark of an event stands before the colon, out of reach of message text. */
+function updateText(m: { text: string; media?: Parameters<typeof formatMediaSuffix>[0] }): string {
+  const event = eventText(m.media);
+  return event === undefined
+    ? `: ${messageText(m.text, "      ")}${formatMediaSuffix(m.media)}`
+    : ` [service]: ${event}`;
+}
 
 export const MISC_TOOLS: ToolDefinition[] = [
   {
@@ -159,7 +170,7 @@ export const MISC_TOOLS: ToolDefinition[] = [
       if (d.fallback) lines.push(`fallback=${d.fallback.kind}: ${d.fallback.suggestedAction}`);
       for (const m of d.newMessages.slice(0, 50)) {
         lines.push(
-          `  [#${m.id}] ${formatPeer(m.peer)} ${m.fromId ? `from ${formatPeer(m.fromId)} ` : ""}date=${m.date}: ${m.text}`,
+          `  [#${m.id}] ${formatPeer(m.peer)} ${m.fromId ? `from ${formatPeer(m.fromId)} ` : ""}date=${m.date}${updateText(m)}`,
         );
       }
       if (d.newMessages.length > 50) lines.push(`  ... (${d.newMessages.length - 50} more)`);
@@ -195,7 +206,7 @@ export const MISC_TOOLS: ToolDefinition[] = [
       ];
       if (d.fallback) lines.push(`fallback=${d.fallback.kind}: ${d.fallback.suggestedAction}`);
       for (const m of d.newMessages.slice(0, 50)) {
-        lines.push(`  [#${m.id}] ${m.fromId ? `from ${formatPeer(m.fromId)} ` : ""}date=${m.date}: ${m.text}`);
+        lines.push(`  [#${m.id}] ${m.fromId ? `from ${formatPeer(m.fromId)} ` : ""}date=${m.date}${updateText(m)}`);
       }
       if (d.newMessages.length > 50) lines.push(`  ... (${d.newMessages.length - 50} more)`);
       return textResult(sanitize(lines.join("\n")));
@@ -283,10 +294,9 @@ export const MISC_TOOLS: ToolDefinition[] = [
       if (messages.length === 0) return textResult(`No messages in shortcut #${shortcutId}.`);
       const lines = [`shortcut=${shortcutId} count=${r.count ?? messages.length}`];
       for (const m of messages) {
-        const svc = m.isService ? " [service]" : "";
         const reply = m.replyToMsgId !== undefined ? ` reply→#${m.replyToMsgId}` : "";
         const from = m.fromId ? ` from ${formatPeer(m.fromId)}` : "";
-        lines.push(`  [#${m.id}] date=${m.date}${from}${reply}${svc}: ${m.text}`);
+        lines.push(`  [#${m.id}] date=${m.date}${from}${reply}${updateText(m)}`);
       }
       return textResult(sanitize(lines.join("\n")));
     },

@@ -28,7 +28,9 @@ import {
   formatMediaSuffix,
   formatReactions,
   MAX_INLINE_MEDIA,
+  messageText,
   OUTBOUND_WRITE,
+  oneLine,
   READ_ONLY,
   READ_OPEN,
   renderDialog,
@@ -136,10 +138,10 @@ export const READ_TOOLS: ToolDefinition[] = [
       const text = messages
         .map(
           (m) =>
-            `[#${m.id}] [${m.date}] [${m.chat.type === "channel" ? "C" : m.chat.type === "group" ? "G" : "P"} ${m.chat.name}${m.chat.username ? ` @${m.chat.username}` : ""}] ${m.sender}: ${m.text}${formatMediaSuffix(m.media)}${formatReactions(m.reactions)}`,
+            `[#${m.id}] [${m.date}] [${m.chat.type === "channel" ? "C" : m.chat.type === "group" ? "G" : "P"} ${oneLine(m.chat.name)}${m.chat.username ? ` @${m.chat.username}` : ""}] ${oneLine(m.sender)}: ${messageText(m.text)}${formatMediaSuffix(m.media)}${formatReactions(m.reactions)}`,
         )
         .join("\n\n");
-      const note = messageCapNote(limit, messages.length, nextSearchPage(messages, GLOBAL_REPEATS));
+      const note = messageCapNote(limit, messages.length, nextSearchPage(messages, maxDate, GLOBAL_REPEATS));
       return textResult(sanitize(text) + note || "No messages found");
     },
   },
@@ -158,7 +160,7 @@ export const READ_TOOLS: ToolDefinition[] = [
     handler: async ({ chatId, query, limit, minDate, maxDate }, { telegram }) => {
       const messages = await telegram.searchMessages(chatId, query, capMessageLimit(limit), minDate, maxDate);
       const text = messages.map(renderMessage).join("\n\n");
-      const note = messageCapNote(limit, messages.length, nextSearchPage(messages));
+      const note = messageCapNote(limit, messages.length, nextSearchPage(messages, maxDate));
       return textResult(sanitize(text) + note || "No messages found");
     },
   },
@@ -710,7 +712,9 @@ export const READ_TOOLS: ToolDefinition[] = [
     handler: async ({ chatId }, { telegram }) => {
       const messages = await telegram.getScheduledMessages(chatId);
       if (messages.length === 0) return textResult("No scheduled messages.");
-      const text = messages.map((m) => `[#${m.id}] [${m.date}] ${m.text}${formatMediaSuffix(m.media)}`).join("\n\n");
+      const text = messages
+        .map((m) => `[#${m.id}] [${m.date}] ${messageText(m.text)}${formatMediaSuffix(m.media)}`)
+        .join("\n\n");
       return textResult(sanitize(text));
     },
   },

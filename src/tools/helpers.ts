@@ -165,7 +165,10 @@ export function formatReactions(reactions?: { emoji: string; count: number; me: 
   return ` [${parts.join(" ")}]`;
 }
 
-/** What the core tells about a message's media; `title` and `options` of a poll are its question and answers. */
+/**
+ * What the core tells about a message's content besides text. `title` is the question of a poll, the name
+ * of a contact, what happened in a service message; `options` are poll answers or checklist items.
+ */
 type MessageMedia = { type: string; fileName?: string; title?: string; options?: string[] };
 
 export function renderMessage(m: {
@@ -176,28 +179,59 @@ export function renderMessage(m: {
   media?: MessageMedia;
   reactions?: { emoji: string; count: number; me: boolean }[];
 }): string {
-  return `[#${m.id}] [${m.date}] ${m.sender}: ${m.text}${formatMediaSuffix(m.media)}${formatReactions(m.reactions)}`;
+  // A service message is marked before the sender, where message text cannot reach.
+  const sender = nameBesideMark(m.sender);
+  const head = `[#${m.id}] [${m.date}]`;
+  const event = eventText(m.media);
+  if (event !== undefined) return `${head} [service] ${sender}: ${event}${formatReactions(m.reactions)}`;
+  return `${head} ${sender}: ${messageText(m.text)}${formatMediaSuffix(m.media)}${formatReactions(m.reactions)}`;
 }
 
 /**
- * Poll texts are written by others: one line, brackets cannot close the label, and quotes keep an
- * option that contains a separator from passing for two (votes go by position).
+ * Message text from another Telegram user: continuation lines are indented, so a message cannot start a
+ * line of its own that looks like the next `[#id] [date] sender:` entry. Lists whose entries are indented
+ * themselves pass a deeper `indent`.
  */
-const inLabel = (text: string) =>
-  JSON.stringify(sanitize(text.replace(/\s+/g, " ").replace(/\[/g, "(").replace(/\]/g, ")").trim()));
+export function messageText(text: string, indent = "  "): string {
+  return text.replace(/\r\n?|[\u0085\u2028\u2029]/g, "\n").replace(/\n/g, `\n${indent}`);
+}
+
+/** A name chosen by another user (sender, chat title): kept on one line. */
+export function oneLine(text: string): string {
+  return text.replace(/[\s\u0085]+/g, " ").trim();
+}
+
+/** A name that reads as the mark of an event loses its brackets, invisible characters or not. */
+function nameBesideMark(name: string): string {
+  const line = oneLine(name);
+  return /^\[\s*service\s*\]/i.test(line.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim())
+    ? line.replace(/\[/g, "(").replace(/\]/g, ")")
+    : line;
+}
+
+/** Written by others: one line, and brackets cannot close the label. */
+const oneLineLabel = (text: string) => oneLine(text).replace(/\[/g, "(").replace(/\]/g, ")");
+
+/** Quoted, so an option that contains a separator cannot pass for two (votes go by position). */
+const inLabel = (text: string) => JSON.stringify(sanitize(oneLineLabel(text)));
+
+/** What happened in a service message, undefined for an ordinary one. */
+export function eventText(media?: MessageMedia): string | undefined {
+  return media?.type === "service" ? oneLineLabel(media.title ?? "") : undefined;
+}
 
 /**
- * Media suffix of a message line, like " [photo]", " [document: a.pdf]" or ` [poll: "Question" | options: "A", "B"]`.
- * Link previews ("webpage", core 1.44.2+) stay hidden while the directory review freeze keeps the
- * read-messages / search-messages output format fixed; show them once the freeze ends.
+ * Content suffix of a message line, like " [photo]", " [document: a.pdf]" or
+ * ` [poll: "Question" | options: "A", "B"]`. Link previews ("webpage") are not shown.
  */
 export function formatMediaSuffix(media?: MessageMedia): string {
   if (!media || media.type === "webpage") return "";
-  if (media.type === "poll") {
-    const options = media.options?.length ? ` | options: ${media.options.map(inLabel).join(", ")}` : "";
-    return ` [poll: ${inLabel(media.title ?? "")}${options}]`;
+  if (media.options) {
+    const list = media.options.length ? ` | ${media.type === "checklist" ? "items" : "options"}: ` : "";
+    return ` [${media.type}: ${inLabel(media.title ?? "")}${list}${media.options.map(inLabel).join(", ")}]`;
   }
-  return ` [${media.type}${media.fileName ? `: ${media.fileName}` : ""}]`;
+  const name = oneLineLabel(media.fileName ?? media.title ?? "");
+  return ` [${media.type}${name ? `: ${name}` : ""}]`;
 }
 
 /** Reply of telegram-mark-as-read; forums also report how their topics were marked */
