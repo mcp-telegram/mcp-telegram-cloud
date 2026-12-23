@@ -89,7 +89,7 @@
     "heading": "FAQ",
     "subheading": "Pertanyaan umum tentang keamanan dan privasi",
     "safeQ": "Apakah aman menghubungkan Telegram saya?",
-    "safeA": "Ya. Akun Anda terhubung melalui kode QR, sama seperti saat Anda menautkan Telegram Desktop, sehingga Anda tetap memegang kendali. Alat baca saja langsung berfungsi. Alat tulis (mengirim balasan, memberi reaksi, mengedit pesan yang Anda kirim, menyimpan draf) tersedia agar AI dapat bertindak atas nama Anda saat Anda memintanya, dan klien AI meminta Anda mengonfirmasinya. Tindakan yang tidak dapat dibatalkan (menghapus pesan, memblokir atau mengeluarkan anggota, keluar dari grup) nonaktif secara default: Anda mengaktifkannya di <settings>pengaturan akun</settings> (masuk dengan memindai QR), tindakan ini dibatasi 20 per hari, dan setiap percobaan dicatat dalam <audit>log audit</audit>. Anda dapat mengakhiri sesi kapan saja melalui Telegram → Pengaturan → Perangkat.",
+    "safeA": "Ya. Akun Anda terhubung melalui kode QR, dengan cara yang sama seperti Anda menautkan Telegram Desktop, sehingga Anda tetap memegang kendali. Alat hanya-baca langsung dapat digunakan. Alat tulis (mengirim balasan, memberi reaksi, mengedit pesan yang Anda kirim, menyimpan draf) tersedia agar AI dapat bertindak atas nama Anda saat Anda memintanya, dan klien AI meminta Anda mengonfirmasinya. Tindakan yang tidak dapat dibatalkan (menghapus pesan, memblokir atau mengeluarkan anggota, keluar dari grup) nonaktif secara default: Anda mengaktifkannya di <settings>pengaturan akun</settings> Anda (masuk dengan memindai kode QR), tindakan tersebut dibatasi 20 per hari, dan setiap permintaan yang mencapai pemeriksaan itu, baik diizinkan maupun ditolak, dicatat dalam <audit>log audit</audit>. Anda dapat mengakhiri sesi kapan saja dari Telegram → Pengaturan → Perangkat.",
     "readQ": "Apakah Anda dapat membaca pesan saya di server?",
     "readAStart": "Kami tidak menyimpan pesan Anda. Setiap panggilan alat mengambil data langsung dari API Telegram dan mengembalikannya ke asisten AI. Kunci sesi Telegram Anda disimpan di server kami dalam bentuk terenkripsi agar konektor dapat terus berfungsi di antara permintaan, dan dihapus saat Anda memutuskan koneksi (lihat \"Apa yang terjadi saat saya memutuskan koneksi?\" di bawah). Detail penyimpanan dan panduan pengamanan tersedia di",
     "readALinkLabel": "SECURITY.md",
@@ -368,8 +368,8 @@
     "multiAccountStep3Title": "Beralih akun aktif",
     "multiAccountStep3Desc": "Panggil telegram-accounts-switch dengan identifier=label, @username, account_id, atau 'primary'. Pemanggilan tool telegram-* berikutnya akan langsung menggunakan akun tersebut. Tanpa reconnect.",
     "multiAccountStep4Title": "Lepaskan akun sekunder",
-    "multiAccountStep4Desc": "Panggil telegram-accounts-remove identifier=… pada akun sekunder. Akun Telegram itu sendiri TIDAK di-log out — hanya pengikatannya di sini yang dihapus. Akun primary tidak dapat dihapus dengan cara ini; gunakan alur Disconnect pada klien Anda untuk keluar sepenuhnya.",
-    "multiAccountSecurityNote": "Setiap koneksi OAuth terisolasi: akun-akun yang Anda pasang melalui Hermes tidak terlihat oleh Claude.ai atau ChatGPT, bahkan jika identitas Telegram-nya sama. Untuk menghubungkan akun yang berbeda ke klien MCP yang berbeda, daftarkan setiap klien secara terpisah dan gunakan telegram-accounts-add di dalam sesinya masing-masing."
+    "multiAccountStep4Desc": "Masuk ke pengaturan akun dengan akun utama Anda, aktifkan tindakan yang tidak dapat dibatalkan, lalu panggil telegram-accounts-remove identifier=… pada akun sekunder. Akun Telegram itu sendiri TIDAK dikeluarkan — hanya tautannya di sini yang dihapus. Akun utama tidak dapat dihapus dengan cara ini; gunakan alur Disconnect di klien Anda untuk keluar sepenuhnya.",
+    "multiAccountSecurityNote": "Akun yang ditautkan adalah milik akun Telegram utama Anda, bukan milik satu klien AI tertentu: daftar akun dan akun aktif digunakan bersama oleh semua klien yang terhubung dengan akun utama tersebut, sehingga beralih akun di satu klien juga mengalihkannya di klien lain."
   },
   "featureGuides": {
     "discover": {
@@ -398,7 +398,7 @@
       "step4Title": "Beralih antar akun",
       "step4Desc": "Katakan: \"Beralih ke akun primary saya\" atau \"Beralih ke akun 'work'.\" AI memanggil telegram-accounts-switch dan pemanggilan tool berikutnya akan menggunakan akun tersebut. Gunakan \"daftar akun Telegram saya\" untuk melihat apa saja yang terpasang.",
       "step5Title": "Lepaskan akun saat selesai",
-      "step5Desc": "Katakan: \"Hapus akun Telegram 'work'.\" AI memanggil telegram-accounts-remove. Hanya pengikatannya di sini yang dihapus — akun Telegram itu sendiri TIDAK di-log out. Akun primary Anda tidak dapat dihapus dengan cara ini; gunakan alur Disconnect pada klien AI Anda.",
+      "step5Desc": "Katakan: \"Hapus akun Telegram 'work'.\" AI memanggil telegram-accounts-remove. Hanya tautannya di sini yang dihapus — akun Telegram itu sendiri TIDAK dikeluarkan. Akun utama Anda tidak dapat dihapus dengan cara ini; gunakan alur Disconnect di klien AI Anda. Penghapusan akun tambahan dinonaktifkan secara default: pertama-tama masuk ke pengaturan akun dengan memindai kode QR menggunakan akun utama Anda (bukan akun yang akan dihapus), lalu aktifkan tindakan yang tidak dapat dibatalkan. Pengaturan ini berlaku untuk semua klien AI dan akun tertaut Anda.",
       "promptsHeading": "Coba prompt berikut",
       "prompt1": "Daftar akun Telegram saya dan beri tahu yang mana yang sedang aktif",
       "prompt2": "Tambahkan akun Telegram baru, beri label 'testing'",
@@ -424,7 +424,7 @@
       "step3Title": "Posting story baru",
       "step3Desc": "Unggah gambar atau video pendek terlebih dahulu (buka {uploadsUrl}, masuk dengan memindai QR, letakkan file, salin uploadId) atau berikan URL https:// yang dapat diambil oleh cloud. Lalu katakan: \"Posting cerita baru ke profil saya dari uploadId ini.\" AI memanggil telegram-send-story. Aturan privasi (semua orang / kontak / teman dekat) diteruskan secara eksplisit.",
       "step4Title": "Sematkan sorotan atau edit keterangan",
-      "step4Desc": "Katakan: \"Tambahkan cerita 12345 ke profil saya.\" AI memanggil telegram-toggle-story-pinned. Untuk menampilkannya di bagian paling atas profil Anda, katakan \"Sematkan cerita 12345 di bagian atas\": AI memanggil telegram-toggle-story-pinned-to-top (Telegram mengizinkan hingga 3 cerita di bagian atas). Untuk mengedit keterangan: \"Ubah keterangan cerita 12345 menjadi 'Keterangan baru'\", dan AI memanggil telegram-edit-story. Penggantian file media tidak didukung di cloud; sebagai gantinya, posting cerita baru.",
+      "step4Desc": "Katakan: \"Tambahkan cerita 12345 ke profil saya.\" AI memanggil telegram-toggle-story-pinned. Untuk menampilkannya di bagian paling atas profil Anda, katakan \"Sematkan cerita 12345 di bagian atas\": AI memanggil telegram-toggle-story-pinned-to-top (Telegram mengizinkan hingga 3 cerita di bagian atas). Untuk mengedit keterangan: \"Ubah keterangan cerita 12345 menjadi 'Keterangan baru'\", dan AI memanggil telegram-edit-story. Mengedit cerita memerlukan tindakan yang tidak dapat dibatalkan diaktifkan di pengaturan akun dari akun utama Anda. Penggantian file media tidak didukung di cloud; sebagai gantinya, posting cerita baru.",
       "promptsHeading": "Coba prompt berikut",
       "prompt1": "Tampilkan stories aktif dari kontak, lalu bacakan dengan suara keras",
       "prompt2": "Siapa yang menonton story terakhir saya? Kelompokkan penonton berdasarkan emoji reaksi.",
@@ -473,7 +473,7 @@
     "title": "Kebijakan Privasi",
     "metaDescription": "Kebijakan privasi untuk konektor MCP Telegram yang dihosting {brand}.",
     "lastUpdated": "Terakhir diperbarui: {date}",
-    "updatedDate": "21 Desember 2026",
+    "updatedDate": "23 Desember 2026",
     "overview": {
       "heading": "Ikhtisar",
       "body": "{brand} (<host>{hostLabel}</host>) adalah konektor terhosting yang memungkinkan asisten AI (Claude, ChatGPT) mengakses akun Telegram Anda melalui protokol MCP. Privasi Anda penting bagi kami. Kebijakan ini menjelaskan apa yang dapat dijangkau konektor, apa yang kami simpan, dan hak-hak Anda."
@@ -500,7 +500,7 @@
         },
         "4": {
           "term": "Tindakan yang Anda minta",
-          "desc": "Mengirim, mengedit, meneruskan, dan menghapus pesan, reaksi, serta administrasi obrolan. Setiap tindakan hanya dijalankan atas permintaan eksplisit Anda, dan tindakan yang tidak dapat dibatalkan tetap nonaktif sampai Anda mengaktifkannya."
+          "desc": "Mengirim, mengedit, meneruskan, dan menghapus pesan, reaksi, serta administrasi obrolan. Masing-masing hanya dijalankan atas permintaan eksplisit Anda, dan penghapusan pesan, pemblokiran anggota, keluar dari grup, serta tindakan lain yang tidak dapat dibatalkan tetap nonaktif sampai Anda mengaktifkannya."
         }
       }
     },
@@ -509,11 +509,11 @@
       "items": {
         "0": {
           "term": "Data sesi Telegram",
-          "desc": "Token sesi terenkripsi disimpan di server kami agar Anda tetap terhubung di antara permintaan. Token ini dihapus saat Anda memutuskan koneksi."
+          "desc": "Token sesi terenkripsi disimpan di server kami agar Anda tetap terhubung di antara permintaan. Bersama token tersebut, kami menyimpan ID pengguna Telegram numerik Anda dan pengidentifikasi akun yang dipilih saat Anda terhubung (nama pengguna Anda pada saat itu, atau ID numerik), sehingga akun tersebut tetap menjadi milik Anda jika nama pengguna berubah. Token ini dihapus saat Anda memutuskan koneksi. Untuk setiap akun tambahan yang Anda hubungkan, kami juga menyimpan token sesi terenkripsinya, nama pengguna Telegram-nya (atau ID pengguna numerik jika tidak memiliki nama pengguna), dan label yang Anda berikan."
         },
         "1": {
           "term": "Log penggunaan",
-          "desc": "Kami mencatat alat MCP mana yang dipanggil (mis. \"list-chats\", \"read-messages\"), waktunya, klien AI mana yang memanggilnya, dan ID pengguna Telegram Anda. Log penggunaan <em>tidak</em> memuat konten pesan. Log tersebut dihapus secara otomatis setelah 90 hari."
+          "desc": "Kami mencatat alat MCP mana yang dipanggil (misalnya \"list-chats\", \"read-messages\"), waktunya, klien AI mana yang memanggilnya, dan pengenal akun Anda. Pengenal ini adalah nama pengguna Telegram atau ID pengguna numerik yang disimpan saat Anda pertama kali menghubungkan akun utama Anda, sehingga dapat berbeda dari nama pengguna Anda saat ini. Log penggunaan <em>tidak</em> memuat isi pesan. Log tersebut dihapus secara otomatis setelah 90 hari."
         },
         "2": {
           "term": "Token OAuth",
@@ -521,7 +521,7 @@
         },
         "3": {
           "term": "Audit tindakan yang tidak dapat dibatalkan",
-          "desc": "Jika Anda mengaktifkan tindakan yang tidak dapat dibatalkan, setiap percobaan dicatat: nama alat, hasilnya, dan ringkasan singkat argumen hingga 200 karakter, yang dapat mencakup pengenal obrolan dan karakter pertama dari sebuah pesan. Catatan lengkap dapat Anda lihat di akun Anda, dan dihapus setelah 90 hari."
+          "desc": "Setiap permintaan yang mencapai pemeriksaan untuk tindakan yang tidak dapat dibatalkan akan dicatat, termasuk permintaan yang ditolak karena Anda belum mengaktifkan tindakan tersebut: nama alat, hasilnya, dan ringkasan singkat argumen hingga 200 karakter, yang dapat mencakup pengenal obrolan dan karakter-karakter pertama dari sebuah pesan. Halaman akun Anda menampilkan 100 entri terbaru, dan entri dihapus setelah 90 hari."
         },
         "4": {
           "term": "File yang Anda unggah untuk dikirim",
@@ -562,8 +562,8 @@
     "notCollect": {
       "heading": "Apa yang tidak pernah kami simpan",
       "items": {
-        "0": "Konten pesan, file media, atau riwayat obrolan — semuanya melewati server kami di dalam memori dan hilang begitu jawaban sampai ke klien AI Anda",
-        "1": "Daftar kontak dan nomor telepon — semuanya dikembalikan ke klien AI Anda saat Anda memintanya, dan tidak pernah ditulis ke basis data kami",
+        "0": "Isi pesan, file media, atau riwayat chat — semuanya melewati server kami di dalam memori dan hilang begitu jawaban sampai ke klien AI Anda (satu-satunya pengecualian adalah ringkasan singkat argumen dalam log audit tindakan yang tidak dapat dibatalkan, yang dapat memuat teks pendek secara utuh)",
+        "1": "Daftar kontak dan nomor telepon - data ini dikembalikan ke klien AI Anda saat Anda memintanya, dan tidak pernah ditulis ke basis data kami dari kontak Anda (nomor telepon yang diteruskan sebagai argumen ke tindakan yang tidak dapat dibatalkan dapat muncul dalam ringkasan auditnya)",
         "2": "Kata sandi atau kode 2FA Telegram"
       },
       "twoFactorNote": "Jika akun Anda menggunakan kata sandi cloud Telegram (2FA), kata sandi tersebut hanya digunakan <strong>untuk</strong> menyelesaikan proses masuk — kata sandi melewati server kami di memori selama pemeriksaan dan <strong>tidak pernah disimpan atau dicatat</strong>."
@@ -581,7 +581,7 @@
         },
         "1": {
           "term": "Log penggunaan",
-          "desc": "Nama alat, waktu, klien AI, dan ID pengguna Anda, disimpan untuk pembatasan laju dan statistik penggunaan. Dihapus secara otomatis setelah 90 hari."
+          "desc": "Nama alat, waktu, klien AI, dan pengenal akun Anda, disimpan untuk pembatasan laju permintaan dan statistik penggunaan. Dihapus secara otomatis setelah 90 hari."
         },
         "2": {
           "term": "Token OAuth",
@@ -642,7 +642,7 @@
     "metaDescription": "{brand} adalah klien tidak resmi untuk Telegram: setiap orang masuk ke akunnya sendiri melalui API publik Telegram. Apa yang ditambahkannya di atas API, dan bagaimana ia mematuhi aturan Telegram untuk aplikasi pihak ketiga.",
     "title": "Cara {brand} mengakses Telegram",
     "lastUpdated": "Terakhir diperbarui: {date}",
-    "updatedDate": "10 Desember 2026",
+    "updatedDate": "23 Desember 2026",
     "intro": "{brand} adalah klien tidak resmi untuk Telegram. Ini bukan bot dan tidak melakukan scraping terhadap Telegram: setiap orang masuk ke akun Telegram miliknya sendiri, dan asisten yang ia hubungkan hanya bekerja dengan akun tersebut. Halaman ini menjelaskan cara kerja akses tersebut, apa yang ditambahkan {brand} di atas API Telegram, dan bagaimana {brand} mematuhi aturan Telegram untuk aplikasi pihak ketiga.",
     "access": {
       "heading": "Cara kerja akses",
@@ -674,7 +674,7 @@
         },
         "1": {
           "term": "Tindakan yang tidak dapat dibatalkan nonaktif secara default",
-          "desc": "Menghapus pesan, keluar dari grup, memblokir anggota, dan tindakan serupa tetap nonaktif hingga Anda mengaktifkannya di <settings>pengaturan akun</settings> Anda (masuk dengan memindai QR). Bahkan setelah diaktifkan, tindakan tersebut dibatasi 20 per hari, dan setiap percobaan dicatat dalam <audit>log</audit> yang dapat Anda baca."
+          "desc": "Menghapus pesan, keluar dari grup, memblokir anggota, dan tindakan serupa tetap nonaktif sampai Anda mengaktifkannya di <settings>pengaturan akun</settings> Anda (masuk dengan memindai kode QR). Setelah diaktifkan pun, tindakan tersebut dibatasi 20 per hari, dan setiap permintaan yang mencapai pemeriksaan itu, baik diizinkan maupun ditolak, dicatat dalam <audit>log</audit> yang dapat Anda baca."
         },
         "2": {
           "term": "Konfirmasi sebelum mengirim",
@@ -700,7 +700,7 @@
       "items": {
         "0": {
           "term": "Tindakan hanya dengan sepengetahuan Anda",
-          "desc": "Telegram melarang klien bertindak atas nama pengguna tanpa sepengetahuan dan persetujuan pengguna tersebut. {brand} hanya bertindak berdasarkan permintaan dari asisten yang Anda hubungkan, alat yang mengubah sesuatu diberi label demikian, dan alat yang tindakannya tidak dapat dibatalkan memerlukan persetujuan aktif dari Anda."
+          "desc": "Telegram melarang klien bertindak atas nama pengguna tanpa sepengetahuan dan persetujuan pengguna. {brand} hanya bertindak atas permintaan dari asisten yang Anda hubungkan, alat yang mengubah sesuatu diberi label yang menyatakan hal itu, dan penghapusan pesan, pemblokiran anggota, keluar dari grup, serta tindakan serupa tetap nonaktif sampai Anda mengaktifkannya."
         },
         "1": {
           "term": "Tanpa pelatihan AI",

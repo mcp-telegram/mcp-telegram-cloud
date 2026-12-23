@@ -89,7 +89,7 @@
     "heading": "Preguntas frecuentes",
     "subheading": "Preguntas habituales sobre seguridad y privacidad",
     "safeQ": "¿Es seguro conectar mi Telegram?",
-    "safeA": "Sí. Su cuenta se conecta mediante un código QR, igual que al vincular Telegram Desktop, de modo que usted mantiene el control. Las herramientas de solo lectura funcionan desde el primer momento. Las herramientas de escritura (enviar una respuesta, reaccionar, editar un mensaje que haya enviado, guardar un borrador) están disponibles para que la IA actúe en su nombre cuando usted se lo pida, y los clientes de IA le piden confirmarlas. Las acciones irreversibles (eliminar mensajes, bloquear o expulsar miembros, salir de grupos) están desactivadas por defecto: las activa en los <settings>ajustes de su cuenta</settings> (inicie sesión escaneando un QR), están limitadas a 20 al día y cada intento queda en un <audit>registro de auditoría</audit>. Puede cerrar la sesión en cualquier momento desde Telegram → Ajustes → Dispositivos.",
+    "safeA": "Sí. Tu cuenta se conecta mediante un código QR, igual que cuando vinculas Telegram Desktop, por lo que mantienes el control. Las herramientas de solo lectura funcionan desde el primer momento. Las herramientas de escritura (enviar una respuesta, reaccionar, editar un mensaje que enviaste, guardar un borrador) están disponibles para que la IA pueda actuar en tu nombre cuando se lo pidas, y los clientes de IA te piden que las confirmes. Las acciones irreversibles (eliminar mensajes, bloquear o expulsar a miembros, salir de grupos) están desactivadas de forma predeterminada: las activas tú en los <settings>ajustes de tu cuenta</settings> (inicia sesión escaneando un código QR), están limitadas a 20 al día y cada solicitud que llega a esa comprobación, permitida o rechazada, queda anotada en un <audit>registro de auditoría</audit>. Puedes cerrar la sesión en cualquier momento desde Telegram → Ajustes → Dispositivos.",
     "readQ": "¿Pueden leer mis mensajes en el servidor?",
     "readAStart": "No almacenamos sus mensajes. Cada llamada a una herramienta obtiene los datos directamente de la API de Telegram y los devuelve al asistente de IA. La clave de su sesión de Telegram se guarda cifrada en nuestro servidor para que el conector pueda seguir funcionando entre solicitudes, y se elimina cuando usted se desconecta (vea «¿Qué ocurre cuando me desconecto?» más abajo). Los detalles del almacenamiento y las recomendaciones de seguridad están en nuestra",
     "readALinkLabel": "SECURITY.md",
@@ -368,8 +368,8 @@
     "multiAccountStep3Title": "Cambie la cuenta activa",
     "multiAccountStep3Desc": "Llame a telegram-accounts-switch con identifier=label, @username, account_id o 'primary'. La siguiente llamada a una herramienta telegram-* usará esa cuenta de inmediato. Sin reconexión.",
     "multiAccountStep4Title": "Desvincule una secundaria",
-    "multiAccountStep4Desc": "Llame a telegram-accounts-remove identifier=… sobre una secundaria. La cuenta de Telegram en sí NO se cierra — solo se elimina el vínculo aquí. La primary no puede eliminarse de esta forma; use el flujo Disconnect de su cliente para cerrar la sesión por completo.",
-    "multiAccountSecurityNote": "Cada conexión OAuth está aislada: las cuentas que vincule mediante Hermes son invisibles para Claude.ai o ChatGPT, incluso si se trata de la misma identidad de Telegram. Para conectar cuentas distintas a distintos clientes MCP, registre cada cliente por separado y use telegram-accounts-add dentro de su propia sesión."
+    "multiAccountStep4Desc": "Inicia sesión en los ajustes de la cuenta con tu cuenta principal, activa las acciones irreversibles y luego llama a telegram-accounts-remove identifier=… en una cuenta secundaria. La sesión de la cuenta de Telegram en sí NO se cierra: solo se elimina la vinculación aquí. La cuenta principal no se puede eliminar de esta forma; usa la opción de desconexión (Disconnect) de tu cliente para cerrar sesión por completo.",
+    "multiAccountSecurityNote": "Las cuentas vinculadas pertenecen a tu cuenta principal de Telegram, no a un único cliente de IA: la lista y la cuenta activa son compartidas por todos los clientes conectados con ella, por lo que cambiar de cuenta en un cliente también la cambia en los demás."
   },
   "featureGuides": {
     "discover": {
@@ -398,7 +398,7 @@
       "step4Title": "Cambie entre cuentas",
       "step4Desc": "Diga: «Cambia a mi cuenta primary» o «Cambia a la cuenta 'work'». La IA llama a telegram-accounts-switch y la siguiente llamada de herramienta usará esa cuenta. Use «lista mis cuentas de Telegram» para ver qué está vinculado.",
       "step5Title": "Desvincule una cuenta cuando termine",
-      "step5Desc": "Diga: «Elimina la cuenta de Telegram 'work'». La IA llama a telegram-accounts-remove. Solo se elimina el vínculo aquí — la cuenta de Telegram en sí NO se cierra. Su cuenta primary no puede eliminarse así; use el flujo Disconnect en su cliente de IA.",
+      "step5Desc": "Di: «Elimina la cuenta de Telegram 'work'». La IA llama a telegram-accounts-remove. Solo se elimina la vinculación aquí: la sesión de la cuenta de Telegram en sí NO se cierra. Tu cuenta principal no se puede eliminar de esta forma; usa la opción de desconexión (Disconnect) de tu cliente de IA. La eliminación de una cuenta adicional está desactivada de forma predeterminada: primero inicia sesión en los ajustes de la cuenta escaneando el código QR con tu cuenta principal (no con la que vas a eliminar) y activa las acciones irreversibles. El ajuste se aplica a todos tus clientes de IA y cuentas vinculadas.",
       "promptsHeading": "Pruebe estos prompts",
       "prompt1": "Lista mis cuentas de Telegram y dime cuál está activa",
       "prompt2": "Añade una nueva cuenta de Telegram, etiquétala como 'testing'",
@@ -424,7 +424,7 @@
       "step3Title": "Publique una nueva historia",
       "step3Desc": "Primero suba una imagen o un vídeo corto (abra {uploadsUrl}, inicie sesión escaneando un QR, suelte el archivo y copie el uploadId) o pase una URL https:// que la nube pueda descargar. Después diga: «Publica una nueva historia en mi perfil con este uploadId». La IA llama a telegram-send-story. Las reglas de privacidad (todos / contactos / amigos cercanos) se pasan de forma explícita.",
       "step4Title": "Fije destacados o edite leyendas",
-      "step4Desc": "Diga: «Añade la historia 12345 a mi perfil». La IA llama a telegram-toggle-story-pinned. Para mostrarla en la parte superior de su perfil, diga «Fija la historia 12345 arriba»: la IA llama a telegram-toggle-story-pinned-to-top (Telegram permite hasta 3 historias arriba). Para editar una leyenda: «Cambia la leyenda de la historia 12345 a 'Nueva leyenda'», y la IA llama a telegram-edit-story. Reemplazar el archivo multimedia no es posible en la nube; publique una historia nueva en su lugar.",
+      "step4Desc": "Di: «Añade la historia 12345 a mi perfil». La IA llama a telegram-toggle-story-pinned. Para mostrarla en la parte superior de tu perfil, di «Fija la historia 12345 arriba del todo»: la IA llama a telegram-toggle-story-pinned-to-top (Telegram permite hasta 3 historias en la parte superior). Para editar el texto: «Cambia el texto de la historia 12345 a 'Nuevo texto'», y la IA llama a telegram-edit-story. Para editar una historia, las acciones irreversibles deben estar activadas en los ajustes de la cuenta de tu cuenta principal. La sustitución del archivo multimedia no está disponible en la nube; publica una historia nueva en su lugar.",
       "promptsHeading": "Pruebe estos prompts",
       "prompt1": "Muéstrame las historias activas de los contactos y léelas en voz alta",
       "prompt2": "¿Quién vio mi última historia? Agrupa los espectadores por emoji de reacción.",
@@ -473,7 +473,7 @@
     "title": "Política de privacidad",
     "metaDescription": "Política de privacidad del conector MCP de Telegram alojado de {brand}.",
     "lastUpdated": "Última actualización: {date}",
-    "updatedDate": "21 de diciembre de 2026",
+    "updatedDate": "23 de diciembre de 2026",
     "overview": {
       "heading": "Resumen",
       "body": "{brand} (<host>{hostLabel}</host>) es un conector alojado que permite a los asistentes de IA (Claude, ChatGPT) acceder a tu cuenta de Telegram mediante el protocolo MCP. Tu privacidad es importante para nosotros. Esta política explica a qué puede acceder el conector, qué almacenamos y cuáles son tus derechos."
@@ -500,7 +500,7 @@
         },
         "4": {
           "term": "Acciones que solicitas",
-          "desc": "Enviar, editar, reenviar y eliminar mensajes, reacciones y administración de chats. Cada una se ejecuta únicamente a petición explícita tuya, y las acciones irreversibles permanecen desactivadas hasta que las actives."
+          "desc": "Enviar, editar, reenviar y eliminar mensajes, reacciones y administración de chats. Cada una se ejecuta únicamente a petición explícita tuya, y eliminar mensajes, bloquear a miembros, abandonar grupos y otras acciones irreversibles permanecen desactivadas hasta que las actives."
         }
       }
     },
@@ -509,11 +509,11 @@
       "items": {
         "0": {
           "term": "Datos de sesión de Telegram",
-          "desc": "Un token de sesión cifrado se almacena en nuestro servidor para que permanezcas conectado entre solicitudes. Se elimina cuando te desconectas."
+          "desc": "En nuestro servidor se almacena un token de sesión cifrado para que sigas conectado entre solicitudes. Junto con él almacenamos tu ID numérico de usuario de Telegram y el identificador de cuenta elegido al conectarte (tu nombre de usuario en ese momento o el ID numérico), para que la cuenta siga siendo tuya si cambia el nombre de usuario. Se elimina cuando te desconectas. Por cada cuenta adicional que conectes, también almacenamos su token de sesión cifrado, su nombre de usuario de Telegram (o el ID numérico de usuario si no tiene) y la etiqueta que le asignes."
         },
         "1": {
           "term": "Registros de uso",
-          "desc": "Registramos qué herramienta MCP se invocó (p. ej., \"list-chats\", \"read-messages\"), la hora, qué cliente de IA la invocó y tu ID de usuario de Telegram. Los registros de uso <em>no</em> contienen contenido de mensajes. Se eliminan automáticamente al cabo de 90 días."
+          "desc": "Registramos qué herramienta MCP se invocó (p. ej., \"list-chats\", \"read-messages\"), la hora, qué cliente de IA la invocó y el identificador de tu cuenta. Este es el nombre de usuario de Telegram o el ID numérico de usuario que se guardó cuando conectaste tu cuenta principal por primera vez, por lo que puede diferir de tu nombre de usuario actual. Los registros de uso <em>no</em> incluyen contenido de mensajes. Se eliminan automáticamente al cabo de 90 días."
         },
         "2": {
           "term": "Tokens de OAuth",
@@ -521,7 +521,7 @@
         },
         "3": {
           "term": "Auditoría de acciones irreversibles",
-          "desc": "Si activas las acciones irreversibles, se registra cada intento: el nombre de la herramienta, el resultado y un breve resumen de los argumentos de hasta 200 caracteres, que puede incluir un identificador de chat y los primeros caracteres de un mensaje. El registro completo es visible para ti en tu cuenta y se elimina al cabo de 90 días."
+          "desc": "Se registra cada solicitud que llega a la comprobación de acciones irreversibles, incluidas las rechazadas porque no has activado estas acciones: el nombre de la herramienta, el resultado y un breve resumen de los argumentos de hasta 200 caracteres, que puede incluir un identificador de chat y los primeros caracteres de un mensaje. La página de tu cuenta muestra las 100 entradas más recientes, y las entradas se eliminan al cabo de 90 días."
         },
         "4": {
           "term": "Archivos que subes para enviar",
@@ -562,8 +562,8 @@
     "notCollect": {
       "heading": "Lo que nunca almacenamos",
       "items": {
-        "0": "Contenido de mensajes, archivos multimedia o historial de chats: pasan por nuestro servidor en memoria y desaparecen en cuanto la respuesta llega a tu cliente de IA",
-        "1": "Listas de contactos y números de teléfono: se devuelven a tu cliente de IA cuando los solicitas y nunca se escriben en nuestra base de datos",
+        "0": "Contenido de los mensajes, archivos multimedia o historial de chats: pasan por nuestro servidor en memoria y desaparecen en cuanto la respuesta llega a tu cliente de IA (la única excepción es el breve resumen de argumentos en el registro de auditoría de acciones irreversibles, que puede incluir un texto corto completo)",
+        "1": "Listas de contactos y números de teléfono: se devuelven a tu cliente de IA cuando los solicitas y nunca se escriben en nuestra base de datos a partir de tus contactos (un número de teléfono pasado como argumento a una acción irreversible puede aparecer en su resumen de auditoría)",
         "2": "Contraseñas o códigos de 2FA de Telegram"
       },
       "twoFactorNote": "Si tu cuenta usa una contraseña en la nube de Telegram (2FA), esa contraseña se utiliza <strong>únicamente</strong> para completar el inicio de sesión — pasa por nuestro servidor en memoria durante la verificación y <strong>nunca se almacena ni se registra</strong>."
@@ -581,7 +581,7 @@
         },
         "1": {
           "term": "Registros de uso",
-          "desc": "Nombre de la herramienta, hora, cliente de IA y tu ID de usuario, conservados para la limitación de frecuencia y las estadísticas de uso. Se eliminan automáticamente al cabo de 90 días."
+          "desc": "Nombre de la herramienta, hora, cliente de IA y el identificador de tu cuenta, conservados para la limitación de frecuencia y las estadísticas de uso. Se eliminan automáticamente al cabo de 90 días."
         },
         "2": {
           "term": "Tokens OAuth",
@@ -642,7 +642,7 @@
     "metaDescription": "{brand} es un cliente no oficial de Telegram: cada persona inicia sesión en su propia cuenta a través de la API pública de Telegram. Qué añade {brand} a la API y cómo cumple las normas de Telegram para aplicaciones de terceros.",
     "title": "Cómo accede {brand} a Telegram",
     "lastUpdated": "Última actualización: {date}",
-    "updatedDate": "10 de diciembre de 2026",
+    "updatedDate": "23 de diciembre de 2026",
     "intro": "{brand} es un cliente no oficial de Telegram. No es un bot y no extrae datos de Telegram mediante scraping: cada persona inicia sesión en su propia cuenta de Telegram, y el asistente que conecta trabaja únicamente con esa cuenta. Esta página explica cómo funciona el acceso, qué añade {brand} a la API de Telegram y cómo cumple las normas de Telegram para aplicaciones de terceros.",
     "access": {
       "heading": "Cómo funciona el acceso",
@@ -674,7 +674,7 @@
         },
         "1": {
           "term": "Acciones irreversibles desactivadas por defecto",
-          "desc": "Eliminar mensajes, salir de grupos, bloquear miembros y acciones similares permanecen desactivadas hasta que las actives en los <settings>ajustes de tu cuenta</settings> (inicia sesión escaneando un QR). Aun así, están limitadas a 20 al día, y cada intento se anota en un <audit>registro</audit> que puedes consultar."
+          "desc": "Eliminar mensajes, salir de grupos, bloquear a miembros y otras acciones similares permanecen desactivadas hasta que las actives en los <settings>ajustes de tu cuenta</settings> (inicia sesión escaneando un código QR). Incluso entonces están limitadas a 20 al día, y cada solicitud que llega a esa comprobación, permitida o rechazada, queda anotada en un <audit>registro</audit> que puedes consultar."
         },
         "2": {
           "term": "Confirmación antes de enviar",
@@ -700,7 +700,7 @@
       "items": {
         "0": {
           "term": "Acciones solo con tu conocimiento",
-          "desc": "Telegram prohíbe que los clientes actúen en nombre de un usuario sin su conocimiento y consentimiento. {brand} actúa únicamente ante solicitudes del asistente que conectaste, las herramientas que modifican algo están etiquetadas como tales y las irreversibles requieren que las actives expresamente."
+          "desc": "Telegram prohíbe que los clientes actúen en nombre de un usuario sin su conocimiento y consentimiento. {brand} actúa únicamente ante solicitudes del asistente que conectaste, las herramientas que modifican algo están etiquetadas como tales, y eliminar mensajes, bloquear a miembros, abandonar grupos y otras acciones similares permanecen desactivadas hasta que las actives."
         },
         "1": {
           "term": "Sin entrenamiento de IA",

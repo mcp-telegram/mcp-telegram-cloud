@@ -89,7 +89,7 @@
     "heading": "FAQ",
     "subheading": "Häufige Fragen zu Sicherheit und Datenschutz",
     "safeQ": "Ist es sicher, mein Telegram zu verbinden?",
-    "safeA": "Ja. Ihr Konto wird per QR-Code verbunden, so wie Sie Telegram Desktop verbinden, Sie behalten also die Kontrolle. Tools zum Lesen funktionieren sofort. Tools zum Schreiben (eine Antwort senden, reagieren, eine von Ihnen gesendete Nachricht bearbeiten, einen Entwurf speichern) stehen zur Verfügung, damit die KI auf Ihre Anfrage in Ihrem Namen handeln kann, und KI-Clients bitten Sie, diese zu bestätigen. Unumkehrbare Aktionen (Löschen von Nachrichten, Sperren oder Entfernen von Mitgliedern, Verlassen von Gruppen) sind standardmäßig deaktiviert: Sie aktivieren sie in Ihren <settings>Kontoeinstellungen</settings> (Anmeldung per QR-Scan), sie sind auf 20 pro Tag begrenzt, und jeder Versuch wird in einem <audit>Audit-Protokoll</audit> erfasst. Sie können die Sitzung jederzeit unter Telegram → Einstellungen → Geräte beenden.",
+    "safeA": "Ja. Ihr Konto wird per QR-Code verbunden, so wie Sie Telegram Desktop verbinden, Sie behalten also die Kontrolle. Tools zum Lesen funktionieren sofort. Tools zum Schreiben (eine Antwort senden, reagieren, eine von Ihnen gesendete Nachricht bearbeiten, einen Entwurf speichern) stehen zur Verfügung, damit die KI auf Ihre Anfrage in Ihrem Namen handeln kann, und KI-Clients bitten Sie, diese zu bestätigen. Unumkehrbare Aktionen (Löschen von Nachrichten, Sperren oder Entfernen von Mitgliedern, Verlassen von Gruppen) sind standardmäßig deaktiviert: Sie aktivieren sie in Ihren <settings>Kontoeinstellungen</settings> (Anmeldung per QR-Scan), sie sind auf 20 pro Tag begrenzt, und jede Anfrage, die diese Prüfung erreicht, ob zugelassen oder abgelehnt, wird in einem <audit>Audit-Protokoll</audit> erfasst. Sie können die Sitzung jederzeit unter Telegram → Einstellungen → Geräte beenden.",
     "readQ": "Können Sie meine Nachrichten auf dem Server lesen?",
     "readAStart": "Wir speichern Ihre Nachrichten nicht. Jeder Tool-Aufruf ruft die Daten direkt über die Telegram-API ab und gibt sie an den KI-Assistenten zurück. Ihr Telegram-Sitzungsschlüssel wird verschlüsselt auf unserem Server gespeichert, damit der Connector zwischen Anfragen weiterarbeiten kann, und gelöscht, wenn Sie die Verbindung trennen (siehe „Was passiert, wenn ich die Verbindung trenne?“ unten). Details zur Speicherung und Hinweise zur Absicherung finden Sie unter",
     "readALinkLabel": "SECURITY.md",
@@ -368,8 +368,8 @@
     "multiAccountStep3Title": "Aktives Konto wechseln",
     "multiAccountStep3Desc": "Rufen Sie telegram-accounts-switch mit identifier=label, @username, account_id oder 'primary' auf. Der nächste telegram-*-Tool-Aufruf verwendet dieses Konto sofort. Kein Reconnect.",
     "multiAccountStep4Title": "Sekundärkonto trennen",
-    "multiAccountStep4Desc": "Rufen Sie telegram-accounts-remove identifier=… auf einem Sekundärkonto auf. Das Telegram-Konto selbst wird NICHT abgemeldet — nur die Bindung hier wird entfernt. Das primary-Konto kann auf diesem Weg nicht entfernt werden; nutzen Sie den Disconnect-Flow Ihres Clients, um sich vollständig abzumelden.",
-    "multiAccountSecurityNote": "Jede OAuth-Verbindung ist isoliert: Konten, die Sie über Hermes anbinden, sind für Claude.ai oder ChatGPT unsichtbar — selbst wenn es dieselbe Telegram-Identität ist. Um unterschiedliche Konten an unterschiedliche MCP-Clients anzubinden, registrieren Sie jeden Client separat und nutzen Sie telegram-accounts-add innerhalb seiner eigenen Sitzung."
+    "multiAccountStep4Desc": "Melden Sie sich mit Ihrem primären Konto in den Kontoeinstellungen an, aktivieren Sie unumkehrbare Aktionen und rufen Sie dann telegram-accounts-remove identifier=… für ein Sekundärkonto auf. Das Telegram-Konto selbst wird NICHT abgemeldet, nur die Bindung hier wird entfernt. Das primäre Konto kann auf diesem Weg nicht entfernt werden; nutzen Sie den Disconnect-Flow Ihres Clients, um sich vollständig abzumelden.",
+    "multiAccountSecurityNote": "Hinzugefügte Konten gehören zu Ihrem primären Telegram-Konto, nicht zu einem einzelnen KI-Client: Die Liste und das aktive Konto werden von allen Clients gemeinsam genutzt, die mit diesem Konto verbunden sind. Ein Wechsel in einem Client gilt daher auch in den anderen."
   },
   "featureGuides": {
     "discover": {
@@ -398,7 +398,7 @@
       "step4Title": "Zwischen Konten umschalten",
       "step4Desc": "Sagen Sie: „Wechsle zu meinem primary-Konto\" oder „Wechsle zum 'work'-Konto.\" Die KI ruft telegram-accounts-switch auf und der nächste Tool-Aufruf nutzt dieses Konto. Mit „liste meine Telegram-Konten auf\" sehen Sie, was angebunden ist.",
       "step5Title": "Konto wieder trennen",
-      "step5Desc": "Sagen Sie: „Entferne das 'work'-Telegram-Konto.\" Die KI ruft telegram-accounts-remove auf. Es wird nur die Bindung hier entfernt — das Telegram-Konto selbst wird NICHT abgemeldet. Ihr primary-Konto kann auf diesem Weg nicht entfernt werden; nutzen Sie dafür den Disconnect-Flow in Ihrem KI-Client.",
+      "step5Desc": "Sagen Sie: „Entferne das Telegram-Konto ‚work‘.“ Die KI ruft telegram-accounts-remove auf. Es wird nur die Bindung hier entfernt, das Telegram-Konto selbst wird NICHT abgemeldet. Ihr primäres Konto kann auf diesem Weg nicht entfernt werden; nutzen Sie dafür den Disconnect-Flow in Ihrem KI-Client. Das Entfernen eines zusätzlichen Kontos ist standardmäßig deaktiviert: Melden Sie sich zuerst in den Kontoeinstellungen an, indem Sie den QR-Code mit Ihrem primären Konto scannen (nicht mit dem Konto, das Sie entfernen), und aktivieren Sie unumkehrbare Aktionen. Die Einstellung gilt für alle Ihre KI-Clients und angebundenen Konten.",
       "promptsHeading": "Probieren Sie diese Prompts",
       "prompt1": "Liste meine Telegram-Konten auf und sage mir, welches gerade aktiv ist",
       "prompt2": "Füge ein neues Telegram-Konto hinzu, beschrifte es mit 'testing'",
@@ -424,7 +424,7 @@
       "step3Title": "Eine neue Story posten",
       "step3Desc": "Laden Sie zuerst ein Bild oder ein kurzes Video hoch (öffnen Sie {uploadsUrl}, melden Sie sich per QR-Scan an, ziehen Sie die Datei hinein, kopieren Sie die uploadId) oder übergeben Sie eine https://-URL, die die Cloud abrufen kann. Sagen Sie dann: „Veröffentliche eine neue Story in meinem Profil aus dieser uploadId.“ Die KI ruft telegram-send-story auf. Die Datenschutzregeln (alle / Kontakte / enge Freunde) werden ausdrücklich übergeben.",
       "step4Title": "Highlights anpinnen oder Captions bearbeiten",
-      "step4Desc": "Sagen Sie: „Füge Story 12345 zu meinem Profil hinzu.“ Die KI ruft telegram-toggle-story-pinned auf. Um sie ganz oben in Ihrem Profil anzuzeigen, sagen Sie „Pinne Story 12345 nach oben“: Die KI ruft telegram-toggle-story-pinned-to-top auf (Telegram erlaubt bis zu 3 Stories oben). Um eine Beschriftung zu bearbeiten: „Ändere die Beschriftung von Story 12345 in ‚Neue Beschriftung‘“, und die KI ruft telegram-edit-story auf. Das Ersetzen der Mediendatei wird in der Cloud nicht unterstützt; veröffentlichen Sie stattdessen eine neue Story.",
+      "step4Desc": "Sagen Sie: „Füge Story 12345 zu meinem Profil hinzu.“ Die KI ruft telegram-toggle-story-pinned auf. Um sie ganz oben in Ihrem Profil anzuzeigen, sagen Sie „Pinne Story 12345 nach oben“: Die KI ruft telegram-toggle-story-pinned-to-top auf (Telegram erlaubt bis zu 3 Stories oben). Um eine Beschriftung zu bearbeiten: „Ändere die Beschriftung von Story 12345 in ‚Neue Beschriftung‘“, und die KI ruft telegram-edit-story auf. Zum Bearbeiten einer Story müssen unumkehrbare Aktionen in den Kontoeinstellungen Ihres primären Kontos aktiviert sein. Das Ersetzen der Mediendatei wird in der Cloud nicht unterstützt; veröffentlichen Sie stattdessen eine neue Story.",
       "promptsHeading": "Probieren Sie diese Prompts",
       "prompt1": "Zeige mir aktive Stories von Kontakten und lies sie vor",
       "prompt2": "Wer hat meine letzte Story angesehen? Gruppiere die Zuschauer nach Reaktions-Emoji.",
@@ -473,7 +473,7 @@
     "title": "Datenschutzerklärung",
     "metaDescription": "Datenschutzerklärung für den gehosteten Telegram-MCP-Connector von {brand}.",
     "lastUpdated": "Zuletzt aktualisiert: {date}",
-    "updatedDate": "21. Dezember 2026",
+    "updatedDate": "23. Dezember 2026",
     "overview": {
       "heading": "Überblick",
       "body": "{brand} (<host>{hostLabel}</host>) ist ein gehosteter Connector, der KI-Assistenten (Claude, ChatGPT) über das MCP-Protokoll Zugriff auf Ihr Telegram-Konto ermöglicht. Ihre Privatsphäre ist uns wichtig. Diese Richtlinie erläutert, worauf der Connector zugreifen kann, was wir speichern und welche Rechte Sie haben."
@@ -500,7 +500,7 @@
         },
         "4": {
           "term": "Aktionen, die Sie anfordern",
-          "desc": "Senden, Bearbeiten, Weiterleiten und Löschen von Nachrichten, Reaktionen sowie Chat-Verwaltung. Jede dieser Aktionen wird nur auf Ihre ausdrückliche Anfrage ausgeführt, und unumkehrbare Aktionen bleiben deaktiviert, bis Sie sie aktivieren."
+          "desc": "Senden, Bearbeiten, Weiterleiten und Löschen von Nachrichten, Reaktionen sowie Chat-Verwaltung. Jede dieser Aktionen wird nur auf Ihre ausdrückliche Anfrage ausgeführt, und das Löschen von Nachrichten, das Sperren von Mitgliedern, das Verlassen von Gruppen und andere unumkehrbare Aktionen bleiben deaktiviert, bis Sie sie aktivieren."
         }
       }
     },
@@ -509,11 +509,11 @@
       "items": {
         "0": {
           "term": "Telegram-Sitzungsdaten",
-          "desc": "Ein verschlüsseltes Sitzungstoken wird auf unserem Server gespeichert, damit Sie zwischen Anfragen verbunden bleiben. Es wird gelöscht, wenn Sie die Verbindung trennen."
+          "desc": "Ein verschlüsseltes Sitzungstoken wird auf unserem Server gespeichert, damit Sie zwischen Anfragen verbunden bleiben. Zusammen damit speichern wir Ihre numerische Telegram-Benutzer-ID und die beim Verbinden festgelegte Kontokennung (Ihr damaliger Benutzername oder die numerische ID), damit das Konto auch bei einer Änderung des Benutzernamens Ihnen zugeordnet bleibt. Es wird gelöscht, wenn Sie die Verbindung trennen. Für jedes weitere Konto, das Sie verbinden, speichern wir außerdem dessen verschlüsseltes Sitzungstoken, dessen Telegram-Benutzernamen (oder die numerische Benutzer-ID, falls kein Benutzername vorhanden ist) und die Bezeichnung, die Sie ihm geben."
         },
         "1": {
           "term": "Nutzungsprotokolle",
-          "desc": "Wir protokollieren, welches MCP-Tool aufgerufen wurde (z. B. „list-chats“, „read-messages“), den Zeitpunkt, welcher KI-Client es aufgerufen hat, und Ihre Telegram-Benutzer-ID. Nutzungsprotokolle enthalten <em>keine</em> Nachrichteninhalte. Sie werden nach 90 Tagen automatisch gelöscht."
+          "desc": "Wir protokollieren, welches MCP-Tool aufgerufen wurde (z. B. „list-chats“, „read-messages“), den Zeitpunkt, welcher KI-Client es aufgerufen hat, und Ihre Kontokennung. Dabei handelt es sich um den Telegram-Benutzernamen oder die numerische Benutzer-ID, die bei der ersten Verbindung Ihres Hauptkontos gespeichert wurde; sie kann daher von Ihrem aktuellen Benutzernamen abweichen. Nutzungsprotokolle enthalten <em>keine</em> Nachrichteninhalte. Sie werden nach 90 Tagen automatisch gelöscht."
         },
         "2": {
           "term": "OAuth-Token",
@@ -521,7 +521,7 @@
         },
         "3": {
           "term": "Protokoll unumkehrbarer Aktionen",
-          "desc": "Wenn Sie unumkehrbare Aktionen aktivieren, wird jeder Versuch aufgezeichnet: der Name des Tools, das Ergebnis und eine kurze Zusammenfassung der Argumente von bis zu 200 Zeichen, die eine Chat-Kennung und die ersten Zeichen einer Nachricht enthalten kann. Der vollständige Eintrag ist für Sie in Ihrem Konto einsehbar und wird nach 90 Tagen gelöscht."
+          "desc": "Jede Anfrage, die die Prüfung für unumkehrbare Aktionen erreicht, wird aufgezeichnet, auch eine, die abgelehnt wird, weil Sie diese Aktionen nicht aktiviert haben: der Name des Tools, das Ergebnis und eine kurze Zusammenfassung der Argumente von bis zu 200 Zeichen, die eine Chat-Kennung und die ersten Zeichen einer Nachricht enthalten kann. Ihre Kontoseite zeigt die neuesten 100 Einträge an, und Einträge werden nach 90 Tagen gelöscht."
         },
         "4": {
           "term": "Dateien, die Sie zum Senden hochladen",
@@ -562,8 +562,8 @@
     "notCollect": {
       "heading": "Was wir niemals speichern",
       "items": {
-        "0": "Nachrichteninhalte, Mediendateien oder Chatverläufe — sie durchlaufen unseren Server nur im Arbeitsspeicher und sind verschwunden, sobald die Antwort Ihren KI-Client erreicht hat",
-        "1": "Kontaktlisten und Telefonnummern — sie werden an Ihren KI-Client zurückgegeben, wenn Sie sie anfordern, und niemals in unsere Datenbank geschrieben",
+        "0": "Nachrichteninhalte, Mediendateien oder Chatverläufe: Sie durchlaufen unseren Server im Arbeitsspeicher und sind verschwunden, sobald die Antwort Ihren KI-Client erreicht hat (die einzige Ausnahme ist die kurze Zusammenfassung der Argumente im Protokoll unumkehrbarer Aktionen, die einen kurzen Text vollständig enthalten kann)",
+        "1": "Kontaktlisten und Telefonnummern – sie werden an Ihren KI-Client zurückgegeben, wenn Sie sie anfordern, und niemals aus Ihren Kontakten in unsere Datenbank geschrieben (eine Telefonnummer, die einer unumkehrbaren Aktion als Argument übergeben wird, kann in deren Protokollzusammenfassung erscheinen)",
         "2": "Passwörter oder Telegram-2FA-Codes"
       },
       "twoFactorNote": "Wenn Ihr Konto ein Telegram-Cloud-Passwort (2FA) verwendet, wird dieses Passwort <strong>ausschließlich</strong> zum Abschluss der Anmeldung genutzt — es durchläuft unseren Server im Arbeitsspeicher für die Dauer der Anmeldeprüfung und wird <strong>niemals gespeichert oder protokolliert</strong>."
@@ -581,7 +581,7 @@
         },
         "1": {
           "term": "Nutzungsprotokolle",
-          "desc": "Tool-Name, Zeitpunkt, KI-Client und Ihre Benutzer-ID, aufbewahrt für Ratenbegrenzung und Nutzungsstatistiken. Wird nach 90 Tagen automatisch gelöscht."
+          "desc": "Tool-Name, Zeitpunkt, KI-Client und Ihre Kontokennung, aufbewahrt für Ratenbegrenzung und Nutzungsstatistiken. Werden nach 90 Tagen automatisch gelöscht."
         },
         "2": {
           "term": "OAuth-Tokens",
@@ -642,7 +642,7 @@
     "metaDescription": "{brand} ist ein inoffizieller Client für Telegram: Jede Person meldet sich über die öffentliche API von Telegram bei ihrem eigenen Konto an. Was {brand} zusätzlich zur API bietet und wie es die Regeln von Telegram für Drittanbieter-Apps einhält.",
     "title": "Wie {brand} auf Telegram zugreift",
     "lastUpdated": "Zuletzt aktualisiert: {date}",
-    "updatedDate": "10. Dezember 2026",
+    "updatedDate": "23. Dezember 2026",
     "intro": "{brand} ist ein inoffizieller Client für Telegram. Es ist kein Bot und liest Telegram nicht automatisiert aus (kein Scraping): Jede Person meldet sich bei ihrem eigenen Telegram-Konto an, und der Assistent, den sie verbindet, arbeitet ausschließlich mit diesem Konto. Diese Seite erklärt, wie der Zugriff funktioniert, was {brand} zusätzlich zur API von Telegram bietet und wie es die Regeln von Telegram für Drittanbieter-Apps einhält.",
     "access": {
       "heading": "Wie der Zugriff funktioniert",
@@ -674,7 +674,7 @@
         },
         "1": {
           "term": "Unumkehrbare Aktionen standardmäßig deaktiviert",
-          "desc": "Das Löschen von Nachrichten, das Verlassen von Gruppen, das Sperren von Mitgliedern und ähnliche Aktionen bleiben deaktiviert, bis Sie sie in Ihren <settings>Kontoeinstellungen</settings> aktivieren (Anmeldung per QR-Scan). Auch dann sind sie auf 20 pro Tag begrenzt, und jeder Versuch wird in einem <audit>Protokoll</audit> erfasst, das Sie einsehen können."
+          "desc": "Das Löschen von Nachrichten, das Verlassen von Gruppen, das Sperren von Mitgliedern und ähnliche Aktionen bleiben deaktiviert, bis Sie sie in Ihren <settings>Kontoeinstellungen</settings> aktivieren (Anmeldung per QR-Scan). Auch dann sind sie auf 20 pro Tag begrenzt, und jede Anfrage, die diese Prüfung erreicht, ob zugelassen oder abgelehnt, wird in einem <audit>Protokoll</audit> erfasst, das Sie einsehen können."
         },
         "2": {
           "term": "Bestätigung vor dem Senden",
@@ -700,7 +700,7 @@
       "items": {
         "0": {
           "term": "Aktionen nur mit Ihrem Wissen",
-          "desc": "Telegram untersagt Clients, ohne Wissen und Zustimmung des Nutzers in dessen Namen zu handeln. {brand} handelt nur auf Anfragen des von Ihnen verbundenen Assistenten, Tools, die etwas ändern, sind entsprechend gekennzeichnet, und unumkehrbare Tools müssen Sie ausdrücklich aktivieren."
+          "desc": "Telegram untersagt Clients, ohne Wissen und Zustimmung des Nutzers in dessen Namen zu handeln. {brand} handelt nur auf Anfragen des von Ihnen verbundenen Assistenten, Tools, die etwas ändern, sind entsprechend gekennzeichnet, und das Löschen von Nachrichten, das Sperren von Mitgliedern, das Verlassen von Gruppen und ähnliche Aktionen bleiben deaktiviert, bis Sie sie aktivieren."
         },
         "1": {
           "term": "Kein KI-Training",

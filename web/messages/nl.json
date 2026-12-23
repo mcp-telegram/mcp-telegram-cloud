@@ -89,7 +89,7 @@
     "heading": "FAQ",
     "subheading": "Veelgestelde vragen over beveiliging en privacy",
     "safeQ": "Is het veilig om mijn Telegram te verbinden?",
-    "safeA": "Ja. Je account wordt gekoppeld via een QR-code, op dezelfde manier als je Telegram Desktop koppelt, dus jij houdt de controle. Tools die alleen lezen werken direct. Schrijftools (een antwoord versturen, reageren, een bericht bewerken dat je zelf hebt verzonden, een concept opslaan) zijn beschikbaar zodat de AI namens jou kan handelen als je daarom vraagt, en AI-clients vragen je om die acties te bevestigen. Onomkeerbare acties (berichten verwijderen, leden verbannen of verwijderen, groepen verlaten) staan standaard uit: je schakelt ze in via je <settings>accountinstellingen</settings> (aanmelden met een QR-scan), ze zijn beperkt tot 20 per dag en elke poging wordt vastgelegd in een <audit>auditlog</audit>. Je kunt de sessie op elk moment beëindigen via Telegram → Instellingen → Apparaten.",
+    "safeA": "Ja. Je account wordt gekoppeld via een QR-code, op dezelfde manier waarop je Telegram Desktop koppelt, dus je houdt zelf de controle. Alleen-lezen-tools werken direct. Schrijftools (een antwoord sturen, een reactie toevoegen, een door jou verzonden bericht bewerken, een concept opslaan) zijn beschikbaar zodat de AI namens jou kan handelen wanneer je daarom vraagt, en AI-clients vragen je om ze te bevestigen. Onomkeerbare acties (berichten verwijderen, leden verbannen of verwijderen, groepen verlaten) staan standaard uit: je schakelt ze in via je <settings>accountinstellingen</settings> (log in met een QR-scan), ze zijn beperkt tot 20 per dag, en elk verzoek dat die controle bereikt, toegestaan of geweigerd, komt in een <audit>auditlogboek</audit>. Je kunt de sessie op elk moment beëindigen via Telegram → Instellingen → Apparaten.",
     "readQ": "Kunt u mijn berichten op de server lezen?",
     "readAStart": "We slaan je berichten niet op. Elke toolaanroep haalt de gegevens rechtstreeks op via de API van Telegram en geeft ze door aan de AI-assistent. Je Telegram-sessiesleutel wordt versleuteld op onze server opgeslagen, zodat de connector tussen verzoeken door kan blijven werken. De sleutel wordt verwijderd wanneer je de verbinding verbreekt (zie \"Wat gebeurt er als ik de verbinding verbreek?\" hieronder). Details over de opslag en adviezen voor extra beveiliging staan in ons",
     "readALinkLabel": "SECURITY.md",
@@ -368,8 +368,8 @@
     "multiAccountStep3Title": "Wissel het actieve account",
     "multiAccountStep3Desc": "Roep telegram-accounts-switch aan met identifier=label, @username, account_id of 'primary'. De volgende telegram-* aanroep gebruikt dit account direct. Geen reconnect nodig.",
     "multiAccountStep4Title": "Ontkoppel een secundair account",
-    "multiAccountStep4Desc": "Roep telegram-accounts-remove identifier=… aan voor een secundair account. Het Telegram-account zelf wordt NIET uitgelogd — alleen de koppeling hier wordt verwijderd. De primary kan niet op deze manier worden verwijderd; gebruik de Disconnect-flow van uw client om volledig uit te loggen.",
-    "multiAccountSecurityNote": "Elke OAuth-verbinding is geïsoleerd: accounts die u via Hermes koppelt zijn onzichtbaar voor Claude.ai of ChatGPT, zelfs als het om dezelfde Telegram-identiteit gaat. Om verschillende accounts aan verschillende MCP-clients te koppelen, registreer elke client afzonderlijk en gebruik telegram-accounts-add binnen zijn eigen sessie."
+    "multiAccountStep4Desc": "Meld je met je primaire account aan bij de accountinstellingen, schakel onomkeerbare acties in en roep daarna telegram-accounts-remove identifier=… aan voor een secundair account. Het Telegram-account zelf wordt NIET uitgelogd — alleen de koppeling hier wordt verwijderd. Het primaire account kan niet op deze manier worden verwijderd; gebruik de ontkoppelingsprocedure (Disconnect) van je client om volledig uit te loggen.",
+    "multiAccountSecurityNote": "Gekoppelde accounts horen bij je primaire Telegram-account, niet bij één afzonderlijke AI-client: de lijst en het actieve account worden gedeeld door elke client die ermee is verbonden, dus als je in de ene client wisselt, wisselt het ook in de andere."
   },
   "featureGuides": {
     "discover": {
@@ -398,7 +398,7 @@
       "step4Title": "Wissel tussen accounts",
       "step4Desc": "Zeg: \"Wissel naar mijn primary-account\" of \"Wissel naar het 'work'-account.\" De AI roept telegram-accounts-switch aan en de volgende tool-aanroep gebruikt dat account. Gebruik \"toon mijn Telegram-accounts\" om te zien welke gekoppeld zijn.",
       "step5Title": "Ontkoppel een account als u klaar bent",
-      "step5Desc": "Zeg: \"Verwijder het 'work'-Telegram-account.\" De AI roept telegram-accounts-remove aan. Alleen de koppeling hier wordt verwijderd — het Telegram-account zelf wordt NIET uitgelogd. Uw primary-account kan niet op deze manier worden verwijderd; gebruik de Disconnect-flow in uw AI-client.",
+      "step5Desc": "Zeg: \"Verwijder het Telegram-account 'work'.\" De AI roept telegram-accounts-remove aan. Alleen de koppeling hier wordt verwijderd — het Telegram-account zelf wordt NIET uitgelogd. Je primaire account kan niet op deze manier worden verwijderd; gebruik de ontkoppelingsprocedure (Disconnect) in je AI-client. Het verwijderen van een extra account is standaard uitgeschakeld: meld je eerst aan bij de accountinstellingen door de QR-code te scannen met je primaire account (niet het account dat je verwijdert) en schakel onomkeerbare acties in. De instelling geldt voor al je AI-clients en gekoppelde accounts.",
       "promptsHeading": "Probeer deze prompts",
       "prompt1": "Toon mijn Telegram-accounts en vertel welk account actief is",
       "prompt2": "Voeg een nieuw Telegram-account toe, label 'testing'",
@@ -424,7 +424,7 @@
       "step3Title": "Plaats een nieuwe story",
       "step3Desc": "Upload eerst een afbeelding of korte video (open {uploadsUrl}, meld je aan met een QR-scan, sleep het bestand erin, kopieer de uploadId) of geef een https://-URL op die de cloud kan ophalen. Zeg dan: \"Plaats met deze uploadId een nieuwe story op mijn profiel.\" De AI roept telegram-send-story aan. Privacyregels (iedereen / contacten / goede vrienden) worden expliciet meegegeven.",
       "step4Title": "Pin highlights of bewerk bijschriften",
-      "step4Desc": "Zeg: \"Voeg story 12345 toe aan mijn profiel.\" De AI roept telegram-toggle-story-pinned aan. Wil je de story helemaal bovenaan je profiel tonen, zeg dan \"Zet story 12345 bovenaan vast\": de AI roept telegram-toggle-story-pinned-to-top aan (Telegram staat maximaal 3 stories bovenaan toe). Een bijschrift bewerken: \"Wijzig het bijschrift van story 12345 in 'Nieuw bijschrift'\", waarna de AI telegram-edit-story aanroept. Het mediabestand vervangen wordt in de cloud niet ondersteund; plaats in plaats daarvan een nieuwe story.",
+      "step4Desc": "Zeg: \"Voeg verhaal 12345 toe aan mijn profiel.\" De AI roept telegram-toggle-story-pinned aan. Om het helemaal bovenaan je profiel te tonen, zeg je \"Zet verhaal 12345 bovenaan vast\": de AI roept telegram-toggle-story-pinned-to-top aan (Telegram staat maximaal 3 verhalen bovenaan toe). Om een bijschrift te bewerken: \"Wijzig het bijschrift van verhaal 12345 in 'Nieuw bijschrift'\", en de AI roept telegram-edit-story aan. Voor het bewerken van een verhaal moeten onomkeerbare acties zijn ingeschakeld in de accountinstellingen van je primaire account. Het vervangen van het mediabestand wordt niet ondersteund in de cloud; plaats in plaats daarvan een nieuw verhaal.",
       "promptsHeading": "Probeer deze prompts",
       "prompt1": "Toon actieve stories van contacten en lees ze daarna hardop voor",
       "prompt2": "Wie heeft mijn laatste story bekeken? Groepeer kijkers op reactie-emoji.",
@@ -473,7 +473,7 @@
     "title": "Privacybeleid",
     "metaDescription": "Privacybeleid voor de gehoste Telegram MCP-connector van {brand}.",
     "lastUpdated": "Laatst bijgewerkt: {date}",
-    "updatedDate": "21 december 2026",
+    "updatedDate": "23 december 2026",
     "overview": {
       "heading": "Overzicht",
       "body": "{brand} (<host>{hostLabel}</host>) is een gehoste connector waarmee AI-assistenten (Claude, ChatGPT) via het MCP-protocol toegang krijgen tot je Telegram-account. Je privacy is belangrijk voor ons. Dit beleid legt uit wat de connector kan bereiken, wat we opslaan en welke rechten je hebt."
@@ -500,7 +500,7 @@
         },
         "4": {
           "term": "Acties waar je om vraagt",
-          "desc": "Berichten verzenden, bewerken, doorsturen en verwijderen, reacties en chatbeheer. Elke actie wordt alleen op jouw uitdrukkelijke verzoek uitgevoerd, en onomkeerbare acties blijven uitgeschakeld totdat je ze inschakelt."
+          "desc": "Berichten verzenden, bewerken, doorsturen en verwijderen, reacties en chatbeheer. Elke actie wordt alleen op jouw uitdrukkelijke verzoek uitgevoerd, en het verwijderen van berichten, het verbannen van leden, het verlaten van groepen en andere onomkeerbare acties blijven uitgeschakeld totdat je ze inschakelt."
         }
       }
     },
@@ -509,11 +509,11 @@
       "items": {
         "0": {
           "term": "Telegram-sessiegegevens",
-          "desc": "Een versleuteld sessietoken wordt op onze server opgeslagen zodat je verbonden blijft tussen verzoeken. Het wordt verwijderd zodra je de verbinding verbreekt."
+          "desc": "Een versleuteld sessietoken wordt op onze server opgeslagen, zodat je tussen verzoeken door verbonden blijft. Daarbij slaan we je numerieke Telegram-gebruikers-ID op en de accountidentificatie die bij het verbinden is gekozen (je gebruikersnaam op dat moment, of de numerieke ID), zodat het account van jou blijft als de gebruikersnaam verandert. Het wordt verwijderd wanneer je de verbinding verbreekt. Voor elk extra account dat je verbindt, slaan we ook het versleutelde sessietoken, de Telegram-gebruikersnaam (of de numerieke gebruikers-ID als er geen gebruikersnaam is) en het label dat je eraan geeft op."
         },
         "1": {
           "term": "Gebruikslogboeken",
-          "desc": "We registreren welke MCP-tool is aangeroepen (bijv. \"list-chats\", \"read-messages\"), het tijdstip, welke AI-client de aanroep deed en je Telegram-gebruikers-ID. Gebruikslogboeken bevatten <em>geen</em> berichtinhoud. Ze worden na 90 dagen automatisch verwijderd."
+          "desc": "We registreren welke MCP-tool is aangeroepen (bijv. \"list-chats\", \"read-messages\"), het tijdstip, welke AI-client de tool heeft aangeroepen en je accountidentificatie. Dit is de Telegram-gebruikersnaam of het numerieke gebruikers-ID dat is opgeslagen toen je je hoofdaccount voor het eerst koppelde, en kan dus afwijken van je huidige gebruikersnaam. Gebruikslogboeken bevatten <em>geen</em> berichtinhoud. Ze worden na 90 dagen automatisch verwijderd."
         },
         "2": {
           "term": "OAuth-tokens",
@@ -521,7 +521,7 @@
         },
         "3": {
           "term": "Audit van onomkeerbare acties",
-          "desc": "Als je onomkeerbare acties inschakelt, wordt elke poging vastgelegd: de naam van de tool, het resultaat en een korte samenvatting van de argumenten van maximaal 200 tekens, die een chat-identificatie en de eerste tekens van een bericht kan bevatten. Het volledige overzicht is voor jou zichtbaar in je account en wordt na 90 dagen verwijderd."
+          "desc": "Elk verzoek dat de controle op onomkeerbare acties bereikt, wordt vastgelegd, ook een verzoek dat is geweigerd omdat je deze acties niet hebt ingeschakeld: de toolnaam, het resultaat en een korte samenvatting van de argumenten van maximaal 200 tekens, die een chat-ID en de eerste tekens van een bericht kan bevatten. Je accountpagina toont de laatste 100 vermeldingen, en vermeldingen worden na 90 dagen verwijderd."
         },
         "4": {
           "term": "Bestanden die je uploadt om te verzenden",
@@ -562,8 +562,8 @@
     "notCollect": {
       "heading": "Wat we nooit opslaan",
       "items": {
-        "0": "Berichtinhoud, mediabestanden of chatgeschiedenis — ze gaan in het geheugen door onze server en zijn verdwenen zodra het antwoord je AI-client bereikt",
-        "1": "Contactenlijsten en telefoonnummers — ze worden aan je AI-client teruggegeven wanneer je erom vraagt en worden nooit in onze database weggeschreven",
+        "0": "Berichtinhoud, mediabestanden of chatgeschiedenis - deze gaan via het werkgeheugen door onze server en zijn verdwenen zodra het antwoord je AI-client bereikt (de enige uitzondering is de korte samenvatting van argumenten in het auditlogboek van onomkeerbare acties, die een korte tekst volledig kan bevatten)",
+        "1": "Contactenlijsten en telefoonnummers — deze worden aan je AI-client teruggegeven wanneer je erom vraagt en worden nooit vanuit je contacten naar onze database geschreven (een telefoonnummer dat als argument aan een onomkeerbare actie wordt meegegeven, kan in de auditsamenvatting ervan voorkomen)",
         "2": "Wachtwoorden of Telegram 2FA-codes"
       },
       "twoFactorNote": "Als je account een Telegram-cloudwachtwoord (2FA) gebruikt, wordt dat wachtwoord <strong>alleen</strong> gebruikt om het inloggen te voltooien — het passeert onze server in het geheugen tijdens de controle en wordt <strong>nooit opgeslagen of gelogd</strong>."
@@ -581,7 +581,7 @@
         },
         "1": {
           "term": "Gebruikslogboeken",
-          "desc": "Toolnaam, tijdstip, AI-client en je gebruikers-ID, bewaard voor snelheidsbeperking en gebruiksstatistieken. Na 90 dagen automatisch verwijderd."
+          "desc": "Toolnaam, tijdstip, AI-client en je accountidentificatie, bewaard voor het beperken van het aantal verzoeken en voor gebruiksstatistieken. Worden na 90 dagen automatisch verwijderd."
         },
         "2": {
           "term": "OAuth-tokens",
@@ -642,7 +642,7 @@
     "metaDescription": "{brand} is een onofficiële client voor Telegram: iedereen logt via de openbare API van Telegram in op zijn eigen account. Wat het toevoegt bovenop de API en hoe het de regels van Telegram voor apps van derden volgt.",
     "title": "Hoe {brand} toegang krijgt tot Telegram",
     "lastUpdated": "Laatst bijgewerkt: {date}",
-    "updatedDate": "10 december 2026",
+    "updatedDate": "23 december 2026",
     "intro": "{brand} is een onofficiële client voor Telegram. Het is geen bot en het scrapet Telegram niet: iedereen logt in op zijn eigen Telegram-account, en de assistent die diegene koppelt, werkt alleen met dat account. Op deze pagina lees je hoe de toegang werkt, wat {brand} toevoegt bovenop de API van Telegram en hoe het de regels van Telegram voor apps van derden volgt.",
     "access": {
       "heading": "Hoe de toegang werkt",
@@ -674,7 +674,7 @@
         },
         "1": {
           "term": "Onomkeerbare acties standaard uit",
-          "desc": "Berichten verwijderen, groepen verlaten, leden verbannen en vergelijkbare acties blijven uitgeschakeld totdat je ze inschakelt in je <settings>accountinstellingen</settings> (aanmelden met een QR-scan). Ook dan zijn ze beperkt tot 20 per dag en wordt elke poging vastgelegd in een <audit>logboek</audit> dat je kunt inzien."
+          "desc": "Berichten verwijderen, groepen verlaten, leden verbannen en vergelijkbare acties blijven uitgeschakeld totdat je ze inschakelt in je <settings>accountinstellingen</settings> (log in met een QR-scan). Zelfs dan zijn ze beperkt tot 20 per dag, en elk verzoek dat die controle bereikt, toegestaan of geweigerd, wordt vastgelegd in een <audit>logboek</audit> dat je kunt lezen."
         },
         "2": {
           "term": "Bevestiging vóór verzending",
@@ -700,7 +700,7 @@
       "items": {
         "0": {
           "term": "Acties alleen met jouw medeweten",
-          "desc": "Telegram verbiedt clients om namens een gebruiker te handelen zonder diens medeweten en toestemming. {brand} handelt alleen op verzoeken van de assistent die je hebt gekoppeld, tools die iets wijzigen zijn als zodanig gelabeld, en voor onomkeerbare tools moet je zelf toestemming geven."
+          "desc": "Telegram verbiedt clients om namens een gebruiker te handelen zonder medeweten en toestemming van die gebruiker. {brand} handelt alleen op verzoeken van de assistent die je hebt gekoppeld, tools die iets wijzigen zijn als zodanig gemarkeerd, en het verwijderen van berichten, het verbannen van leden, het verlaten van groepen en vergelijkbare acties blijven uitgeschakeld totdat je ze inschakelt."
         },
         "1": {
           "term": "Geen AI-training",

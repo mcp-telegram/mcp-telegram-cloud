@@ -89,7 +89,7 @@
     "heading": "SSS",
     "subheading": "Güvenlik ve gizlilik hakkında sık sorulan sorular",
     "safeQ": "Telegram'ımı bağlamak güvenli mi?",
-    "safeA": "Evet. Hesabınız, Telegram Desktop'ı bağladığınız şekilde QR koduyla bağlanır, böylece denetim sizde kalır. Salt okunur araçlar hemen çalışır. Yazma araçları (yanıt göndermek, tepki vermek, gönderdiğiniz bir mesajı düzenlemek, taslak kaydetmek), siz istediğinizde yapay zekanın sizin adınıza işlem yapabilmesi için kullanılabilir ve yapay zeka istemcileri bunlar için sizden onay ister. Geri alınamaz işlemler (mesaj silme, üyeleri yasaklama veya gruptan çıkarma, gruplardan ayrılma) varsayılan olarak kapalıdır: bunları <settings>hesap ayarlarınızda</settings> (QR taramasıyla giriş yaparak) etkinleştirirsiniz, günde 20 ile sınırlıdır ve her deneme bir <audit>denetim günlüğüne</audit> kaydedilir. Oturumu istediğiniz zaman Telegram → Ayarlar → Cihazlar bölümünden sonlandırabilirsiniz.",
+    "safeA": "Evet. Hesabınız, Telegram Desktop'ı bağlarken olduğu gibi QR kodu ile bağlanır; böylece kontrol sizde kalır. Salt okunur araçlar doğrudan kullanıma hazırdır. Yazma araçları (yanıt gönderme, tepki verme, gönderdiğiniz bir mesajı düzenleme, taslak kaydetme), siz istediğinizde yapay zekânın sizin adınıza işlem yapabilmesi için kullanılabilir durumdadır ve yapay zekâ istemcileri bunları onaylamanızı ister. Geri alınamaz işlemler (mesajları silme, üyeleri yasaklama veya çıkarma, gruplardan ayrılma) varsayılan olarak kapalıdır: bunları <settings>hesap ayarlarınızda</settings> (QR kodu taratarak giriş yapın) siz açarsınız, günde 20 işlemle sınırlıdırlar ve bu denetime ulaşan her istek, izin verilsin veya reddedilsin, bir <audit>denetim günlüğüne</audit> kaydedilir. Oturumu istediğiniz zaman Telegram → Ayarlar → Cihazlar bölümünden sonlandırabilirsiniz.",
     "readQ": "Mesajlarımı sunucuda okuyabilir misiniz?",
     "readAStart": "Mesajlarınızı saklamıyoruz. Her araç çağrısı verileri doğrudan Telegram'ın API'sinden alır ve yapay zeka asistanına iletir. Telegram oturum anahtarınız, bağlayıcının istekler arasında çalışmaya devam edebilmesi için sunucumuzda şifrelenmiş olarak saklanır ve bağlantıyı kestiğinizde silinir (aşağıdaki \"Bağlantıyı kestiğimde ne olur?\" bölümüne bakın). Saklama ayrıntıları ve güvenlik sıkılaştırma önerileri şurada yer alır:",
     "readALinkLabel": "SECURITY.md",
@@ -368,8 +368,8 @@
     "multiAccountStep3Title": "Aktif hesabı değiştirin",
     "multiAccountStep3Desc": "telegram-accounts-switch çağırın; identifier=label, @username, account_id veya 'primary' verin. Sonraki telegram-* çağrısı anında bu hesabı kullanır. Yeniden bağlanma gerekmez.",
     "multiAccountStep4Title": "İkincil hesabı kaldırın",
-    "multiAccountStep4Desc": "İkincil bir hesap için telegram-accounts-remove identifier=… çağırın. Telegram hesabının kendisi oturumdan ÇIKMAZ — yalnızca buradaki bağ kaldırılır. Primary bu yolla kaldırılamaz; tamamen oturum kapatmak için istemcinizin Disconnect akışını kullanın.",
-    "multiAccountSecurityNote": "Her OAuth bağlantısı yalıtılmıştır: Hermes üzerinden eklediğiniz hesaplar, aynı Telegram kimliği olsa bile Claude.ai veya ChatGPT için görünmezdir. Farklı hesapları farklı MCP istemcilerine bağlamak için her istemciyi ayrı ayrı kaydedin ve kendi oturumu içinde telegram-accounts-add kullanın."
+    "multiAccountStep4Desc": "Birincil hesabınızla hesap ayarlarında oturum açın, geri alınamaz işlemleri etkinleştirin, ardından ikincil bir hesap için telegram-accounts-remove identifier=… çağrısını yapın. Telegram hesabının kendisinden çıkış YAPILMAZ — yalnızca buradaki bağlantı kaldırılır. Birincil hesap bu yolla kaldırılamaz; tamamen çıkış yapmak için istemcinizin bağlantıyı kesme (Disconnect) akışını kullanın.",
+    "multiAccountSecurityNote": "Eklenen hesaplar tek bir yapay zeka istemcisine değil, birincil Telegram hesabınıza aittir: liste ve aktif hesap, bu birincil hesapla bağlanan tüm istemciler arasında paylaşılır; dolayısıyla bir istemcide hesap değiştirdiğinizde diğerlerinde de değişir."
   },
   "featureGuides": {
     "discover": {
@@ -398,7 +398,7 @@
       "step4Title": "Hesaplar arasında geçiş yapın",
       "step4Desc": "Şunu söyleyin: \"Primary hesabıma geç\" veya \"'work' hesabına geç.\" AI, telegram-accounts-switch çağırır ve sonraki tool çağrısı bu hesabı kullanır. Neyin bağlı olduğunu görmek için \"Telegram hesaplarımı listele\" deyin.",
       "step5Title": "İşin bittiğinde hesabı ayırın",
-      "step5Desc": "Şunu söyleyin: \"'work' Telegram hesabını kaldır.\" AI, telegram-accounts-remove çağırır. Yalnızca buradaki bağ kaldırılır — Telegram hesabının kendisi oturumdan ÇIKMAZ. Primary hesabınız bu yolla kaldırılamaz; AI istemcinizdeki Disconnect akışını kullanın.",
+      "step5Desc": "Şunu söyleyin: \"'work' Telegram hesabını kaldır.\" Yapay zekâ telegram-accounts-remove aracını çağırır. Yalnızca buradaki bağlantı kaldırılır — Telegram hesabının kendisinden çıkış YAPILMAZ. Birincil hesabınız bu yolla kaldırılamaz; yapay zekâ istemcinizdeki bağlantıyı kesme (Disconnect) akışını kullanın. Ek bir hesabı kaldırma özelliği varsayılan olarak kapalıdır: önce QR kodunu (kaldırdığınız hesapla değil) birincil hesabınızla tarayarak hesap ayarlarında oturum açın ve geri alınamaz işlemleri etkinleştirin. Bu ayar, tüm yapay zekâ istemcileriniz ve bağlı hesaplarınız için geçerlidir.",
       "promptsHeading": "Bu promptları deneyin",
       "prompt1": "Telegram hesaplarımı listele ve hangisinin aktif olduğunu söyle",
       "prompt2": "Yeni bir Telegram hesabı ekle, etiketi 'testing' olsun",
@@ -424,7 +424,7 @@
       "step3Title": "Yeni bir hikâye paylaşın",
       "step3Desc": "Önce bir görsel veya kısa video yükleyin ({uploadsUrl} adresini açın, QR taramasıyla giriş yapın, dosyayı bırakın, uploadId'yi kopyalayın) ya da bulutun indirebileceği bir https:// URL'si verin. Ardından şunu söyleyin: \"Bu uploadId'den profilime yeni bir hikâye paylaş.\" Yapay zeka telegram-send-story'yi çağırır. Gizlilik kuralları (herkes / kişiler / yakın arkadaşlar) açıkça iletilir.",
       "step4Title": "Öne çıkanları sabitleyin veya başlıkları düzenleyin",
-      "step4Desc": "Şunu söyleyin: \"12345 numaralı hikâyeyi profilime ekle.\" Yapay zeka telegram-toggle-story-pinned'i çağırır. Hikâyeyi profilinizin en üstünde göstermek için \"12345 numaralı hikâyeyi en üste sabitle\" deyin: yapay zeka telegram-toggle-story-pinned-to-top'u çağırır (Telegram en üstte en fazla 3 hikâyeye izin verir). Başlığı düzenlemek için: \"12345 numaralı hikâyenin başlığını 'Yeni başlık' olarak değiştir\" deyin, yapay zeka telegram-edit-story'yi çağırır. Medya dosyasını değiştirmek bulutta desteklenmez; bunun yerine yeni bir hikâye paylaşın.",
+      "step4Desc": "Şunu söyleyin: \"12345 numaralı hikâyeyi profilime ekle.\" Yapay zekâ telegram-toggle-story-pinned aracını çağırır. Hikâyeyi profilinizin en üstünde göstermek için \"12345 numaralı hikâyeyi en üste sabitle\" deyin: yapay zekâ telegram-toggle-story-pinned-to-top aracını çağırır (Telegram en üstte en fazla 3 hikâyeye izin verir). Açıklamayı düzenlemek için \"12345 numaralı hikâyenin açıklamasını 'Yeni açıklama' olarak değiştir\" deyin; yapay zekâ telegram-edit-story aracını çağırır. Bir hikâyeyi düzenlemek için birincil hesabınızın hesap ayarlarında geri alınamaz işlemlerin etkinleştirilmiş olması gerekir. Medya dosyasının değiştirilmesi bulutta desteklenmez; bunun yerine yeni bir hikâye paylaşın.",
       "promptsHeading": "Bu promptları deneyin",
       "prompt1": "Kontaklardan aktif hikâyeleri göster, sonra sesli oku",
       "prompt2": "Son hikâyemi kim görüntüledi? Görüntüleyenleri reaksiyon emojisine göre grupla.",
@@ -473,7 +473,7 @@
     "title": "Gizlilik Politikası",
     "metaDescription": "{brand} barındırılan Telegram MCP bağlayıcısı için gizlilik politikası.",
     "lastUpdated": "Son güncelleme: {date}",
-    "updatedDate": "21 Aralık 2026",
+    "updatedDate": "23 Aralık 2026",
     "overview": {
       "heading": "Genel bakış",
       "body": "{brand} (<host>{hostLabel}</host>), yapay zeka asistanlarının (Claude, ChatGPT) MCP protokolü üzerinden Telegram hesabınıza erişmesini sağlayan barındırılan bir bağlayıcıdır. Gizliliğiniz bizim için önemlidir. Bu politika, bağlayıcının nelere ulaşabildiğini, neleri sakladığımızı ve haklarınızı açıklar."
@@ -500,7 +500,7 @@
         },
         "4": {
           "term": "Talep ettiğiniz eylemler",
-          "desc": "Mesaj gönderme, düzenleme, iletme ve silme, tepkiler ve sohbet yönetimi. Her biri yalnızca sizin açık talebiniz üzerine çalışır ve geri alınamaz eylemler siz etkinleştirene kadar kapalı kalır."
+          "desc": "Mesaj gönderme, düzenleme, iletme ve silme, tepkiler ve sohbet yönetimi. Bunların her biri yalnızca sizin açık talebiniz üzerine çalışır; mesaj silme, üye yasaklama, gruplardan ayrılma ve diğer geri alınamaz işlemler ise siz etkinleştirene kadar kapalı kalır."
         }
       }
     },
@@ -509,11 +509,11 @@
       "items": {
         "0": {
           "term": "Telegram oturum verileri",
-          "desc": "İstekler arasında bağlı kalmanız için sunucumuzda şifrelenmiş bir oturum jetonu saklanır. Bağlantıyı kestiğinizde silinir."
+          "desc": "İstekler arasında bağlı kalmanız için sunucumuzda şifrelenmiş bir oturum jetonu saklanır. Bununla birlikte sayısal Telegram kullanıcı kimliğinizi ve bağlandığınız sırada seçilen hesap tanımlayıcısını (o andaki kullanıcı adınız veya sayısal kimlik) saklarız; böylece kullanıcı adı değişse bile hesap sizin olarak kalır. Bağlantıyı kestiğinizde silinir. Bağladığınız her ek hesap için ayrıca o hesabın şifrelenmiş oturum jetonunu, Telegram kullanıcı adını (yoksa sayısal kullanıcı kimliğini) ve ona verdiğiniz etiketi saklarız."
         },
         "1": {
           "term": "Kullanım günlükleri",
-          "desc": "Hangi MCP aracının çağrıldığını (örn. \"list-chats\", \"read-messages\"), zamanı, hangi yapay zeka istemcisinin çağırdığını ve Telegram kullanıcı kimliğinizi kaydederiz. Kullanım günlükleri <em>hiçbir</em> mesaj içeriği taşımaz. 90 gün sonra otomatik olarak silinirler."
+          "desc": "Hangi MCP aracının çağrıldığını (ör. \"list-chats\", \"read-messages\"), çağrının zamanını, çağrıyı hangi yapay zekâ istemcisinin yaptığını ve hesap tanımlayıcınızı kaydederiz. Bu tanımlayıcı, ana hesabınızı ilk bağladığınızda kaydedilen Telegram kullanıcı adı veya sayısal kullanıcı kimliğidir; bu nedenle şu anki kullanıcı adınızdan farklı olabilir. Kullanım günlükleri mesaj içeriği <em>barındırmaz</em>. Bu günlükler 90 gün sonra otomatik olarak silinir."
         },
         "2": {
           "term": "OAuth jetonları",
@@ -521,7 +521,7 @@
         },
         "3": {
           "term": "Geri alınamaz eylemlerin denetim kaydı",
-          "desc": "Geri alınamaz eylemleri etkinleştirirseniz her deneme kaydedilir: aracın adı, sonuç ve en fazla 200 karakterlik kısa bir argüman özeti; bu özet bir sohbet tanımlayıcısını ve bir mesajın ilk karakterlerini içerebilir. Kaydın tamamı hesabınızda size görünür ve 90 gün sonra silinir."
+          "desc": "Geri alınamaz işlemlere yönelik denetime ulaşan her istek, bu işlemleri açmadığınız için reddedilenler de dahil olmak üzere kaydedilir: aracın adı, sonuç ve argümanların en fazla 200 karakterlik kısa bir özeti. Bu özet, bir sohbet tanımlayıcısını ve bir mesajın ilk karakterlerini içerebilir. Hesap sayfanızda en son 100 kayıt gösterilir ve kayıtlar 90 gün sonra silinir."
         },
         "4": {
           "term": "Göndermek için yüklediğiniz dosyalar",
@@ -562,8 +562,8 @@
     "notCollect": {
       "heading": "Asla saklamadıklarımız",
       "items": {
-        "0": "Mesaj içeriği, medya dosyaları veya sohbet geçmişi — sunucumuzdan bellekte geçerler ve yanıt yapay zeka istemcinize ulaştığında silinmiş olurlar",
-        "1": "Kişi listeleri ve telefon numaraları — bunları istediğinizde yapay zeka istemcinize döndürülür ve asla veritabanımıza yazılmaz",
+        "0": "Mesaj içeriği, medya dosyaları veya sohbet geçmişi — bunlar sunucumuzdan yalnızca bellekte geçer ve yanıt yapay zekâ istemcinize ulaştığında yok olur (tek istisna, geri alınamaz işlemlerin denetim günlüğündeki kısa argüman özetidir; bu özet kısa bir metni bütünüyle içerebilir)",
+        "1": "Kişi listeleri ve telefon numaraları: bunları istediğinizde yapay zeka istemcinize döndürülür ve kişilerinizden alınarak veritabanımıza asla yazılmaz (geri alınamaz bir eyleme argüman olarak iletilen bir telefon numarası, o eylemin denetim özetinde görünebilir)",
         "2": "Parolalar veya Telegram 2FA kodları"
       },
       "twoFactorNote": "Hesabınız bir Telegram bulut parolası (2FA) kullanıyorsa, bu parola <strong>yalnızca</strong> oturum açmayı tamamlamak için kullanılır — doğrulama süresince sunucumuzdan bellekte geçer ve <strong>asla saklanmaz veya günlüğe kaydedilmez</strong>."
@@ -581,7 +581,7 @@
         },
         "1": {
           "term": "Kullanım günlükleri",
-          "desc": "Araç adı, zaman, yapay zeka istemcisi ve kullanıcı kimliğiniz; hız sınırlaması ve kullanım istatistikleri için saklanır. 90 gün sonra otomatik olarak silinir."
+          "desc": "Araç adı, zaman, yapay zekâ istemcisi ve hesap tanımlayıcınız; istek sınırlaması ve kullanım istatistikleri için saklanır. 90 gün sonra otomatik olarak silinir."
         },
         "2": {
           "term": "OAuth belirteçleri",
@@ -642,7 +642,7 @@
     "metaDescription": "{brand}, Telegram için resmi olmayan bir istemcidir: herkes Telegram'ın herkese açık API'si üzerinden kendi hesabında oturum açar. API'nin üzerine neler eklediği ve Telegram'ın üçüncü taraf uygulamalara ilişkin kurallarına nasıl uyduğu.",
     "title": "{brand} Telegram'a nasıl erişir",
     "lastUpdated": "Son güncelleme: {date}",
-    "updatedDate": "10 Aralık 2026",
+    "updatedDate": "23 Aralık 2026",
     "intro": "{brand}, Telegram için resmi olmayan bir istemcidir. Bir bot değildir ve Telegram'dan veri kazımaz (scraping yapmaz): herkes kendi Telegram hesabında oturum açar ve bağladığı asistan yalnızca o hesapla çalışır. Bu sayfa erişimin nasıl işlediğini, {brand} tarafından Telegram API'sinin üzerine neler eklendiğini ve {brand} hizmetinin Telegram'ın üçüncü taraf uygulamalara ilişkin kurallarına nasıl uyduğunu açıklar.",
     "access": {
       "heading": "Erişim nasıl işler",
@@ -674,7 +674,7 @@
         },
         "1": {
           "term": "Geri alınamaz eylemler varsayılan olarak kapalı",
-          "desc": "Mesaj silme, gruplardan ayrılma, üyeleri yasaklama ve benzeri işlemler, <settings>hesap ayarlarınızda</settings> (QR taramasıyla giriş yaparak) etkinleştirene kadar kapalı kalır. Etkinleştirildiklerinde bile günde 20 ile sınırlıdır ve her deneme okuyabileceğiniz bir <audit>günlüğe</audit> kaydedilir."
+          "desc": "Mesajları silme, gruplardan ayrılma, üyeleri yasaklama ve benzeri işlemler, siz <settings>hesap ayarlarınızda</settings> (QR kodu taratarak giriş yapın) açana kadar kapalı kalır. Açıldıktan sonra bile günde 20 işlemle sınırlıdırlar ve bu denetime ulaşan her istek, izin verilsin veya reddedilsin, okuyabileceğiniz bir <audit>günlüğe</audit> kaydedilir."
         },
         "2": {
           "term": "Göndermeden önce onay",
@@ -700,7 +700,7 @@
       "items": {
         "0": {
           "term": "Eylemler yalnızca sizin bilginiz dahilinde",
-          "desc": "Telegram, istemcilerin bir kullanıcı adına kullanıcının bilgisi ve rızası olmadan eylemde bulunmasını yasaklar. {brand} yalnızca bağladığınız asistandan gelen isteklere göre hareket eder, bir şeyi değiştiren araçlar bu şekilde etiketlenir ve geri alınamaz araçlar sizin açıkça etkinleştirmenizi gerektirir."
+          "desc": "Telegram, istemcilerin kullanıcının bilgisi ve onayı olmadan kullanıcı adına işlem yapmasını yasaklar. {brand} yalnızca bağladığınız asistandan gelen istekler üzerine işlem yapar, değişiklik yapan araçlar bu şekilde etiketlenir ve mesaj silme, üye yasaklama, gruplardan ayrılma ve benzeri işlemler siz açana kadar kapalı kalır."
         },
         "1": {
           "term": "Yapay zekâ eğitimi yok",

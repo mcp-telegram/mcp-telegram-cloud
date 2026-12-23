@@ -89,7 +89,7 @@
     "heading": "FAQ",
     "subheading": "Questions courantes sur la sécurité et la confidentialité",
     "safeQ": "Est-il sûr de connecter mon Telegram ?",
-    "safeA": "Oui. Votre compte se connecte par QR code, de la même manière que vous associez Telegram Desktop : vous gardez donc le contrôle. Les outils en lecture seule fonctionnent d'emblée. Les outils d'écriture (envoyer une réponse, réagir, modifier un message que vous avez envoyé, enregistrer un brouillon) sont disponibles pour que l'IA puisse agir en votre nom lorsque vous le lui demandez, et les clients IA vous demandent de les confirmer. Les actions irréversibles (suppression de messages, bannissement ou exclusion de membres, départ de groupes) sont désactivées par défaut : vous les activez dans les <settings>paramètres de votre compte</settings> (connexion par scan d'un QR code), elles sont limitées à 20 par jour et chaque tentative est consignée dans un <audit>journal d'audit</audit>. Vous pouvez mettre fin à la session à tout moment depuis Telegram → Paramètres → Appareils.",
+    "safeA": "Oui. Votre compte se connecte par QR code, de la même manière que vous associez Telegram Desktop, vous gardez donc le contrôle. Les outils en lecture seule fonctionnent immédiatement. Les outils d'écriture (envoyer une réponse, réagir, modifier un message que vous avez envoyé, enregistrer un brouillon) sont disponibles afin que l'IA puisse agir en votre nom lorsque vous le lui demandez, et les clients IA vous demandent de les confirmer. Les actions irréversibles (supprimer des messages, bannir ou expulser des membres, quitter des groupes) sont désactivées par défaut : vous les activez dans les <settings>paramètres de votre compte</settings> (connexion par scan d'un QR code), elles sont limitées à 20 par jour, et chaque demande qui parvient à ce contrôle, autorisée ou refusée, est consignée dans un <audit>journal d'audit</audit>. Vous pouvez mettre fin à la session à tout moment depuis Telegram → Paramètres → Appareils.",
     "readQ": "Pouvez-vous lire mes messages sur le serveur ?",
     "readAStart": "Nous ne stockons pas vos messages. Chaque appel d'outil récupère les données directement depuis l'API de Telegram et les transmet à l'assistant IA. Votre clé de session Telegram est stockée sur notre serveur, chiffrée, afin que le connecteur continue de fonctionner entre les requêtes, et elle est supprimée lorsque vous vous déconnectez (voir « Que se passe-t-il lorsque je me déconnecte ? » ci-dessous). Les détails du stockage et les recommandations de sécurisation figurent dans notre",
     "readALinkLabel": "SECURITY.md",
@@ -368,8 +368,8 @@
     "multiAccountStep3Title": "Changez de compte actif",
     "multiAccountStep3Desc": "Appelez telegram-accounts-switch avec identifier=label, @username, account_id ou 'primary'. Le prochain appel d'outil telegram-* utilisera ce compte immédiatement. Aucune reconnexion.",
     "multiAccountStep4Title": "Détachez un compte secondaire",
-    "multiAccountStep4Desc": "Appelez telegram-accounts-remove identifier=… sur un compte secondaire. Le compte Telegram lui-même n'est PAS déconnecté — seul le lien ici est supprimé. Le compte primary ne peut pas être retiré de cette manière ; utilisez le flux Disconnect de votre client pour vous déconnecter complètement.",
-    "multiAccountSecurityNote": "Chaque connexion OAuth est isolée : les comptes que vous rattachez via Hermes sont invisibles pour Claude.ai ou ChatGPT, même s'il s'agit de la même identité Telegram. Pour connecter des comptes différents à des clients MCP différents, enregistrez chaque client séparément et utilisez telegram-accounts-add à l'intérieur de sa propre session."
+    "multiAccountStep4Desc": "Connectez-vous aux paramètres du compte avec votre compte principal, activez les actions irréversibles, puis appelez telegram-accounts-remove identifier=… sur un compte secondaire. Le compte Telegram lui-même n'est PAS déconnecté — seule la liaison établie ici est supprimée. Le compte principal ne peut pas être supprimé de cette façon ; utilisez la procédure de déconnexion (Disconnect) de votre client pour vous déconnecter complètement.",
+    "multiAccountSecurityNote": "Les comptes rattachés appartiennent à votre compte Telegram principal, et non à un client IA en particulier : la liste et le compte actif sont partagés par tous les clients connectés avec celui-ci, de sorte qu'un changement de compte dans un client s'applique aussi dans les autres."
   },
   "featureGuides": {
     "discover": {
@@ -398,7 +398,7 @@
       "step4Title": "Basculez entre les comptes",
       "step4Desc": "Dites : « Passe à mon compte primary » ou « Passe au compte 'work'. » L'IA appelle telegram-accounts-switch et le prochain appel d'outil utilise ce compte. Utilisez « liste mes comptes Telegram » pour voir ce qui est rattaché.",
       "step5Title": "Détachez un compte quand vous avez terminé",
-      "step5Desc": "Dites : « Retire le compte Telegram 'work'. » L'IA appelle telegram-accounts-remove. Seul le lien ici est supprimé — le compte Telegram lui-même n'est PAS déconnecté. Votre compte primary ne peut pas être retiré de cette manière ; utilisez le flux Disconnect dans votre client IA.",
+      "step5Desc": "Dites : « Supprime le compte Telegram 'work'. » L'IA appelle telegram-accounts-remove. Seule la liaison établie ici est supprimée — le compte Telegram lui-même n'est PAS déconnecté. Votre compte principal ne peut pas être supprimé de cette façon ; utilisez la procédure de déconnexion (Disconnect) de votre client IA. La suppression d'un compte supplémentaire est désactivée par défaut : connectez-vous d'abord aux paramètres du compte en scannant le code QR avec votre compte principal (et non celui que vous supprimez), puis activez les actions irréversibles. Ce réglage s'applique à tous vos clients IA et à tous les comptes associés.",
       "promptsHeading": "Essayez ces prompts",
       "prompt1": "Liste mes comptes Telegram et dis-moi lequel est actif",
       "prompt2": "Ajoute un nouveau compte Telegram, étiquette-le 'testing'",
@@ -424,7 +424,7 @@
       "step3Title": "Publiez une nouvelle story",
       "step3Desc": "Téléversez d'abord une image ou une courte vidéo (ouvrez {uploadsUrl}, connectez-vous en scannant un QR code, déposez le fichier, copiez l'uploadId) ou fournissez une URL https:// que le cloud peut récupérer. Dites ensuite : « Publie une nouvelle story sur mon profil à partir de cet uploadId. » L'IA appelle telegram-send-story. Les règles de confidentialité (tout le monde / contacts / amis proches) sont transmises explicitement.",
       "step4Title": "Épinglez des faits marquants ou modifiez des légendes",
-      "step4Desc": "Dites : « Ajoute la story 12345 à mon profil. » L'IA appelle telegram-toggle-story-pinned. Pour l'afficher tout en haut de votre profil, dites « Épingle la story 12345 en haut » : l'IA appelle telegram-toggle-story-pinned-to-top (Telegram autorise jusqu'à 3 stories en haut). Pour modifier une légende : « Remplace la légende de la story 12345 par 'Nouvelle légende' », et l'IA appelle telegram-edit-story. Le remplacement du fichier média n'est pas pris en charge dans le cloud ; publiez plutôt une nouvelle story.",
+      "step4Desc": "Dites : « Ajoute la story 12345 à mon profil. » L'IA appelle telegram-toggle-story-pinned. Pour l'afficher tout en haut de votre profil, dites « Épingle la story 12345 en haut » : l'IA appelle telegram-toggle-story-pinned-to-top (Telegram autorise jusqu'à 3 stories en haut). Pour modifier une légende : « Remplace la légende de la story 12345 par 'Nouvelle légende' », et l'IA appelle telegram-edit-story. La modification d'une story nécessite que les actions irréversibles soient activées dans les paramètres du compte de votre compte principal. Le remplacement du fichier multimédia n'est pas pris en charge dans le cloud ; publiez plutôt une nouvelle story.",
       "promptsHeading": "Essayez ces prompts",
       "prompt1": "Montre-moi les stories actives des contacts, puis lis-les à voix haute",
       "prompt2": "Qui a vu ma dernière story ? Groupe les spectateurs par emoji de réaction.",
@@ -473,7 +473,7 @@
     "title": "Politique de confidentialité",
     "metaDescription": "Politique de confidentialité du connecteur MCP Telegram hébergé de {brand}.",
     "lastUpdated": "Dernière mise à jour : {date}",
-    "updatedDate": "21 décembre 2026",
+    "updatedDate": "23 décembre 2026",
     "overview": {
       "heading": "Aperçu",
       "body": "{brand} (<host>{hostLabel}</host>) est un connecteur hébergé qui permet aux assistants IA (Claude, ChatGPT) d'accéder à votre compte Telegram via le protocole MCP. Votre vie privée est importante pour nous. Cette politique explique ce à quoi le connecteur peut accéder, ce que nous stockons et vos droits."
@@ -500,7 +500,7 @@
         },
         "4": {
           "term": "Actions que vous demandez",
-          "desc": "L'envoi, la modification, le transfert et la suppression de messages, les réactions et l'administration des chats. Chacune de ces actions ne s'exécute que sur votre demande explicite, et les actions irréversibles restent désactivées tant que vous ne les activez pas."
+          "desc": "Envoi, modification, transfert et suppression de messages, réactions et administration des chats. Chacune de ces actions n'est exécutée qu'à votre demande explicite, et la suppression de messages, le bannissement de membres, la sortie de groupes et les autres actions irréversibles restent désactivés tant que vous ne les activez pas."
         }
       }
     },
@@ -509,11 +509,11 @@
       "items": {
         "0": {
           "term": "Données de session Telegram",
-          "desc": "Un jeton de session chiffré est stocké sur notre serveur afin que vous restiez connecté entre les requêtes. Il est supprimé lorsque vous vous déconnectez."
+          "desc": "Un jeton de session chiffré est stocké sur notre serveur afin que vous restiez connecté entre les requêtes. Avec celui-ci, nous stockons votre identifiant utilisateur Telegram numérique et l'identifiant de compte choisi lors de votre connexion (votre nom d'utilisateur à ce moment-là, ou l'identifiant numérique), afin que le compte reste le vôtre si le nom d'utilisateur change. Il est supprimé lorsque vous vous déconnectez. Pour chaque compte supplémentaire que vous connectez, nous stockons également son jeton de session chiffré, son nom d'utilisateur Telegram (ou son identifiant utilisateur numérique s'il n'en a pas) et le libellé que vous lui donnez."
         },
         "1": {
           "term": "Journaux d'utilisation",
-          "desc": "Nous journalisons quel outil MCP a été appelé (par ex. « list-chats », « read-messages »), l'heure, quel client IA l'a appelé et votre identifiant utilisateur Telegram. Les journaux d'utilisation ne contiennent <em>aucun</em> contenu de message. Ils sont supprimés automatiquement après 90 jours."
+          "desc": "Nous enregistrons l'outil MCP appelé (par ex. « list-chats », « read-messages »), l'heure, le client IA qui l'a appelé et l'identifiant de votre compte. Il s'agit du nom d'utilisateur Telegram ou de l'identifiant utilisateur numérique enregistré lorsque vous avez connecté votre compte principal pour la première fois ; il peut donc différer de votre nom d'utilisateur actuel. Les journaux d'utilisation ne contiennent <em>aucun</em> contenu de message. Ils sont supprimés automatiquement au bout de 90 jours."
         },
         "2": {
           "term": "Jetons OAuth",
@@ -521,7 +521,7 @@
         },
         "3": {
           "term": "Audit des actions irréversibles",
-          "desc": "Si vous activez les actions irréversibles, chaque tentative est enregistrée : le nom de l'outil, le résultat et un bref résumé des arguments d'au plus 200 caractères, qui peut inclure un identifiant de chat et les premiers caractères d'un message. L'enregistrement complet est visible par vous dans votre compte et est supprimé après 90 jours."
+          "desc": "Chaque requête qui atteint le contrôle des actions irréversibles est enregistrée, y compris celle qui est refusée parce que vous n'avez pas activé ces actions : le nom de l'outil, le résultat et un bref résumé des arguments de 200 caractères maximum, qui peut inclure un identifiant de chat et les premiers caractères d'un message. La page de votre compte affiche les 100 dernières entrées, et les entrées sont supprimées au bout de 90 jours."
         },
         "4": {
           "term": "Fichiers que vous téléversez pour les envoyer",
@@ -562,8 +562,8 @@
     "notCollect": {
       "heading": "Ce que nous ne stockons jamais",
       "items": {
-        "0": "Le contenu des messages, les fichiers médias ou l'historique des chats — ils transitent par notre serveur en mémoire et disparaissent dès que la réponse atteint votre client IA",
-        "1": "Les listes de contacts et les numéros de téléphone — ils sont renvoyés à votre client IA lorsque vous les demandez, et ne sont jamais écrits dans notre base de données",
+        "0": "Le contenu des messages, les fichiers multimédias ou l'historique des chats : ils transitent par notre serveur en mémoire et disparaissent dès que la réponse parvient à votre client IA (la seule exception est le bref résumé des arguments dans le journal d'audit des actions irréversibles, qui peut inclure un texte court en intégralité)",
+        "1": "Listes de contacts et numéros de téléphone : ils sont renvoyés à votre client IA lorsque vous les demandez, et ne sont jamais écrits dans notre base de données à partir de vos contacts (un numéro de téléphone transmis comme argument à une action irréversible peut apparaître dans son résumé d'audit)",
         "2": "Les mots de passe ou les codes 2FA Telegram"
       },
       "twoFactorNote": "Si votre compte utilise un mot de passe cloud Telegram (2FA), ce mot de passe sert <strong>uniquement</strong> à finaliser la connexion — il transite par notre serveur en mémoire le temps de la vérification et n'est <strong>jamais stocké ni journalisé</strong>."
@@ -581,7 +581,7 @@
         },
         "1": {
           "term": "Journaux d'utilisation",
-          "desc": "Nom de l'outil, heure, client IA et votre identifiant utilisateur, conservés pour la limitation de débit et les statistiques d'utilisation. Supprimés automatiquement après 90 jours."
+          "desc": "Nom de l'outil, heure, client IA et identifiant de votre compte, conservés pour la limitation de débit et les statistiques d'utilisation. Supprimés automatiquement après 90 jours."
         },
         "2": {
           "term": "Jetons OAuth",
@@ -642,7 +642,7 @@
     "metaDescription": "{brand} est un client non officiel de Telegram : chaque personne se connecte à son propre compte via l'API publique de Telegram. Ce que l'application ajoute à l'API, et comment elle respecte les règles de Telegram pour les applications tierces.",
     "title": "Comment {brand} accède à Telegram",
     "lastUpdated": "Dernière mise à jour : {date}",
-    "updatedDate": "10 décembre 2026",
+    "updatedDate": "23 décembre 2026",
     "intro": "{brand} est un client non officiel de Telegram. Ce n'est pas un bot et il ne collecte pas les données de Telegram par extraction automatisée : chaque personne se connecte à son propre compte Telegram, et l'assistant qu'elle connecte ne travaille qu'avec ce compte. Cette page explique comment fonctionne l'accès, ce que {brand} ajoute à l'API de Telegram et comment il respecte les règles de Telegram pour les applications tierces.",
     "access": {
       "heading": "Comment fonctionne l'accès",
@@ -674,7 +674,7 @@
         },
         "1": {
           "term": "Actions irréversibles désactivées par défaut",
-          "desc": "La suppression de messages, le départ de groupes, le bannissement de membres et les actions similaires restent désactivés jusqu'à ce que vous les activiez dans les <settings>paramètres de votre compte</settings> (connexion par scan d'un QR code). Même alors, ces actions sont limitées à 20 par jour, et chaque tentative est consignée dans un <audit>journal</audit> que vous pouvez consulter."
+          "desc": "La suppression de messages, le départ de groupes, le bannissement de membres et les actions similaires restent désactivés jusqu'à ce que vous les activiez dans les <settings>paramètres de votre compte</settings> (connexion par scan d'un QR code). Même alors, ces actions sont limitées à 20 par jour, et chaque demande qui parvient à ce contrôle, autorisée ou refusée, est enregistrée dans un <audit>journal</audit> que vous pouvez consulter."
         },
         "2": {
           "term": "Confirmation avant l'envoi",
@@ -700,7 +700,7 @@
       "items": {
         "0": {
           "term": "Aucune action à votre insu",
-          "desc": "Telegram interdit aux clients d'agir pour le compte d'un utilisateur à son insu et sans son consentement. {brand} n'agit que sur les demandes de l'assistant que vous avez connecté, les outils qui modifient quelque chose sont signalés comme tels, et les outils irréversibles nécessitent votre activation explicite."
+          "desc": "Telegram interdit aux clients d'agir pour le compte d'un utilisateur à son insu et sans son consentement. {brand} n'agit que sur les requêtes de l'assistant que vous avez connecté, les outils qui modifient quelque chose sont signalés comme tels, et la suppression de messages, le bannissement de membres, la sortie de groupes et les actions similaires restent désactivés jusqu'à ce que vous les activiez."
         },
         "1": {
           "term": "Aucun entraînement d'IA",
