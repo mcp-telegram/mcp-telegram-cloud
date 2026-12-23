@@ -40,7 +40,7 @@ permissions), see [`docs/self-hosting.md`](./self-hosting.md).
 | `DESTRUCTIVE_AUDIT_RETENTION_DAYS` | | `90` | How long `/my/audit` history is kept. `0` = keep forever |
 | `HEAVY_CALL_LIMIT` | | `200` | Listing tools (`read-messages`, `search-messages`, `list-chats`, `get-contacts`, `get-chat-members` and similar) with a larger `limit` run one at a time per user; later ones wait. `0` disables |
 | `HEAVY_CALL_WAIT_MS` | | `120000` | How long such a call waits for the user's previous one before it is refused without reaching Telegram. A listing that never finishes gives up its turn after twice `TOOL_TIMEOUT_MS` (10 minutes when that is `0`) |
-| `MESSAGES_PER_CALL_MAX` | | `500` | Most messages one `read-messages` or `search-messages` call returns. A larger `limit` is lowered, and a full page ends with a note on how to get older ones. `0` removes the cap. `read-topic-messages` never reads more than 100, Telegram's own maximum per request, even with `0`; a lower value here applies to it too |
+| `MESSAGES_PER_CALL_MAX` | | `500` | Most messages one call of `read-messages`, `search-messages`, `search-global`, `read-topic-messages` or `get-replies` returns. A larger `limit` is lowered, and when that cuts the list short the answer says how to get older ones. `0` removes the cap. `search-global` lists at most 100 matches of one second, whatever the cap |
 | `MCP_RATE_LIMIT` | | `240` | HTTP requests per issued Bearer token (IP otherwise) per window on `/mcp`. `0` disables |
 | `MCP_RATE_WINDOW_MS` | | `60000` | Window duration in milliseconds |
 | `OAUTH_RATE_LIMIT` | | `30` | Requests per IP per window on `/oauth/*`. `0` disables |

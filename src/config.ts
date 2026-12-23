@@ -298,7 +298,7 @@ export const config = {
   /** How long a large listing waits for the user's previous one before giving up (ms). */
   heavyCallWaitMs: intOr(process.env.HEAVY_CALL_WAIT_MS, 120_000),
   /**
-   * Most messages one `read-messages` or `search-messages` call loads; a larger `limit` is
+   * Most messages one call that reads or searches messages loads; a larger `limit` is
    * lowered and the answer says how to get the rest. 0 removes the cap. The gate above only
    * stops parallel listings: a single one of 5000 still loads every message into the heap.
    * In December 2026 fewer than 0.1% of calls asked for more than 500.

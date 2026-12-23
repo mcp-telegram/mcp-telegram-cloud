@@ -3,6 +3,7 @@ import {
   messageLinkText,
   missingChatDetails,
   NO_DISCUSSION_TEXT,
+  NO_OLDER_REPLIES_TEXT,
   NO_REPLIES_TEXT,
   NO_TOPICS_TEXT,
   NOT_A_VOICE_TEXT,
@@ -21,7 +22,7 @@ import {
 } from "../media-access.js";
 import { MediaError, mediaToolOnError } from "../media-errors.js";
 import { mediaTimeouts, previewQueue } from "../media-queue.js";
-import { capMessageLimit, capTopicLimit, messageCapNote, nextSearchPage, topicPageText } from "../message-limit.js";
+import { capMessageLimit, messageCapNote, nextSearchPage } from "../message-limit.js";
 import type { ToolDefinition } from "../tool-registry.js";
 import {
   formatMediaSuffix,
@@ -38,6 +39,9 @@ import {
 
 /** Image types returned inline as an image block; other previews come back as a ticket. */
 const INLINE_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
+
+/** Different chats reuse the same message numbers, so the number alone does not tell a repeat. */
+const GLOBAL_REPEATS = "skip those with the same chat, ID and text";
 
 export const READ_TOOLS: ToolDefinition[] = [
   {
@@ -128,14 +132,15 @@ export const READ_TOOLS: ToolDefinition[] = [
     },
     annotations: READ_OPEN,
     handler: async ({ query, limit, minDate, maxDate }, { telegram }) => {
-      const messages = await telegram.searchGlobal(query, limit, minDate, maxDate);
+      const messages = await telegram.searchGlobal(query, capMessageLimit(limit), minDate, maxDate);
       const text = messages
         .map(
           (m) =>
             `[#${m.id}] [${m.date}] [${m.chat.type === "channel" ? "C" : m.chat.type === "group" ? "G" : "P"} ${m.chat.name}${m.chat.username ? ` @${m.chat.username}` : ""}] ${m.sender}: ${m.text}${formatMediaSuffix(m.media)}${formatReactions(m.reactions)}`,
         )
         .join("\n\n");
-      return textResult(sanitize(text) || "No messages found");
+      const note = messageCapNote(limit, messages.length, nextSearchPage(messages, GLOBAL_REPEATS));
+      return textResult(sanitize(text) + note || "No messages found");
     },
   },
 
@@ -491,9 +496,10 @@ export const READ_TOOLS: ToolDefinition[] = [
     },
     annotations: READ_OPEN,
     handler: async ({ chatId, topicId, limit, offsetId }, { telegram }) => {
-      const messages = await telegram.getTopicMessages(chatId, topicId, capTopicLimit(limit), offsetId);
+      const messages = await telegram.getTopicMessages(chatId, topicId, capMessageLimit(limit), offsetId);
       const text = messages.map(renderMessage).join("\n\n");
-      return textResult(topicPageText(sanitize(text), limit, messages));
+      const note = messageCapNote(limit, messages.length, `offsetId ${messages.at(-1)?.id}`);
+      return textResult(sanitize(text) + note || "No messages in topic");
     },
   },
 
@@ -643,12 +649,14 @@ export const READ_TOOLS: ToolDefinition[] = [
       chatId: z.string().describe("Chat ID or username"),
       messageId: z.number().describe("Top-level message ID whose replies you want"),
       limit: z.number().default(20).describe("Max replies to return"),
+      offsetId: z.number().optional().describe("Reply ID to start from (for pagination): only older replies"),
     },
     annotations: READ_OPEN,
-    handler: async ({ chatId, messageId, limit }, { telegram }) => {
-      const replies = await telegram.getReplies(chatId, messageId, limit);
+    handler: async ({ chatId, messageId, limit, offsetId }, { telegram }) => {
+      const replies = await telegram.getReplies(chatId, messageId, capMessageLimit(limit), offsetId);
       const text = replies.map(renderMessage).join("\n\n");
-      return textResult(sanitize(text) || NO_REPLIES_TEXT);
+      const note = messageCapNote(limit, replies.length, `offsetId ${replies.at(-1)?.id}`);
+      return textResult(sanitize(text) + note || (offsetId ? NO_OLDER_REPLIES_TEXT : NO_REPLIES_TEXT));
     },
   },
 
