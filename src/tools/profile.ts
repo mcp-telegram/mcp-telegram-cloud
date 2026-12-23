@@ -317,7 +317,9 @@ export const PROFILE_TOOLS: ToolDefinition[] = [
         `Profile color updated: forProfile=${forProfile} color=${color ?? "default"} bg=${backgroundEmojiId ?? "none"}`,
       );
     },
-    onError: premiumOnlyOnError("Profile colors above index 6 and background patterns require Telegram Premium."),
+    onError: premiumOnlyOnError(
+      "Telegram refused: this change needs Telegram Premium. That covers colors above index 6, background patterns and resetting the color.",
+    ),
   },
 
   {

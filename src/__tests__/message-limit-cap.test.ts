@@ -192,6 +192,72 @@ describe("messages per call are capped", () => {
     }
   });
 
+  it("a deleted message at the edge of a page does not break the search note", async () => {
+    const at = (second: number) => new Date(second * 1000).toISOString();
+    const gone = (id: number) => ({ id, date: at(0), sender: "unknown", text: "", media: { type: "deleted message" } });
+    const found = (id: number, second: number) => ({ id, date: at(second), sender: "A", text: "m" });
+    config.messagesPerCallMax = 3;
+    for (const [page, next] of [
+      [[found(9, T0), found(8, T0 - 1), gone(7)], `maxDate ${T0} (`],
+      [[gone(9), found(8, T0), found(7, T0 - 1)], `maxDate ${T0} (`],
+      [[gone(9), found(8, T0), gone(7)], `maxDate ${T0 + 1} (`],
+      [[gone(9), gone(8), gone(7)], "an earlier maxDate."],
+    ] as const) {
+      const telegram = { searchMessages: async () => page } as unknown as TelegramService;
+      const text = await call("telegram-search-messages", { limit: 10 }, telegram);
+      assert.ok(text.includes(`repeat the call with ${next}`), text.slice(-200));
+    }
+  });
+
+  it("following the search note loses nothing around deleted messages", async () => {
+    // Random seconds, a third of the messages deleted; Telegram filters by their dates but does not send them.
+    let seed = 5;
+    const random = (n: number) => {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return (seed >> 8) % n;
+    };
+    for (let round = 0; round < 300; round++) {
+      const cap = 2 + random(4);
+      config.messagesPerCallMax = cap;
+      let second = T0;
+      const all: Array<{ id: number; second: number; gone: boolean }> = [];
+      while (all.length < 20) {
+        // A second fits a page, else it cannot be listed at all.
+        const size = 1 + random(cap);
+        for (let i = 0; i < size; i++) all.push({ id: 100 - all.length, second, gone: random(3) === 0 });
+        second--;
+      }
+      const telegram = {
+        searchMessages: async (_c: string, _q: string, limit: number, _min?: number, maxDate = Infinity) =>
+          all
+            .filter((m) => m.second < maxDate)
+            .slice(0, limit)
+            .map((m) => ({
+              id: m.id,
+              date: new Date((m.gone ? 0 : m.second) * 1000).toISOString(),
+              sender: "A",
+              text: "m",
+            })),
+      } as unknown as TelegramService;
+      const seen = new Set<number>();
+      let maxDate: number | undefined;
+      for (let calls = 0; ; calls++) {
+        assert.ok(calls < 80, `round ${round}: the notes must lead to the end`);
+        const text = await call("telegram-search-messages", { limit: 50, maxDate }, telegram);
+        for (const [, id] of text.matchAll(/^\[#(\d+)\]/gm)) seen.add(Number(id));
+        // A page of deleted messages alone gives no number, only the direction.
+        const next =
+          text.match(/maxDate (\d+)/)?.[1] ??
+          (text.includes("an earlier maxDate") ? (maxDate ?? T0 + 1) - 1 : undefined);
+        if (next === undefined) break;
+        assert.ok(maxDate === undefined || Number(next) < maxDate, `round ${round}: the bound must go down`);
+        maxDate = Number(next);
+      }
+      const lost = all.filter((m) => !m.gone && !seen.has(m.id)).map((m) => m.id);
+      assert.deepEqual(lost, [], `round ${round}, cap ${cap}: ${JSON.stringify(all)}`);
+    }
+  });
+
   it("ignores a negative or fractional setting", () => {
     for (const value of ["-1", "2.5", "abc"]) {
       const run = Bun.spawnSync({

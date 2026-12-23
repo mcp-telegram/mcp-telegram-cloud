@@ -21,10 +21,20 @@ export function messageCapNote(requested: number, shown: number, next: string): 
  * before that second, so one more second keeps the rest of the last one. When the whole page is one
  * second, that would return the same page forever; the second itself is the only way forward.
  */
-export function nextSearchPage(messages: ReadonlyArray<{ date: string }>, repeats = "skip them by ID"): string {
-  const second = (m?: { date: string }) => Math.floor(Date.parse(m?.date ?? "") / 1000);
-  const last = second(messages.at(-1));
-  return second(messages[0]) === last
+export function nextSearchPage(
+  messages: ReadonlyArray<{ date: string }>,
+  maxDate?: number,
+  repeats = "skip them by ID",
+): string {
+  // A deleted message has no date (it reads as 1970), so the page is bounded by the dated ones.
+  const seconds = messages.map((m) => Math.floor(Date.parse(m.date) / 1000));
+  const dated = seconds.filter((second) => second > 0);
+  const last = dated.at(-1);
+  if (last === undefined) return "an earlier maxDate";
+  // One second alone: asking for it again gives the same page. Behind a deleted message there may be
+  // more of that second, so it is asked for once more, unless this page is that second request.
+  const whole = seconds[0] === last || (dated[0] === last && maxDate === last + 1);
+  return whole
     ? `maxDate ${last} (more matches of that same second, if any, cannot be listed)`
     : `maxDate ${last + 1} (the last ones may repeat, ${repeats})`;
 }

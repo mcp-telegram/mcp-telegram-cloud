@@ -7,6 +7,30 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.72.0] - 2026-12-23
+
+### Added
+
+- Service messages are no longer empty when you read a chat. They are marked
+  `[service]` before the sender and say what happened: someone joined, a message
+  was pinned, the chat was renamed, a call was missed.
+- Voice messages, video messages and GIFs are labelled as such. A dice, a
+  contact, a venue, a location or a checklist shows its content; the phone
+  number of a contact is not shown.
+- `telegram-get-updates`, `telegram-get-channel-updates` and quick replies show
+  attachments and events.
+
+### Changed
+
+- The second and further lines of a message are indented, so its text cannot
+  pass for another message in the list.
+
+### Fixed
+
+- `telegram-get-contact-requests` no longer lists your own Saved Messages.
+- `telegram-get-megagroup-stats` and `telegram-set-profile-color` explain why
+  Telegram refused.
+
 ## [2.71.0] - 2026-12-23
 
 ### Added
