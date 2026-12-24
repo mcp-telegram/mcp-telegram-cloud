@@ -479,7 +479,7 @@
     "title": "Política de Privacidade",
     "metaDescription": "Política de privacidade do conector MCP do Telegram hospedado pela {brand}.",
     "lastUpdated": "Última atualização: {date}",
-    "updatedDate": "23 de dezembro de 2026",
+    "updatedDate": "24 de dezembro de 2026",
     "overview": {
       "heading": "Visão geral",
       "body": "{brand} (<host>{hostLabel}</host>) é um conector hospedado que permite que assistentes de IA (Claude, ChatGPT) acessem sua conta do Telegram por meio do protocolo MCP. Sua privacidade é importante para nós. Esta política explica o que o conector pode alcançar, o que armazenamos e quais são os seus direitos."
@@ -576,7 +576,7 @@
     },
     "dataFlow": {
       "heading": "Como seus dados fluem",
-      "body": "Quando você pede ao Claude ou ao ChatGPT para ler suas mensagens do Telegram, o cliente de IA envia uma solicitação ao nosso servidor. Nosso servidor busca os dados na API do Telegram usando sua sessão, os retorna ao cliente de IA e não os retém. O conteúdo das mensagens passa pelo nosso servidor, mas <strong>não é armazenado nem registrado</strong>."
+      "body": "Quando você pede ao Claude ou ao ChatGPT para ler suas mensagens do Telegram, o cliente de IA envia uma solicitação ao nosso servidor. Nosso servidor busca os dados na API do Telegram usando sua sessão, os retorna ao cliente de IA e não os retém. O conteúdo das mensagens passa pelo nosso servidor, mas <strong>não é armazenado nem registrado</strong>. Para não consultar o Telegram novamente sobre o mesmo chat, nosso servidor guarda os nomes de usuário (@username) dos chats que você acessou. Eles são mantidos apenas na memória RAM enquanto sua conexão com o Telegram estiver aberta e por até 24 horas após o encerramento da conexão."
     },
     "retention": {
       "heading": "Retenção de dados",

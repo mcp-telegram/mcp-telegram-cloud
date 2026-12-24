@@ -479,7 +479,7 @@
     "title": "隐私政策",
     "metaDescription": "{brand} 托管 Telegram MCP 连接器的隐私政策。",
     "lastUpdated": "最后更新：{date}",
-    "updatedDate": "2026年12月23日",
+    "updatedDate": "2026年12月24日",
     "overview": {
       "heading": "概述",
       "body": "{brand}（<host>{hostLabel}</host>）是一个托管连接器，可让 AI 助手（Claude、ChatGPT）通过 MCP 协议访问您的 Telegram 账号。您的隐私对我们非常重要。本政策说明连接器可以访问的内容、我们存储的内容以及您的权利。"
@@ -576,7 +576,7 @@
     },
     "dataFlow": {
       "heading": "您的数据如何流转",
-      "body": "当您要求 Claude 或 ChatGPT 读取您的 Telegram 消息时，AI 客户端会向我们的服务器发送请求。我们的服务器使用您的会话从 Telegram 的 API 获取数据，将其返回给 AI 客户端，并且不会保留这些数据。消息内容会经过我们的服务器，但<strong>不会被存储或记录</strong>。"
+      "body": "当您要求 Claude 或 ChatGPT 读取您的 Telegram 消息时，AI 客户端会向我们的服务器发送请求。我们的服务器使用您的会话从 Telegram 的 API 获取数据，将其返回给 AI 客户端，并且不会保留这些数据。消息内容会经过我们的服务器，但<strong>不会被存储或记录</strong>。为避免就同一聊天重复查询 Telegram，我们的服务器会保留您访问过的聊天所对应的用户名（@username）。这些用户名仅保存在内存中，在您与 Telegram 保持连接期间一直保留，断开连接后最多再保留 24 小时。"
     },
     "retention": {
       "heading": "数据保留",

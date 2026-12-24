@@ -479,7 +479,7 @@
     "title": "Gizlilik Politikası",
     "metaDescription": "{brand} barındırılan Telegram MCP bağlayıcısı için gizlilik politikası.",
     "lastUpdated": "Son güncelleme: {date}",
-    "updatedDate": "23 Aralık 2026",
+    "updatedDate": "24 Aralık 2026",
     "overview": {
       "heading": "Genel bakış",
       "body": "{brand} (<host>{hostLabel}</host>), yapay zeka asistanlarının (Claude, ChatGPT) MCP protokolü üzerinden Telegram hesabınıza erişmesini sağlayan barındırılan bir bağlayıcıdır. Gizliliğiniz bizim için önemlidir. Bu politika, bağlayıcının nelere ulaşabildiğini, neleri sakladığımızı ve haklarınızı açıklar."
@@ -576,7 +576,7 @@
     },
     "dataFlow": {
       "heading": "Verileriniz nasıl akar",
-      "body": "Claude veya ChatGPT'den Telegram mesajlarınızı okumasını istediğinizde, yapay zeka istemcisi sunucumuza bir istek gönderir. Sunucumuz, oturumunuzu kullanarak Telegram'ın API'sinden verileri çeker, bunları yapay zeka istemcisine geri döndürür ve saklamaz. Mesaj içeriği sunucumuzdan geçer ancak <strong>saklanmaz veya günlüğe kaydedilmez</strong>."
+      "body": "Claude veya ChatGPT'den Telegram mesajlarınızı okumasını istediğinizde, yapay zeka istemcisi sunucumuza bir istek gönderir. Sunucumuz, oturumunuzu kullanarak Telegram'ın API'sinden verileri çeker, bunları yapay zeka istemcisine geri döndürür ve saklamaz. Mesaj içeriği sunucumuzdan geçer ancak <strong>saklanmaz veya günlüğe kaydedilmez</strong>. Aynı sohbet hakkında Telegram'a tekrar sorgu göndermemek için sunucumuz, eriştiğiniz sohbetlerin kullanıcı adlarını (@username) tutar. Bu kullanıcı adları, Telegram bağlantınız açık olduğu sürece ve bağlantınız kapandıktan sonra en fazla 24 saat boyunca yalnızca bellekte (RAM) saklanır."
     },
     "retention": {
       "heading": "Veri saklama",

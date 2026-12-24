@@ -479,7 +479,7 @@
     "title": "Privacybeleid",
     "metaDescription": "Privacybeleid voor de gehoste Telegram MCP-connector van {brand}.",
     "lastUpdated": "Laatst bijgewerkt: {date}",
-    "updatedDate": "23 december 2026",
+    "updatedDate": "24 december 2026",
     "overview": {
       "heading": "Overzicht",
       "body": "{brand} (<host>{hostLabel}</host>) is een gehoste connector waarmee AI-assistenten (Claude, ChatGPT) via het MCP-protocol toegang krijgen tot je Telegram-account. Je privacy is belangrijk voor ons. Dit beleid legt uit wat de connector kan bereiken, wat we opslaan en welke rechten je hebt."
@@ -576,7 +576,7 @@
     },
     "dataFlow": {
       "heading": "Hoe je gegevens stromen",
-      "body": "Wanneer je Claude of ChatGPT vraagt je Telegram-berichten te lezen, stuurt de AI-client een verzoek naar onze server. Onze server haalt gegevens op uit de API van Telegram met behulp van je sessie, geeft die terug aan de AI-client en bewaart ze niet. Berichtinhoud passeert onze server, maar wordt <strong>niet opgeslagen of gelogd</strong>."
+      "body": "Wanneer je Claude of ChatGPT vraagt je Telegram-berichten te lezen, stuurt de AI-client een verzoek naar onze server. Onze server haalt gegevens op uit de API van Telegram met behulp van je sessie, geeft die terug aan de AI-client en bewaart ze niet. Berichtinhoud passeert onze server, maar wordt <strong>niet opgeslagen of gelogd</strong>. Om Telegram niet opnieuw naar dezelfde chat te hoeven vragen, bewaart onze server de gebruikersnamen (@username) van de chats die je opent of waarin je schrijft. Ze worden uitsluitend in het werkgeheugen bewaard zolang je verbinding met Telegram open is en tot maximaal 24 uur daarna."
     },
     "retention": {
       "heading": "Gegevensbewaring",

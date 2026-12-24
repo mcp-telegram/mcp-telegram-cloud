@@ -479,7 +479,7 @@
     "title": "Kebijakan Privasi",
     "metaDescription": "Kebijakan privasi untuk konektor MCP Telegram yang dihosting {brand}.",
     "lastUpdated": "Terakhir diperbarui: {date}",
-    "updatedDate": "23 Desember 2026",
+    "updatedDate": "24 Desember 2026",
     "overview": {
       "heading": "Ikhtisar",
       "body": "{brand} (<host>{hostLabel}</host>) adalah konektor terhosting yang memungkinkan asisten AI (Claude, ChatGPT) mengakses akun Telegram Anda melalui protokol MCP. Privasi Anda penting bagi kami. Kebijakan ini menjelaskan apa yang dapat dijangkau konektor, apa yang kami simpan, dan hak-hak Anda."
@@ -576,7 +576,7 @@
     },
     "dataFlow": {
       "heading": "Bagaimana data Anda mengalir",
-      "body": "Saat Anda meminta Claude atau ChatGPT membaca pesan Telegram Anda, klien AI mengirim permintaan ke server kami. Server kami mengambil data dari API Telegram menggunakan sesi Anda, mengembalikannya ke klien AI, dan tidak menyimpannya. Isi pesan melewati server kami tetapi <strong>tidak disimpan atau dicatat</strong>."
+      "body": "Saat Anda meminta Claude atau ChatGPT membaca pesan Telegram Anda, klien AI mengirim permintaan ke server kami. Server kami mengambil data dari API Telegram menggunakan sesi Anda, mengembalikannya ke klien AI, dan tidak menyimpannya. Isi pesan melewati server kami tetapi <strong>tidak disimpan atau dicatat</strong>. Agar tidak perlu menanyakan kembali obrolan yang sama kepada Telegram, server kami menyimpan nama pengguna (@username) dari obrolan yang Anda akses. Nama pengguna tersebut hanya disimpan di memori (RAM) selama koneksi Anda ke Telegram aktif dan paling lama 24 jam setelah koneksi tersebut ditutup."
     },
     "retention": {
       "heading": "Penyimpanan data",

@@ -479,7 +479,7 @@
     "title": "Polityka prywatności",
     "metaDescription": "Polityka prywatności hostowanego konektora Telegram MCP {brand}.",
     "lastUpdated": "Ostatnia aktualizacja: {date}",
-    "updatedDate": "23 grudnia 2026",
+    "updatedDate": "24 grudnia 2026",
     "overview": {
       "heading": "Przegląd",
       "body": "{brand} (<host>{hostLabel}</host>) to hostowany konektor, który umożliwia asystentom AI (Claude, ChatGPT) dostęp do Twojego konta Telegram za pośrednictwem protokołu MCP. Twoja prywatność jest dla nas ważna. Niniejsza polityka wyjaśnia, do czego konektor ma dostęp, co przechowujemy i jakie masz prawa."
@@ -576,7 +576,7 @@
     },
     "dataFlow": {
       "heading": "Jak przepływają Twoje dane",
-      "body": "Gdy poprosisz Claude lub ChatGPT o odczytanie Twoich wiadomości Telegram, klient AI wysyła żądanie do naszego serwera. Nasz serwer pobiera dane z API Telegram przy użyciu Twojej sesji, zwraca je klientowi AI i ich nie zatrzymuje. Treść wiadomości przechodzi przez nasz serwer, ale <strong>nie jest przechowywana ani rejestrowana</strong>."
+      "body": "Gdy poprosisz Claude lub ChatGPT o odczytanie Twoich wiadomości Telegram, klient AI wysyła żądanie do naszego serwera. Nasz serwer pobiera dane z API Telegram przy użyciu Twojej sesji, zwraca je klientowi AI i ich nie zatrzymuje. Treść wiadomości przechodzi przez nasz serwer, ale <strong>nie jest przechowywana ani rejestrowana</strong>. Aby nie pytać Telegramu ponownie o ten sam czat, nasz serwer przechowuje nazwy użytkowników (@username) przypisane do czatów, które otwierasz lub w których piszesz. Są one przechowywane wyłącznie w pamięci RAM przez cały czas trwania Twojego połączenia z Telegramem i maksymalnie przez 24 godziny po jego zakończeniu."
     },
     "retention": {
       "heading": "Przechowywanie danych",

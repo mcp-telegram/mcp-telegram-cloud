@@ -376,6 +376,11 @@ The rate-limiter installer (`installRateLimiterEventListener()`) hooks
 into structured `logger.warn` calls. The original `console.error` is
 always called too — composition with other interceptors is preserved.
 
+Telegram limits `@username` lookups per account and day. Each one is logged as
+`telegram.username_lookup` with `outcome`: `telegram` (asked), `remembered` (known from the last
+24 hours, reading only), `chats` (found in the account's own list during a pause) or `paused`. The
+username itself is never logged.
+
 ## External dependencies
 
 - **Telegram DCs** — required, this is what the service exists to
