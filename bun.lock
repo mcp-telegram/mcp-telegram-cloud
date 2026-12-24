@@ -6,7 +6,7 @@
       "name": "mcp-telegram-cloud",
       "dependencies": {
         "@modelcontextprotocol/sdk": "^1.32.3",
-        "@overpod/mcp-telegram": "^1.54.1",
+        "@overpod/mcp-telegram": "^1.54.2",
         "dotenv": "^18.0.10",
         "hono": "^5.0.5",
         "qrcode": "^1.5.4",
@@ -228,7 +228,7 @@
 
     "@next/swc-win32-x64-msvc": ["@next/swc-win32-x64-msvc@16.5.3", "", { "os": "win32", "cpu": "x64" }, "sha512-TwnpMTU8jLdN/bPCQpCebVV/8piHpVtp8hbKWoowMWNJnclFgWAgO9kfdqiFTes8E7CofNZSgOL6rgHh8NodUA=="],
 
-    "@overpod/mcp-telegram": ["@overpod/mcp-telegram@1.54.1", "", { "dependencies": { "@modelcontextprotocol/sdk": "^1.32.3", "big-integer": "^1.6.52", "dotenv": "^18.0.10", "qrcode": "^1.5.4", "teleproto": "1.237.0", "zod": "^4.6.7" }, "bin": { "mcp-telegram": "dist/cli.js", "mcp-telegram-manifest": "dist/manifest.js" } }, "sha512-T0Ykq9NBFvcU5oXAnxKfIs5z9HuKwgFWlkvcWX8nB0Thd6CmhBOmabE1mpiEpiwWADLSyBQioJEF5o2i1/qvoQ=="],
+    "@overpod/mcp-telegram": ["@overpod/mcp-telegram@1.54.2", "", { "dependencies": { "@modelcontextprotocol/sdk": "^1.32.3", "big-integer": "^1.6.52", "dotenv": "^18.0.10", "qrcode": "^1.5.4", "teleproto": "1.237.0", "zod": "^4.6.7" }, "bin": { "mcp-telegram": "dist/cli.js", "mcp-telegram-manifest": "dist/manifest.js" } }, "sha512-9Ho8RzWIMlXb90MvlQX3XJNkU+14OosCqufOBFv4Q0bp+Oj4+gbyh73uHWSigeP3kpVvwDhod53KhVQenCWyXg=="],
 
     "@oxc-project/types": ["@oxc-project/types@0.163.0", "", {}, "sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w=="],
 
