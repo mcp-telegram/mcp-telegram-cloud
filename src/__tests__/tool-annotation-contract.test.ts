@@ -125,6 +125,7 @@ const EXPECTED: Record<keyof typeof CLASSES, readonly string[]> = {
     "telegram-search-messages",
     "telegram-search-sticker-sets",
     "telegram-translate-message",
+    "telegram-view-media",
   ],
   LOCAL_WRITE: [
     "telegram-accounts-add",

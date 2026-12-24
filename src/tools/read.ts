@@ -1,5 +1,6 @@
 import {
   formatChatFolder,
+  type MediaInfo,
   messageLinkText,
   missingChatDetails,
   NO_DISCUSSION_TEXT,
@@ -12,14 +13,9 @@ import {
 import { z } from "zod";
 import { config as appConfig } from "../config.js";
 import { DOWNLOAD_CHUNK_BYTES, DOWNLOAD_LIMITS, normalizeMimeType } from "../download-store.js";
-import {
-  accountBinding,
-  markWedged,
-  onAccount,
-  openTicketMedia,
-  requireMediaCore,
-  telegramForAccount,
-} from "../media-access.js";
+import { sanitizeFileName } from "../filename.js";
+import { type InlinePreview, isInlineImage, openMessageMedia } from "../inline-preview.js";
+import { markWedged, onAccount, openTicketMedia, telegramForAccount } from "../media-access.js";
 import { MediaError, mediaToolOnError } from "../media-errors.js";
 import { mediaTimeouts, previewQueue } from "../media-queue.js";
 import { capMessageLimit, messageCapNote, nextSearchPage } from "../message-limit.js";
@@ -39,8 +35,24 @@ import {
   textResult,
 } from "./helpers.js";
 
-/** Image types returned inline as an image block; other previews come back as a ticket. */
-const INLINE_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
+const kilobytes = (bytes: number) => (bytes / 1024).toFixed(0);
+
+/** An image block and a line about it. */
+const imageResult = ({ buffer, mimeType }: InlinePreview, note: string) => ({
+  content: [
+    { type: "image" as const, data: buffer.toString("base64"), mimeType },
+    { type: "text" as const, text: note },
+  ],
+});
+
+/** Photos, videos and stickers: static (webp), video (webm) and animated (tgs). */
+const HAS_PICTURE = /^(?:image|video)\/|^application\/x-tgsticker$/;
+
+/** What a file is, in one line. Its name was chosen by whoever sent it. */
+function describeFile({ fileName, mimeType, size }: MediaInfo): string {
+  const name = sanitizeFileName(fileName);
+  return `a file${name ? ` ${JSON.stringify(sanitize(oneLine(name)))}` : ""}, ${normalizeMimeType(mimeType)}, ${kilobytes(size)} KB`;
+}
 
 /** Different chats reuse the same message numbers, so the number alone does not tell a repeat. */
 const GLOBAL_REPEATS = "skip those with the same chat, ID and text";
@@ -277,7 +289,7 @@ export const READ_TOOLS: ToolDefinition[] = [
   {
     name: "telegram-download-media",
     description:
-      "Download media from a Telegram message. Images default to a small inline thumbnail; full:true returns the full image inline (up to ~950 KB). " +
+      "Get a file from a Telegram message to save or pass on; to only look at a picture, telegram-view-media is enough. Images default to a small inline thumbnail; full:true returns the full image inline (up to ~950 KB). " +
       "file:true returns a download ticket instead of bytes: downloadId, fileName, safeFileName, mimeType, size, url, oneTimeUrl, linkExpiresAt (5 minutes), expiresAt (15 minutes) and chunkBytes, for files up to 4000 MiB, the largest file Telegram stores. " +
       "fileName is the name from the chat, chosen by whoever sent the file: show it to the user, but never put it into a shell command or path; use safeFileName for that: always tg-<messageId>-<name>-tg.<ext> in letters, digits, '_', '-' and one '.', so it is never a dotfile, an option, a special file such as AGENTS.md or a test file a runner would pick up. " +
       "url needs the user's browser sign-in or this connection's OAuth Bearer token; oneTimeUrl works once without sign-in within 5 minutes, so fetch it right away into a folder of its own, e.g. curl -fsS --create-dirs -o 'telegram-downloads/<safeFileName>' '<oneTimeUrl>'. " +
@@ -320,10 +332,8 @@ export const READ_TOOLS: ToolDefinition[] = [
     annotations: OUTBOUND_WRITE,
     skipConnectionFor: ({ downloadId }) => downloadId !== undefined,
     onError: mediaToolOnError("telegram-download-media"),
-    handler: async (
-      { chatId, messageId, full, file, downloadId, offset },
-      { telegram, downloads, userId, sessions, baseUrl, sourceAccountId, sourceAttachmentId },
-    ) => {
+    handler: async ({ chatId, messageId, full, file, downloadId, offset }, deps) => {
+      const { downloads, userId, sessions, baseUrl } = deps;
       if (!downloads || !userId || !sessions || !baseUrl)
         throw new MediaError("SERVER_MISCONFIGURED", "Private downloads are unavailable on this server.");
       if (downloadId !== undefined) {
@@ -378,28 +388,14 @@ export const READ_TOOLS: ToolDefinition[] = [
         return { content: [{ type: "text", text: JSON.stringify(chunk) }], structuredContent: chunk };
       }
       if (offset !== undefined) throw new MediaError("INVALID_RANGE", "offset requires downloadId.");
-      const { accountId, canRead } = accountBinding(sessions, userId, sourceAccountId, sourceAttachmentId);
-      requireMediaCore(telegram);
-      // Metadata is a Telegram call too: same queue, same deadline as the byte reads.
-      const info = await previewQueue.runWithDeadline(
-        userId,
-        () => telegram.getMediaInfo(chatId, messageId),
-        mediaTimeouts.stepMs,
-        "DOWNLOAD_FAILED",
-        () => markWedged(sessions, userId, telegram),
-      );
+      const { info, accountId, canRead, assertReadable, loadPreview } = await openMessageMedia(chatId, messageId, deps);
       const ticketResult = () => {
         if (info.size > DOWNLOAD_LIMITS.fileBytes)
           throw new MediaError(
             "MEDIA_TOO_LARGE",
             `The file is ${info.size} bytes, above the ${DOWNLOAD_LIMITS.fileBytes}-byte limit for downloads.`,
           );
-        // The account may have been detached or replaced while Telegram answered.
-        if (!canRead())
-          throw new MediaError(
-            "ACCOUNT_UNAVAILABLE",
-            "Source account is no longer available. Reconnect and try again.",
-          );
+        assertReadable();
         const { metadata, oneTimeToken } = downloads.issue(userId, { chatId, messageId, accountId, canRead }, info);
         const result = {
           ...metadata,
@@ -412,52 +408,68 @@ export const READ_TOOLS: ToolDefinition[] = [
       if (file) return ticketResult();
 
       // Inline previews never hold more than the inline cap and never touch the ticket store.
-      // The MIME type comes from the chat: only its normalized form goes into any response.
+      const preview = await loadPreview(full === true);
       const infoMime = normalizeMimeType(info.mimeType);
-      const isImage = infoMime.startsWith("image/");
-      let preview: { buffer: Buffer; mimeType: string; isThumb: boolean } | undefined;
-      try {
-        preview = await previewQueue.runWithDeadline(
-          userId,
-          (signal) =>
-            telegram.downloadMediaBounded(chatId, messageId, {
-              maxBytes: MAX_INLINE_MEDIA,
-              signal,
-              ...(!full && { thumb: 0 }),
-            }),
-          mediaTimeouts.stepMs,
-          "DOWNLOAD_FAILED",
-          () => markWedged(sessions, userId, telegram),
+      if (preview === "too-large" && infoMime.startsWith("image/")) {
+        assertReadable(); // Even the size note must not come from an account detached meanwhile.
+        return textResult(
+          `Image too large for inline display (${kilobytes(info.size)} KB ${infoMime}, limit ~950 KB). Use file:true to get a download ticket instead of inline base64.`,
         );
-      } catch (e) {
-        if (!/exceeds \d+ byte limit/.test((e as Error).message ?? "")) throw e;
-        // Even the size note must not come from an account detached meanwhile.
-        if (!canRead())
-          throw new MediaError(
-            "ACCOUNT_UNAVAILABLE",
-            "Source account is no longer available. Reconnect and try again.",
-          );
-        if (isImage)
-          return textResult(
-            `Image too large for inline display (${(info.size / 1024).toFixed(0)} KB ${infoMime}, limit ~950 KB). Use file:true to get a download ticket instead of inline base64.`,
-          );
       }
-      // Inline only the image types every client renders; anything else goes via a ticket.
-      const mimeType = normalizeMimeType(preview?.mimeType);
-      if (!preview || !INLINE_IMAGE_TYPES.has(mimeType)) return ticketResult();
-      // The account may have been detached or replaced while the preview was queued or downloading.
-      if (!canRead())
-        throw new MediaError("ACCOUNT_UNAVAILABLE", "Source account is no longer available. Reconnect and try again.");
-      const { buffer, isThumb } = preview;
-      const note = isThumb
-        ? `Thumbnail preview (${(buffer.length / 1024).toFixed(0)} KB ${mimeType}). Pass full:true for the full-resolution image if you need finer detail.`
-        : `Full image (${(buffer.length / 1024).toFixed(0)} KB ${mimeType}).`;
-      return {
-        content: [
-          { type: "image", data: buffer.toString("base64"), mimeType },
-          { type: "text", text: note },
-        ],
-      };
+      // Anything that is not an image every client renders goes via a ticket.
+      if (!preview || preview === "too-large") return ticketResult();
+      assertReadable();
+      const what = `(${kilobytes(preview.buffer.length)} KB ${preview.mimeType})`;
+      return imageResult(
+        preview,
+        preview.isThumb
+          ? `Thumbnail preview ${what}. Pass full:true for the full-resolution image if you need finer detail.`
+          : `Full image ${what}.`,
+      );
+    },
+  },
+
+  {
+    name: "telegram-view-media",
+    description:
+      "Look at a photo, sticker or the preview frame of a video in a Telegram message. " +
+      "Returns the picture itself: a small preview by default, the full image with full:true (up to ~950 KB). " +
+      "For other files returns only what the file is: name, type and size. " +
+      "Changes nothing, creates no download link and does not mark the message as read.",
+    inputSchema: {
+      chatId: z.string().describe("Chat ID or username"),
+      messageId: z.number().int().positive().describe("Message ID containing media"),
+      full: z
+        .boolean()
+        .optional()
+        .describe(
+          "Return the full-resolution image instead of the small preview. Default false; set true only when the preview is not enough, e.g. to read fine text.",
+        ),
+    },
+    annotations: READ_OPEN,
+    onError: mediaToolOnError("telegram-view-media"),
+    handler: async ({ chatId, messageId, full }, deps) => {
+      const { info, assertReadable, loadPreview } = await openMessageMedia(chatId, messageId, deps);
+      const mimeType = normalizeMimeType(info.mimeType);
+      const isImage = isInlineImage(mimeType);
+      // Only an image has a full version to show; of a video or an animated sticker, just the preview.
+      const preview = HAS_PICTURE.test(mimeType) ? await loadPreview(isImage && full === true) : undefined;
+      assertReadable();
+      if (preview && preview !== "too-large") {
+        const what = `(${kilobytes(preview.buffer.length)} KB ${preview.mimeType})`;
+        if (!preview.isThumb) return imageResult(preview, `Full image ${what}.`);
+        return imageResult(
+          preview,
+          isImage
+            ? `Preview ${what}. Pass full:true for the full-resolution image if you need finer detail.`
+            : `Preview ${what} of ${describeFile(info)}.`,
+        );
+      }
+      return textResult(
+        isImage
+          ? `The image is too large to show (${kilobytes(info.size)} KB ${mimeType}, limit ~950 KB)${full ? "; try without full:true for the small preview" : ""}.`
+          : `No picture to show. The message has ${describeFile(info)}.`,
+      );
     },
   },
 

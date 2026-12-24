@@ -74,7 +74,7 @@ a reply, say so plainly instead of padding the summary.
 - Do not send, edit, react, or delete anything in this workflow. If the user
   wants to answer, hand over to the `telegram-reply` skill.
 - Media is reported as a placeholder with its type and file name. Call
-  `telegram-download-media` only when the user asks for the content, and leave
+  `telegram-view-media` only when the user asks for the content, and leave
   `full` unset so the cheap thumbnail is returned first.
 - If the account is not connected, `telegram-status` explains how to link it.
   Report that instead of guessing.

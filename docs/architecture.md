@@ -117,6 +117,8 @@ Telegram at request time. Uploads (`/my/upload`, one-time `/u/<token>` links fro
 `uploadStream`; `UploadStore` keeps only the resulting Telegram file handle.
 Every read checks ownership and the source account's attachment. Nothing is
 written to SQLite or disk, and a restart invalidates tickets and pending uploads.
+`telegram-view-media` shows a picture or a preview frame inline and never issues
+a ticket, so it is read-only.
 See [downloads.md](./downloads.md) for the flow, limits, threat model and
 recovery.
 

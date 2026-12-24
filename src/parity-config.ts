@@ -57,6 +57,11 @@ export const CLOUD_ONLY: ExclusionEntry[] = [
     reason:
       "One-time HTTP upload link that streams a local file into Telegram for agents without a browser sign-in. Cloud-only — OSS send tools read local paths directly.",
   },
+  {
+    name: "telegram-view-media",
+    reason:
+      "Shows a picture inline without a download ticket, so it can be read-only. Cloud-only — the OSS download tool saves files to the local disk.",
+  },
 ];
 
 export const EXPLICIT_EXCLUDED: ExclusionEntry[] = [

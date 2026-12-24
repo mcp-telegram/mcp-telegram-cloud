@@ -165,6 +165,7 @@ export const SLOW_TOOLS: ReadonlySet<string> = new Set([
   "telegram-edit-story",
   "telegram-set-profile-photo",
   "telegram-download-media",
+  "telegram-view-media",
   "telegram-transcribe-audio",
   "telegram-get-transcription",
 ]);
