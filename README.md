@@ -19,9 +19,10 @@ or [run the single-user CLI locally](https://github.com/mcp-telegram/mcp-telegra
 - Read, write and destructive tools. Destructive ones (delete, ban,
   leave) are off by default and enabled per user at `/my/settings`;
   write actions are shown to the user for confirmation by the client.
-- OAuth 2.0 with dynamic client registration and PKCE (RFC 8414 +
-  7591 + 7636). QR login is embedded in the OAuth authorize page —
-  connect once; the client keeps its token and refreshes it silently.
+- OAuth 2.0 with PKCE (RFC 8414 + 7636). Clients register dynamically
+  (RFC 7591) or identify themselves with a client ID metadata document.
+  QR login is embedded in the OAuth authorize page — connect once; the
+  client keeps its token and refreshes it silently.
 
 ## Quick start (hosted)
 
@@ -85,10 +86,10 @@ tools; `bun check-parity` lists the exact set), in three tiers:
   a QR scan) and sees their history at `/my/audit`; a separate daily limit
   applies.
 
-Three upstream tools are never exposed because they conflict with the
-OAuth/QR session model: `telegram-login`, `telegram-logout` and
-`telegram-terminate-session`. Stars tools are opt-in for self-hosters
-(`MCP_TELEGRAM_ENABLE_STARS=1`).
+Four upstream tools are never exposed. `telegram-login`, `telegram-logout` and
+`telegram-terminate-session` conflict with the OAuth/QR session model, and
+`telegram-export-chat` writes to the disk of the server it runs on. Stars tools
+are opt-in for self-hosters (`MCP_TELEGRAM_ENABLE_STARS=1`).
 
 ## Downloading a voice note or file
 
