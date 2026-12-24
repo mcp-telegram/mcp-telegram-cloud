@@ -90,9 +90,9 @@ Single Bun process. Inside it:
   same process. There are no worker processes and no IPC. Large listings run
   one at a time per user (`HEAVY_CALL_LIMIT`, see `src/heavy-call-gate.ts`),
   which limits how much one user can load the shared process; it does not
-  isolate users from each other. The only worker thread is
-  the admin user report (`src/admin-users-worker.ts`), which reads SQLite
-  read-only.
+  isolate users from each other. Two worker threads use the
+  same database file: WAL checkpoints (`src/db-checkpoint-worker.ts`) and, only
+  while it runs, the read-only admin user report (`src/admin-users-worker.ts`).
 - When the MCP-session reaper (`MCP_IDLE_REAP_MS`, default 10 min) closes a
   user's last MCP session, the MTProto socket of the user's primary account
   is disconnected (secondary accounts' clients are not; they stay connected),
@@ -211,7 +211,17 @@ Claude.ai  ─── /mcp + Bearer ──▶  cloud
 
 ## Storage layout
 
-All in one SQLite file at `DATABASE_PATH`. Tables:
+All in one SQLite file at `DATABASE_PATH`, in WAL mode. Every query runs on the event loop, so a
+slow disk stops the server while a write waits for it:
+
+- Checkpoints (moving the WAL into the database) run on a worker thread once the WAL holds 8000
+  pages (32 MB), see [`src/db-checkpoint.ts`](../src/db-checkpoint.ts). Expect `cloud.db-wal` to
+  stay at about that size. If the worker stops, the server logs `db.checkpoint.worker_stopped`
+  and goes back to SQLite's own checkpoints. SQLite before 3.51.3 always uses its own.
+- A write of 200 ms or longer is logged as `db.slow_write` with the statement and the table, never
+  the values.
+
+Tables:
 
 | Table | Purpose | Notes |
 | --- | --- | --- |

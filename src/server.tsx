@@ -3,6 +3,7 @@
 import "dotenv/config";
 import { Hono } from "hono";
 import { config, SENTINEL_LOG_HASH_SALT } from "./config.js";
+import { startCheckpointer } from "./db-checkpoint.js";
 import { DestructiveGuard } from "./destructive-guard.js";
 import { HTTP_IDLE_TIMEOUT_S } from "./http-timeouts.js";
 import { purgeLegacyUploads } from "./legacy-uploads.js";
@@ -330,6 +331,7 @@ registerGauge(
 
 // Process memory and event-loop lag (cause of the unhealthy restarts, see process-health.ts).
 startProcessHealth();
+const checkpointer = startCheckpointer(sessions.getDb());
 startMetricsFlush();
 startIdleReaper(sessions);
 
@@ -383,6 +385,8 @@ for (const sig of ["SIGTERM", "SIGINT"] as const) {
     stopTraceFlush();
     stopIdleReaper();
     stopProcessHealth();
+    // Not awaited: a slow disk would hold up the rest. SQLite survives an interrupted checkpoint.
+    void checkpointer.stop();
     // Stop HTTP before the final flush so spans of requests still resolving land in
     // `exportQueue` first (the SIGTERM tick can race `accessLog`'s `await next()`).
     // Idle SSE streams are closed here, not awaited: see `stopHttpServer`.
