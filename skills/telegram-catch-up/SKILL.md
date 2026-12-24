@@ -30,8 +30,14 @@ without fetching any conversations.
 
 1. Call `telegram-get-unread` first. It returns the dialogs with unread
    counters and is the cheapest entry point.
-2. If the user named a chat or a folder, resolve it with
-   `telegram-search-chats` and work only inside that scope.
+2. If the user named a chat, resolve it with `telegram-search-chats` and work
+   only inside that scope. For a folder, find its ID with
+   `telegram-get-chat-folders`, call the tool again with that `folderId`, and
+   read only the unread dialogs the folder lists as pinned or included. A folder
+   can also take in chats by type. Add those only when it does not leave out
+   muted or archived chats and never add its excluded chats: the unread list
+   does not show what is muted or archived. Otherwise say that chats added by
+   type were not checked, and ask before reading them.
 3. Read the actual messages with `telegram-read-messages` for each dialog you
    will report on. Never summarize from the dialog preview alone — the preview
    holds one truncated line.
@@ -39,7 +45,9 @@ without fetching any conversations.
    each active topic with `telegram-read-topic-messages`. Reporting a forum
    group as a single stream loses the structure the user needs.
 5. Stop gathering after 10 dialogs. If more are unread, report the busiest 10
-   and state how many were left out.
+   and state how many were left out. `telegram-get-unread` looks only through
+   the most recent dialogs (three times its `limit`), so say "at least" and
+   raise `limit` when the user wants a folder or everything.
 
 ## Report
 
@@ -49,7 +57,8 @@ Group the output by chat, most active first. For each chat give:
 - What happened, in one to three sentences.
 - Who is waiting for the user: quote the sender and the request.
 - A link from `telegram-get-message-link` for anything that needs an answer or
-  a decision, so the user can jump straight there.
+  a decision, so the user can jump straight there. Private chats and basic
+  groups have no message links: give the sender and the time instead.
 
 Finish with a short "needs your reply" list across all chats. If nothing needs
 a reply, say so plainly instead of padding the summary.

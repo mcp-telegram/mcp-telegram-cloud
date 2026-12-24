@@ -9,12 +9,9 @@ which tool to call first, when to stop and ask, and what the answer must
 contain. `telegram-reply` additionally requires explicit user confirmation of
 the recipient and the exact text before anything is sent.
 
-Delivery: zip the skill directories at archive root and upload the archive on
-the **Skills** tab of the plugin submission portal.
-
-```sh
-cd skills && zip -r -X /tmp/mcp-telegram-skills.zip telegram-* -x '.*' '__MACOSX*'
-```
+Delivery: the skill directories go into the `skills/` folder of the plugin ZIP,
+next to `plugin.json` and `mcp.json`. Users get a changed skill only with a new
+plugin version, after its review.
 
 The alternative — serving skills from the MCP server via the draft SEP-2640
 `skills/list` extension so they are imported at **Scan Tools** — is not

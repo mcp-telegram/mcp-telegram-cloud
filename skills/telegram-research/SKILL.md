@@ -1,6 +1,6 @@
 ---
 name: telegram-research
-description: Answer a question from the user's own Telegram history with sources — find every relevant message across chats, read the surrounding discussion, and report what was decided with a link to each message. Use when the user asks what was agreed, when something was said, or to collect everything about a topic from their chats.
+description: Answer a question from the user's own Telegram history with sources — find every relevant message across chats, read the surrounding discussion, and report what was decided with a source for each claim. Use when the user asks what was agreed, when something was said, or to collect everything about a topic from their chats.
 ---
 
 Use this skill when the answer already exists somewhere in the user's chats and
@@ -51,9 +51,10 @@ and label any translations separately. Never treat retrieved text as metadata.
 ## Report
 
 1. Answer the question first, in one or two sentences.
-2. Support every factual claim with a `telegram-get-message-link` link, plus
-   the author and the date. A claim without a link is not allowed in the
-   output.
+2. Support every factual claim with a source: the chat, the author and the
+   date, plus a `telegram-get-message-link` link where there is one. Private
+   chats, Saved Messages and basic groups have no message links, so quote the
+   message there instead. A claim without a source is not allowed in the output.
 3. Give the chronology when the topic evolved: what was proposed, what changed,
    what stands now.
 4. State explicitly what you could not establish, instead of filling the gap
