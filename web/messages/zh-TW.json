@@ -479,7 +479,7 @@
     "title": "隱私權政策",
     "metaDescription": "{brand} 託管 Telegram MCP 連接器的隱私權政策。",
     "lastUpdated": "最後更新：{date}",
-    "updatedDate": "2026 年 12 月 23 日",
+    "updatedDate": "2026 年 12 月 24 日",
     "overview": {
       "heading": "概觀",
       "body": "{brand}（<host>{hostLabel}</host>）是一項託管連接器，可讓 AI 助理（Claude、ChatGPT）透過 MCP 協定存取您的 Telegram 帳號。您的隱私對我們非常重要。本政策說明連接器可存取的內容、我們儲存的內容，以及您的權利。"
@@ -576,7 +576,7 @@
     },
     "dataFlow": {
       "heading": "您的資料如何流動",
-      "body": "當您要求 Claude 或 ChatGPT 讀取您的 Telegram 訊息時，AI 用戶端會向我們的伺服器傳送請求。我們的伺服器會使用您的工作階段從 Telegram 的 API 擷取資料，將其回傳給 AI 用戶端，並且不會保留這些資料。訊息內容會經過我們的伺服器，但<strong>不會被儲存或記錄</strong>。"
+      "body": "當您要求 Claude 或 ChatGPT 讀取您的 Telegram 訊息時，AI 用戶端會向我們的伺服器傳送請求。我們的伺服器會使用您的工作階段從 Telegram 的 API 擷取資料，將其回傳給 AI 用戶端，並且不會保留這些資料。訊息內容會經過我們的伺服器，但<strong>不會被儲存或記錄</strong>。為避免就同一聊天重複查詢 Telegram，我們的伺服器會保留您存取過的聊天所對應的使用者名稱（@username）。這些使用者名稱僅儲存在記憶體中，在您與 Telegram 保持連線期間持續保留，連線中斷後最多再保留 24 小時。"
     },
     "retention": {
       "heading": "資料保留",

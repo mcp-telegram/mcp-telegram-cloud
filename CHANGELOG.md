@@ -7,6 +7,19 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.75.0] - 2026-12-24
+
+### Changed
+
+- Reading messages by `@username` no longer asks Telegram again after a pause in
+  the conversation: names are kept in memory for 24 hours. Telegram limits these
+  lookups per day.
+- While Telegram refuses lookups, chats from your own list are still found, and
+  other names get an answer with the time left.
+- Sending does not use the remembered names.
+- The [privacy policy](https://mcp-telegram.com/privacy) says that these names are
+  kept, and for how long.
+
 ## [2.74.5] - 2026-12-24
 
 ### Fixed

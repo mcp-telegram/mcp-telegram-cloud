@@ -479,7 +479,7 @@
     "title": "Datenschutzerklärung",
     "metaDescription": "Datenschutzerklärung für den gehosteten Telegram-MCP-Connector von {brand}.",
     "lastUpdated": "Zuletzt aktualisiert: {date}",
-    "updatedDate": "23. Dezember 2026",
+    "updatedDate": "24. Dezember 2026",
     "overview": {
       "heading": "Überblick",
       "body": "{brand} (<host>{hostLabel}</host>) ist ein gehosteter Connector, der KI-Assistenten (Claude, ChatGPT) über das MCP-Protokoll Zugriff auf Ihr Telegram-Konto ermöglicht. Ihre Privatsphäre ist uns wichtig. Diese Richtlinie erläutert, worauf der Connector zugreifen kann, was wir speichern und welche Rechte Sie haben."
@@ -576,7 +576,7 @@
     },
     "dataFlow": {
       "heading": "Wie Ihre Daten fließen",
-      "body": "Wenn Sie Claude oder ChatGPT bitten, Ihre Telegram-Nachrichten zu lesen, sendet der KI-Client eine Anfrage an unseren Server. Unser Server ruft mithilfe Ihrer Sitzung Daten von der Telegram-API ab, gibt sie an den KI-Client zurück und speichert sie nicht. Nachrichteninhalte durchlaufen unseren Server, werden aber <strong>nicht gespeichert oder protokolliert</strong>."
+      "body": "Wenn Sie Claude oder ChatGPT bitten, Ihre Telegram-Nachrichten zu lesen, sendet der KI-Client eine Anfrage an unseren Server. Unser Server ruft mithilfe Ihrer Sitzung Daten von der Telegram-API ab, gibt sie an den KI-Client zurück und speichert sie nicht. Nachrichteninhalte durchlaufen unseren Server, werden aber <strong>nicht gespeichert oder protokolliert</strong>. Damit wir denselben Chat nicht erneut bei Telegram abfragen müssen, hält unser Server die Benutzernamen (@username) der Chats, die Sie öffnen oder in die Sie schreiben, vor. Sie werden ausschließlich im Arbeitsspeicher gespeichert, solange Ihre Verbindung zu Telegram besteht und für höchstens 24 Stunden danach."
     },
     "retention": {
       "heading": "Datenspeicherung",

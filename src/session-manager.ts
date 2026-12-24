@@ -11,6 +11,7 @@ import { isDeadlineError, withDeadline } from "./deadline.js";
 import { logUser } from "./logger.js";
 import { watchSlowWrites } from "./slow-writes.js";
 import { incr, SESSION_DEAD } from "./telemetry/metrics.js";
+import { logUsernameLookup } from "./username-lookup-log.js";
 
 interface UserSession {
   telegram: TelegramService;
@@ -408,7 +409,7 @@ export class SessionManager {
 
     // Only add to pool if connection succeeded — don't cache broken sessions
     if (outcome === "connected") {
-      this.sessions.set(userId, {
+      this.addToPool(userId, userId, {
         telegram,
         connectedAt: new Date(),
         lastActivity: new Date(),
@@ -995,6 +996,12 @@ export class SessionManager {
     return { loggedOut };
   }
 
+  /** The only way into the pool, so that every client in it reports its username lookups. */
+  private addToPool(key: string, ownerUserId: string, entry: UserSession): void {
+    entry.telegram.onUsernameLookup = (outcome) => logUsernameLookup(ownerUserId, outcome);
+    this.sessions.set(key, entry);
+  }
+
   /** Create a standalone TelegramService (not tracked in the pool) for temporary use like QR login */
   createTempTelegram(): TelegramService {
     return this.telegramFactory(this.apiId, this.apiHash);
@@ -1030,7 +1037,7 @@ export class SessionManager {
     // never a TelegramService that is mid-logOut. The teardown of the old auth key happens
     // fire-and-forget after the swap.
     const adoptedSession = telegram.getSessionString();
-    this.sessions.set(userId, {
+    this.addToPool(userId, userId, {
       telegram,
       connectedAt: new Date(),
       lastActivity: new Date(),
@@ -1147,7 +1154,7 @@ export class SessionManager {
         if (pooled) {
           pooled.telegram.disconnect().catch(() => {});
         }
-        this.sessions.set(userId, {
+        this.addToPool(userId, userId, {
           telegram,
           connectedAt: new Date(),
           lastActivity: new Date(),
@@ -1452,7 +1459,7 @@ export class SessionManager {
         .prepare("SELECT 1 FROM telegram_accounts WHERE owner_user_id = ? AND account_id = ?")
         .get(ownerUserId, accountId);
       if (connected && stillThere) {
-        this.sessions.set(key, { telegram, connectedAt: new Date(), lastActivity: new Date() });
+        this.addToPool(key, ownerUserId, { telegram, connectedAt: new Date(), lastActivity: new Date() });
       } else if (connected) {
         void withDeadline("disconnect", config.telegramConnectTimeoutMs, () => telegram.disconnect()).catch(() => {});
       }

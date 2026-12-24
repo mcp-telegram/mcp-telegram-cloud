@@ -479,7 +479,7 @@
     "title": "Chính sách quyền riêng tư",
     "metaDescription": "Chính sách quyền riêng tư cho trình kết nối Telegram MCP được lưu trữ {brand}.",
     "lastUpdated": "Cập nhật lần cuối: {date}",
-    "updatedDate": "23 tháng 12 năm 2026",
+    "updatedDate": "24 tháng 12 năm 2026",
     "overview": {
       "heading": "Tổng quan",
       "body": "{brand} (<host>{hostLabel}</host>) là một trình kết nối được lưu trữ trên máy chủ, cho phép các trợ lý AI (Claude, ChatGPT) truy cập tài khoản Telegram của bạn thông qua giao thức MCP. Quyền riêng tư của bạn rất quan trọng đối với chúng tôi. Chính sách này giải thích trình kết nối có thể tiếp cận những gì, chúng tôi lưu trữ những gì, và các quyền của bạn."
@@ -576,7 +576,7 @@
     },
     "dataFlow": {
       "heading": "Cách dữ liệu của bạn luân chuyển",
-      "body": "Khi bạn yêu cầu Claude hoặc ChatGPT đọc tin nhắn Telegram của bạn, ứng dụng AI sẽ gửi một yêu cầu đến máy chủ của chúng tôi. Máy chủ của chúng tôi lấy dữ liệu từ API của Telegram bằng phiên của bạn, trả lại cho ứng dụng AI và không lưu giữ nó. Nội dung tin nhắn đi qua máy chủ của chúng tôi nhưng <strong>không được lưu trữ hoặc ghi lại</strong>."
+      "body": "Khi bạn yêu cầu Claude hoặc ChatGPT đọc tin nhắn Telegram của bạn, ứng dụng AI sẽ gửi một yêu cầu đến máy chủ của chúng tôi. Máy chủ của chúng tôi lấy dữ liệu từ API của Telegram bằng phiên của bạn, trả lại cho ứng dụng AI và không lưu giữ nó. Nội dung tin nhắn đi qua máy chủ của chúng tôi nhưng <strong>không được lưu trữ hoặc ghi lại</strong>. Để không phải hỏi lại Telegram về cùng một cuộc trò chuyện, máy chủ của chúng tôi lưu tên người dùng (@username) của các cuộc trò chuyện bạn đã truy cập. Các tên người dùng này chỉ được lưu trong bộ nhớ RAM trong suốt thời gian bạn kết nối với Telegram và tối đa 24 giờ sau khi kết nối kết thúc."
     },
     "retention": {
       "heading": "Lưu giữ dữ liệu",
