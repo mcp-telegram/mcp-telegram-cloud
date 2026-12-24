@@ -7,6 +7,13 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.74.5] - 2026-12-24
+
+### Fixed
+
+- `telegram-create-poll` creates quizzes again. Telegram rejected every quiz with
+  `QUIZ_CORRECT_ANSWER_INVALID`, whichever option was marked as correct.
+
 ## [2.74.3] - 2026-12-24
 
 ### Changed
