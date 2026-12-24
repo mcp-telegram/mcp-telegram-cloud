@@ -7,6 +7,13 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.76.1] - 2026-12-24
+
+### Fixed
+
+- `telegram-view-media` shows a preview of about 320 pixels. It was Telegram's
+  blurred placeholder of 40 pixels, on which nothing could be made out.
+
 ## [2.76.0] - 2026-12-24
 
 ### Added

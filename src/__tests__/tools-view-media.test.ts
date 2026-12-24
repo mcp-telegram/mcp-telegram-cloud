@@ -28,7 +28,7 @@ function setup(
   preview: Preview | Error = { buffer: JPEG, mimeType: "image/jpeg", isThumb: true },
   onDownload = () => {},
 ) {
-  const thumbs: Array<number | undefined> = [];
+  const thumbs: Array<number | string | undefined> = [];
   let attachment = "attachment";
   const deps = {
     telegram: {
@@ -38,7 +38,11 @@ function setup(
         if (info instanceof Error) throw info;
         return { kind: "document", fileId: "d:1", ...info };
       },
-      downloadMediaBounded: async (_chat: string, _id: number, options: { thumb?: number; maxBytes: number }) => {
+      downloadMediaBounded: async (
+        _chat: string,
+        _id: number,
+        options: { thumb?: number | string; maxBytes: number },
+      ) => {
         assert.equal(options.maxBytes, MAX_INLINE_MEDIA);
         thumbs.push(options.thumb);
         onDownload();
@@ -73,7 +77,7 @@ describe("telegram-view-media", () => {
   it("shows the small preview by default", async () => {
     const { view, thumbs } = setup(PHOTO);
     const { content } = await view();
-    assert.deepEqual(thumbs, [0]);
+    assert.deepEqual(thumbs, ["preview"]);
     assert.deepEqual(content[0], { type: "image", data: JPEG.toString("base64"), mimeType: "image/jpeg" });
     assert.match(content[1]?.text ?? "", /^Preview .*full:true/);
   });
@@ -88,7 +92,7 @@ describe("telegram-view-media", () => {
   it("shows the preview frame of a video, never the video, even with full:true", async () => {
     const { view, thumbs } = setup(VIDEO);
     const { content } = await view({ full: true });
-    assert.deepEqual(thumbs, [0]);
+    assert.deepEqual(thumbs, ["preview"]);
     assert.equal(content[0]?.type, "image");
     assert.equal(content[1]?.text, 'Preview (0 KB image/jpeg) of a file "clip.mp4", video/mp4, 17578 KB.');
   });
@@ -118,7 +122,7 @@ describe("telegram-view-media", () => {
       { buffer: JPEG, mimeType: "image/webp", isThumb: true },
     );
     assert.equal((await view()).content[0]?.mimeType, "image/webp");
-    assert.deepEqual(thumbs, [0]);
+    assert.deepEqual(thumbs, ["preview"]);
   });
 
   it("a crafted name or type stays on one line, inside the quotes", async () => {
