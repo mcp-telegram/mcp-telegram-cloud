@@ -118,7 +118,7 @@ export const ACCOUNTS_TOOLS: ToolDefinition[] = [
   {
     name: "telegram-accounts-add",
     description:
-      "Attach a NEW Telegram account to this connector. Returns a short-lived URL (10 min); open it on any device and scan the QR with the Telegram account you want to add. After login the account joins the list and you can switch to it. The primary account is unchanged — adding does NOT log it out.",
+      "Attach a NEW Telegram account to this connector. Returns a short-lived URL (10 min); open it on any device and scan the QR with the Telegram account you want to add. After login the new account becomes the active one at once, so the next tool calls read and send from it until you switch back. Adding does NOT log the primary account out.",
     inputSchema: {
       label: z
         .string()
@@ -143,7 +143,9 @@ export const ACCOUNTS_TOOLS: ToolDefinition[] = [
       ];
       if (normLabel)
         lines.push(`Label: "${normLabel}" — switch later with: telegram-accounts-switch identifier=${normLabel}`);
-      lines.push("After scanning the QR, run telegram-accounts-list to confirm the new account appears.");
+      lines.push(
+        "Once the login is complete (after the two-step password, if there is one), the new account becomes active and the next calls use it. Run telegram-accounts-list to see which account is active, and telegram-accounts-switch to choose another.",
+      );
       return textResult(lines.join("\n"));
     },
   },

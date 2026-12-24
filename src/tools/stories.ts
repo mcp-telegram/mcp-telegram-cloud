@@ -194,7 +194,8 @@ export const STORIES_TOOLS: ToolDefinition[] = [
 
   {
     name: "telegram-toggle-story-pinned",
-    description: "Pin or unpin stories in your profile highlights (Telegram allows up to 3 pinned stories).",
+    description:
+      "Pin stories to your profile (or your channel's) so they stay there after they expire, or unpin them. Works for active and archived stories.",
     inputSchema: {
       chatId: z.string().default("me").describe("Peer owning the stories"),
       ids: z.array(z.number().int().positive()).min(1).max(100).describe("Story IDs to pin or unpin"),
@@ -213,7 +214,7 @@ export const STORIES_TOOLS: ToolDefinition[] = [
   {
     name: "telegram-toggle-story-pinned-to-top",
     description:
-      "Pin stories to the very top of your pinned row. Pass an empty array [] to clear all top-pinned stories.",
+      "Pin stories to the very top of your profile. Telegram limits how many can be there. Pass an empty array [] to clear all top-pinned stories.",
     inputSchema: {
       chatId: z.string().default("me").describe("Peer owning the stories"),
       ids: z.array(z.number().int().positive()).max(100).describe("Story IDs to pin to the top row; pass [] to clear"),

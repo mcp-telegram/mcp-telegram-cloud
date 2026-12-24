@@ -7,6 +7,16 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.74.3] - 2026-12-24
+
+### Changed
+
+- Tool descriptions say what the tools do. `telegram-search-global` searches all
+  chats of your account, not only public ones. `telegram-accounts-add` makes the
+  new account active once its login is complete. `telegram-delete-message`
+  deletes for everyone. `telegram-toggle-story-pinned` has no limit of three
+  stories; Telegram's limit is on stories pinned to the top of the profile.
+
 ## [2.74.0] - 2026-12-23
 
 ### Added

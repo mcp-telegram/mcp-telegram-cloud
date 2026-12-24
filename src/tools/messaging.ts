@@ -762,7 +762,7 @@ export const MESSAGING_TOOLS: ToolDefinition[] = [
   // ─── Destructive (Phase 2.1, gated by DestructiveGuard) ─────────────────
   {
     name: "telegram-delete-message",
-    description: "Delete messages in a Telegram chat. Irreversible.",
+    description: "Delete messages in a Telegram chat for everyone, not only for you. Irreversible.",
     inputSchema: {
       // Cloud tightens vs upstream `z.array(z.number())` to match the
       // `telegram-delete-scheduled` shape and the actual MTProto

@@ -125,7 +125,8 @@ export const READ_TOOLS: ToolDefinition[] = [
 
   {
     name: "telegram-search-global",
-    description: "Search messages globally across all public Telegram chats and channels",
+    description:
+      "Search messages by text across all chats of this account: private chats, groups, channels and Saved Messages",
     inputSchema: {
       query: z.string().describe("Search text"),
       limit: z.number().default(20).describe("Max results"),
@@ -932,7 +933,7 @@ export const READ_TOOLS: ToolDefinition[] = [
   {
     name: "telegram-get-my-role",
     description:
-      "Get the current user's role in a chat. Returns one of: creator, admin, member, banned, left (channels/supergroups), user (private chats), or unknown for unsupported entity types.",
+      "Get the current user's role in a chat. Returns one of: creator, admin, member, banned, left or not a member (channels/supergroups), user (private chats), or unknown for unsupported entity types.",
     inputSchema: {
       chatId: z.string().describe("Chat ID or username"),
     },
