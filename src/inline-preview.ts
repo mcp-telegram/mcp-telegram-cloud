@@ -18,6 +18,9 @@ export interface InlinePreview {
   isThumb: boolean;
 }
 
+/** The whole image, one of about 320 pixels, or Telegram's smallest: often a blurred 40-pixel one. */
+export type PreviewSize = "full" | "preview" | "smallest";
+
 /** The media of one message, read for the account that was active when the call arrived. */
 export interface MessageMedia {
   info: MediaInfo;
@@ -26,7 +29,7 @@ export interface MessageMedia {
   /** Throws when the account was detached or replaced while Telegram was answering. */
   assertReadable: () => void;
   /** The image, "too-large" for the inline limit, or undefined when it is not an image. */
-  loadPreview: (full: boolean) => Promise<InlinePreview | "too-large" | undefined>;
+  loadPreview: (size: PreviewSize) => Promise<InlinePreview | "too-large" | undefined>;
 }
 
 /** Look a message's media up. Every Telegram call goes through one queue and one deadline. */
@@ -52,14 +55,14 @@ export async function openMessageMedia(
   };
   const info = await queued((t) => t.getMediaInfo(chatId, messageId));
 
-  const loadPreview: MessageMedia["loadPreview"] = async (full) => {
+  const loadPreview: MessageMedia["loadPreview"] = async (size) => {
     let preview: InlinePreview;
     try {
       preview = await queued((t, signal) =>
         t.downloadMediaBounded(chatId, messageId, {
           maxBytes: MAX_INLINE_MEDIA,
           signal,
-          ...(!full && { thumb: 0 }),
+          ...(size !== "full" && { thumb: size === "preview" ? ("preview" as const) : 0 }),
         }),
       );
     } catch (e) {

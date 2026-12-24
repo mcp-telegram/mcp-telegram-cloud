@@ -408,7 +408,7 @@ export const READ_TOOLS: ToolDefinition[] = [
       if (file) return ticketResult();
 
       // Inline previews never hold more than the inline cap and never touch the ticket store.
-      const preview = await loadPreview(full === true);
+      const preview = await loadPreview(full ? "full" : "smallest");
       const infoMime = normalizeMimeType(info.mimeType);
       if (preview === "too-large" && infoMime.startsWith("image/")) {
         assertReadable(); // Even the size note must not come from an account detached meanwhile.
@@ -453,7 +453,7 @@ export const READ_TOOLS: ToolDefinition[] = [
       const mimeType = normalizeMimeType(info.mimeType);
       const isImage = isInlineImage(mimeType);
       // Only an image has a full version to show; of a video or an animated sticker, just the preview.
-      const preview = HAS_PICTURE.test(mimeType) ? await loadPreview(isImage && full === true) : undefined;
+      const preview = HAS_PICTURE.test(mimeType) ? await loadPreview(isImage && full ? "full" : "preview") : undefined;
       assertReadable();
       if (preview && preview !== "too-large") {
         const what = `(${kilobytes(preview.buffer.length)} KB ${preview.mimeType})`;
