@@ -4,8 +4,8 @@ Public roadmap for `mcp-telegram-cloud`. This is a **living document** — items
 priorities shift, dates are not promises. Maintained by one person in spare time
 (see [README §Maintenance](README.md#maintenance)).
 
-**Last updated:** 2026-12-23
-**Current version:** 2.74.0 (server) / 2.74.0 (website) / [`@overpod/mcp-telegram` 1.54.0](https://github.com/mcp-telegram/mcp-telegram) (upstream)
+**Last updated:** 2026-12-24
+**Current version:** 2.74.2 (server) / 2.74.0 (website) / [`@overpod/mcp-telegram` 1.54.1](https://github.com/mcp-telegram/mcp-telegram) (upstream)
 
 > **Planned work and its status now live on the public
 > [roadmap board](https://github.com/orgs/mcp-telegram/projects/1)** (horizons
@@ -127,6 +127,10 @@ Explicitly **not** on the roadmap. If this changes, it'll be noted in the
 
 ## Done (recent highlights)
 
+- **2026-12-23** - **Apps can sign in without registering** (v2.74.0): a
+  `client_id` may be the address of a metadata document on the app's own
+  website, and the sign-in page names that domain. Dynamic registration keeps
+  working.
 - **2026-12-21** - **Chats are found by numeric ID beyond the first 100
   dialogs** (v2.70.0). Tools print channel and group IDs in the marked form
   (`-100...` / `-...`), which keeps them apart from user IDs.

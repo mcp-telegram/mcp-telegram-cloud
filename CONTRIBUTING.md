@@ -34,7 +34,7 @@ the upstream repo. Cloud only **whitelists** which upstream tools are exposed.
 
 ## Development setup
 
-Requirements: [Bun](https://bun.sh) 1.4.
+Requirements: [Bun](https://bun.sh) 1.5+.
 
 ```bash
 bun install
