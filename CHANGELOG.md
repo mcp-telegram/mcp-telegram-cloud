@@ -7,6 +7,15 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.76.0] - 2026-12-24
+
+### Added
+
+- `telegram-view-media` shows a photo, a sticker or the preview frame of a video.
+  It only reads, so apps may skip the confirmation they ask for before
+  `telegram-download-media`, which stays as it is and is still the way to get a
+  file. In ChatGPT the new tool appears after OpenAI's daily check.
+
 ## [2.75.0] - 2026-12-24
 
 ### Changed

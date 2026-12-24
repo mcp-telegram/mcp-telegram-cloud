@@ -3,7 +3,12 @@
   "review": "OpenAI resubmission 1.0.4 (2026-11-26): telegram-add-contact by username or ID, no phone number",
   "capturedAt": "2026-11-26",
   "source": "tools/list of the hosted image: real registry, Dockerfile MCP_TELEGRAM_ENABLE_* flags, in-memory transport (scripts/capture-reviewed-contract.ts)",
-  "servedButNotReviewed": [],
+  "servedButNotReviewed": [
+    {
+      "name": "telegram-view-media",
+      "reason": "Read-only way to look at a picture (issue #120), added after submission 1.0.4; telegram-download-media is unchanged."
+    }
+  ],
   "tools": [
     {
       "name": "telegram-accounts-add",

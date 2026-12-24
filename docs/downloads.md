@@ -8,7 +8,8 @@ There is no permanent public link: `url` needs the owner's sign-in, and
 `oneTimeUrl` is a short-lived bearer link (see below).
 
 Without `file`, images come back as a small inline thumbnail (`full: true`
-returns the full image inline, up to about 950 KB).
+returns the full image inline, up to about 950 KB). To only look at a picture
+there is `telegram-view-media`: the same preview, read-only, never a ticket.
 
 ## Flow for an assistant / MCP host
 
