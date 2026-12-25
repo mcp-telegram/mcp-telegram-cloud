@@ -9,7 +9,7 @@ import { decryptSecret, encryptionEnabled, encryptSecret, hashToken, isEncrypted
 import { relaxedWrite } from "./db-durability.js";
 import { isDeadlineError, withDeadline } from "./deadline.js";
 import { logUser } from "./logger.js";
-import { watchSlowWrites } from "./slow-writes.js";
+import { watchSlowQueries } from "./slow-queries.js";
 import { incr, SESSION_DEAD } from "./telemetry/metrics.js";
 import { logUsernameLookup } from "./username-lookup-log.js";
 
@@ -155,7 +155,7 @@ export class SessionManager {
       new TelegramService(apiId, apiHash, { clientInfo: CLOUD_CLIENT_INFO }),
   ) {
     this.db = new Database(dbPath);
-    watchSlowWrites(this.db);
+    watchSlowQueries(this.db);
     this.db.exec("PRAGMA journal_mode = WAL");
     // FULL on purpose (also SQLite's default): revocations and deletions must survive a
     // host power loss. Frequent bookkeeping writes opt out through relaxedWrite.
