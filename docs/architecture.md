@@ -214,14 +214,17 @@ Claude.ai  ─── /mcp + Bearer ──▶  cloud
 ## Storage layout
 
 All in one SQLite file at `DATABASE_PATH`, in WAL mode. Every query runs on the event loop, so a
-slow disk stops the server while a write waits for it:
+slow disk stops the server while a query waits for it:
 
 - Checkpoints (moving the WAL into the database) run on a worker thread once the WAL holds 8000
   pages (32 MB), see [`src/db-checkpoint.ts`](../src/db-checkpoint.ts). Expect `cloud.db-wal` to
   stay at about that size. If the worker stops, the server logs `db.checkpoint.worker_stopped`
   and goes back to SQLite's own checkpoints. SQLite before 3.51.3 always uses its own.
-- A write of 200 ms or longer is logged as `db.slow_write` with the statement and the table, never
-  the values.
+- A query of 200 ms or longer on the server's connection is logged as `db.slow_write` or
+  `db.slow_read` with the statement and the table, never the values. A transaction is logged once,
+  as a whole. Worker threads have their own connections and are not measured.
+- The number of calls a user made today is counted once at start and then kept in memory, so the
+  daily limit does not read `usage_log` on every tool call.
 
 Tables:
 

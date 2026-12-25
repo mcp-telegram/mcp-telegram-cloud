@@ -1,10 +1,20 @@
 import type { Database, Statement } from "bun:sqlite";
 import { relaxedWrite } from "./db-durability.js";
 
+const utcDay = (): string => new Date().toISOString().slice(0, 10);
+
 /** Lightweight usage tracking — logs every MCP tool call for analytics & future rate limiting */
 export class UsageTracker {
   private db: Database;
   private insertStmt: Statement;
+  /** UTC day that `todayCounts` belongs to, `YYYY-MM-DD` as in `created_at`. */
+  private countedDay = utcDay();
+  /**
+   * Calls per user today. Kept in memory because every tool call needs it, and after a user's pause
+   * their index pages have to come from the disk: two stops of 5 and 12 s were traced to that read
+   * (23-24.12.2026).
+   */
+  private readonly todayCounts = new Map<string, number>();
 
   constructor(db: Database) {
     this.db = db;
@@ -28,15 +38,35 @@ export class UsageTracker {
     // server.tsx, past the old container's drain (see ensureUserTimeIndex).
     if (this.db.prepare("SELECT 1 FROM usage_log LIMIT 1").all().length === 0) this.ensureUserTimeIndex();
     this.insertStmt = this.db.prepare("INSERT INTO usage_log (user_id, tool_name, client) VALUES (?, ?, ?)");
+    this.loadTodayCounts();
+  }
+
+  /**
+   * One read before the server takes requests. `+user_id` keeps SQLite on the `created_at` index:
+   * grouping by the plain column makes it walk the whole user index, two million rows.
+   * Calls that the previous container logs after this point, during a rollout, are not counted.
+   */
+  private loadTodayCounts(): void {
+    const rows = this.db
+      .prepare("SELECT user_id AS userId, COUNT(*) AS count FROM usage_log WHERE created_at >= ? GROUP BY +user_id")
+      .all(this.countedDay) as { userId: string; count: number }[];
+    for (const { userId, count } of rows) this.todayCounts.set(userId, count);
+  }
+
+  private countsForToday(): Map<string, number> {
+    const day = utcDay();
+    if (day !== this.countedDay) {
+      this.countedDay = day;
+      this.todayCounts.clear();
+    }
+    return this.todayCounts;
   }
 
   /**
    * Index `usage_log(user_id, created_at, client)` to cover the admin activity scan too.
    *
-   * `getTodayCount` runs on every tool call. With only `(user_id)` SQLite walked the user's
-   * whole history to filter by date (113k rows for the busiest user, tens of milliseconds
-   * with a warm cache), synchronously on the event loop. The composite index answers it
-   * from the index alone and also covers the per-user GROUP BY / DISTINCT queries.
+   * It covers the per-user GROUP BY / DISTINCT queries. The daily count used it on every tool
+   * call before it moved to memory (see `todayCounts`).
    *
    * Building it over a populated table takes about a second per million rows and holds the
    * write lock meanwhile, so the server calls this after the old container's drain: during
@@ -69,8 +99,11 @@ export class UsageTracker {
 
   /** Log a single tool call (synchronous, fast) */
   logToolCall(userId: string, toolName: string, client = ""): void {
+    // The day is taken before the insert: a write that waits for the disk past midnight keeps its date.
+    const counts = this.countsForToday();
     // Every tool call: no fsync on the event loop (see relaxedWrite).
     relaxedWrite(this.db, () => this.insertStmt.run(userId, toolName, client));
+    counts.set(userId, (counts.get(userId) ?? 0) + 1);
   }
 
   /** Delete rows older than `days`. Returns number of rows removed. No-op if days <= 0. */
@@ -116,15 +149,9 @@ export class UsageTracker {
       .all() as { date: string; count: number }[];
   }
 
-  /** Get call count for a user today (for rate limiting) */
+  /** Get call count for a user today, UTC (for rate limiting). Never touches the database. */
   getTodayCount(userId: string): number {
-    const row = this.db
-      .prepare(
-        `SELECT COUNT(*) AS count FROM usage_log
-         WHERE user_id = ? AND created_at >= date('now')`,
-      )
-      .get(userId) as { count: number };
-    return row.count;
+    return this.countsForToday().get(userId) ?? 0;
   }
 
   /** Get breakdown by client (Claude, ChatGPT, etc.) */

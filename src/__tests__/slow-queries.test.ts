@@ -6,17 +6,28 @@ process.env.TELEGRAM_API_HASH ??= "stub";
 import { Database } from "bun:sqlite";
 import { describe, expect, it } from "bun:test";
 
-const { watchSlowWrites, writeLabel } = await import("../slow-writes.js");
+const { describeQuery, watchSlowQueries } = await import("../slow-queries.js");
+
+const writeLabel = (sql: string) => {
+  const query = describeQuery(sql);
+  return query?.kind === "write" ? query.label : null;
+};
 
 function open(thresholdMs = 0) {
   const db = new Database(":memory:");
   db.exec("CREATE TABLE t(id INTEGER PRIMARY KEY, v TEXT)");
   const labels: string[] = [];
-  watchSlowWrites(db, (label) => labels.push(label), thresholdMs);
-  return { db, labels };
+  const reads: string[] = [];
+  const prepares: string[] = [];
+  const report = (kind: "read" | "write", label: string) => {
+    if (label.startsWith("prepare ")) prepares.push(`${kind}: ${label}`);
+    else (kind === "write" ? labels : reads).push(label);
+  };
+  watchSlowQueries(db, report, thresholdMs);
+  return { db, labels, reads, prepares };
 }
 
-describe("writeLabel", () => {
+describe("describeQuery", () => {
   it("names the statement and the table, never a value", () => {
     expect(writeLabel("INSERT OR IGNORE INTO oauth_grants (user_id) VALUES ('secret')")).toBe("INSERT oauth_grants");
     expect(writeLabel("  UPDATE user_sessions SET x = 'secret'")).toBe("UPDATE user_sessions");
@@ -26,14 +37,24 @@ describe("writeLabel", () => {
     expect(writeLabel("PRAGMA synchronous = FULL")).toBe("PRAGMA");
   });
 
-  it("skips reads", () => {
-    expect(writeLabel("SELECT 1")).toBeNull();
-    expect(writeLabel("\n  select * from t")).toBeNull();
-    expect(writeLabel("")).toBeNull();
+  it("names the table of a read, never a value", () => {
+    const read = (label: string) => ({ kind: "read" as const, label });
+    expect(describeQuery("SELECT 1")).toEqual(read("SELECT"));
+    expect(describeQuery("\n  select * from t WHERE v = 'secret'")).toEqual(read("SELECT t"));
+    expect(describeQuery("SELECT date(created_at),\n COUNT(*)\n FROM usage_log WHERE user_id = 'secret'")).toEqual(
+      read("SELECT usage_log"),
+    );
+    expect(describeQuery("SELECT 'it''s from secret' AS note FROM usage_log")).toEqual(read("SELECT usage_log"));
+    expect(describeQuery("SELECT /* from secret */ 1 -- from secret\n FROM usage_log")).toEqual(
+      read("SELECT usage_log"),
+    );
+    expect(describeQuery("SELECT 'from secret'")).toEqual(read("SELECT"));
+    expect(describeQuery("EXPLAIN QUERY PLAN SELECT 1")).toBeNull();
+    expect(describeQuery("")).toBeNull();
   });
 });
 
-describe("watchSlowWrites", () => {
+describe("watchSlowQueries", () => {
   it("reports every way to write once", () => {
     const { db, labels } = open();
     db.prepare("INSERT INTO t(v) VALUES (?)").run("a");
@@ -45,6 +66,49 @@ describe("watchSlowWrites", () => {
     expect(labels).toEqual(["INSERT t", "INSERT t", "INSERT t", "UPDATE t", "DELETE t", "UPDATE t"]);
     expect(db.prepare("SELECT v FROM t ORDER BY id").values()).toEqual([["d"], ["e"]]);
     expect(labels).toHaveLength(6);
+  });
+
+  it("reports every way to read once, apart from writes", () => {
+    const { db, labels, reads } = open();
+    db.prepare("INSERT INTO t(v) VALUES ('a')").run();
+    labels.length = 0;
+    expect(db.prepare("SELECT v FROM t WHERE id = ?").get(1)).toEqual({ v: "a" });
+    expect(db.query("SELECT v FROM t").all()).toEqual([{ v: "a" }]);
+    expect(db.prepare("SELECT v FROM t").values()).toEqual([["a"]]);
+    expect(reads).toEqual(["SELECT t", "SELECT t", "SELECT t"]);
+    expect(labels).toEqual([]);
+  });
+
+  it("times preparing a statement apart from running it", () => {
+    const { db, labels, reads, prepares } = open();
+    db.prepare("SELECT v FROM t");
+    db.query("INSERT INTO t(v) VALUES ('a')");
+    expect(prepares).toEqual(["read: prepare SELECT t", "write: prepare INSERT t"]);
+    expect(() => db.prepare("SELECT nothing FROM t")).toThrow();
+    expect(prepares).toHaveLength(3);
+    expect([...labels, ...reads]).toEqual([]);
+  });
+
+  it("a transaction that only reads is a slow read, and preparing a write does not name it", () => {
+    const { db, labels, reads, prepares } = open();
+    db.transaction(() => {
+      db.prepare("INSERT INTO t(v) VALUES ('never run')");
+      db.prepare("SELECT v FROM t").all();
+    })();
+    expect(reads).toEqual(["transaction without writes"]);
+    // Already inside the transaction's own time.
+    expect(prepares).toEqual([]);
+    expect(labels).toEqual([]);
+  });
+
+  it("a read inside a transaction neither reports nor renames it", () => {
+    const { db, labels, reads } = open();
+    db.transaction(() => {
+      db.prepare("INSERT INTO t(v) VALUES ('a')").run();
+      db.prepare("SELECT v FROM t").all();
+    })();
+    expect(labels).toEqual(["transaction INSERT t"]);
+    expect(reads).toEqual([]);
   });
 
   it("reports a transaction once, by its last write", () => {

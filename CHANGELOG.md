@@ -7,6 +7,14 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.76.2] - 2026-12-26
+
+### Fixed
+
+- Tool calls no longer read today's call count from the database. On a slow disk
+  that read could hold up everyone's requests for several seconds. The daily
+  limit itself is unchanged.
+
 ## [2.76.1] - 2026-12-24
 
 ### Fixed
