@@ -7,6 +7,20 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.76.3] - 2026-12-27
+
+### Fixed
+
+- A message sent by `@username` could go to the chat that had this name before.
+  When you send or change something, the server now asks Telegram again if it last
+  saw whose name it is an hour ago or more, or if it has seen the name on two
+  chats. If the recipient must never change, use the numeric chat ID.
+- If Telegram gives conflicting answers while it is being asked about a name,
+  nothing is sent and the answer says so. Try again in a minute.
+- A name written without `@` that turned out to be a username is no longer taken
+  for the title of another chat when it is used again in the same spelling, while
+  the connection to Telegram lasts.
+
 ## [2.76.2] - 2026-12-26
 
 ### Fixed
