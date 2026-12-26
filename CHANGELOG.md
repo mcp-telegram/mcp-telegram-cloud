@@ -22,6 +22,8 @@ Versions are the ones tagged on this repository.
 
 - A line break in a chat name no longer makes the name look like another chat in
   `telegram-list-chats`.
+- A chat is found by its name as the lists show it, also when the name has
+  unusual spaces in it.
 
 ## [2.76.3] - 2026-12-27
 
