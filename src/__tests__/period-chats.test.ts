@@ -20,6 +20,7 @@ import { Api } from "teleproto/tl/index.js";
 
 const { registerAllTools } = await import("../tool-registry.js");
 const { TOOLS } = await import("../tools.js");
+const { logger, logUser } = await import("../logger.js");
 const { answerPeriod } = await import("../tools/period-chats.js");
 // Not an export of the package: reached by path, only to compare the words with the core's own tool.
 const { registerChatTools } = (await import(
@@ -263,16 +264,25 @@ describe("telegram-list-chats with dates, down to Telegram", () => {
   });
 
   it("leaves a trace of a flood wait, without what the user typed", async () => {
-    const lines: string[] = [];
-    const log = mock.method(console, "log", (...args: unknown[]) => void lines.push(args.map(String).join(" ")));
+    const info = mock.method(logger, "info", () => {});
     try {
       const { telegram } = answering({ checked: 5, next: { offsetDate: T0, reason: "flood", waitSeconds: 17 } });
       await answerPeriod({ limit: 20, minDate: T0 }, { telegram, userId: "alex" });
       await answerPeriod({ limit: 20 }, { telegram: answering({ checked: 5 }).telegram, userId: "alex" });
+      assert.deepEqual(
+        info.mock.calls.map(({ arguments: [, attrs] }) => attrs),
+        [
+          {
+            component: "tools",
+            event: "chats.period_flood_wait",
+            tool: NAME,
+            seconds: 17,
+            userId: logUser("alex"),
+          },
+        ],
+      );
     } finally {
-      log.mock.restore();
+      info.mock.restore();
     }
-    assert.equal(lines.filter((line) => line.includes("flood wait")).length, 1);
-    assert.doesNotMatch(lines.join(), new RegExp(`alex|${T0}`));
   });
 });
