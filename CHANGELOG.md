@@ -7,6 +7,23 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.77.1] - 2026-12-29
+
+### Fixed
+
+- Names and texts written by other people can no longer look like separate
+  entries of a list. A stranger's message with a line break could add a contact
+  request that did not exist, and a chat name could add a chat. This covers all
+  lists, including chats, members, contact requests, polls, bot buttons and
+  translations.
+- A chat is found by its name as the lists show it, also when the name has
+  unusual spaces in it. Before, a similar chat could be taken instead.
+
+### Changed
+
+- Texts of several lines, such as drafts, descriptions and translations, come
+  with their later lines indented. The indent is not part of the text.
+
 ## [2.76.3] - 2026-12-27
 
 ### Fixed

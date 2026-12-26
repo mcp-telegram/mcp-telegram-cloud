@@ -6,10 +6,12 @@ import {
   DESTRUCTIVE_PUBLIC,
   errorResult,
   eventText,
+  exactValue,
   formatMediaSuffix,
   formatPeer,
   messageText,
   OUTBOUND_WRITE,
+  oneLine,
   READ_ONLY,
   READ_OPEN,
   renderGroupCallParticipant,
@@ -40,7 +42,7 @@ export const MISC_TOOLS: ToolDefinition[] = [
     annotations: READ_OPEN,
     handler: async ({ shortName }, { telegram }) => {
       const set = await telegram.getStickerSet(shortName);
-      const lines = [`📦 ${set.title} (${set.shortName})`, `${set.count} stickers`, ""];
+      const lines = [`📦 ${oneLine(set.title)} (${set.shortName})`, `${set.count} stickers`, ""];
       for (let i = 0; i < set.stickers.length; i++) {
         lines.push(`[${i}] ${set.stickers[i].emoji}`);
       }
@@ -62,7 +64,7 @@ export const MISC_TOOLS: ToolDefinition[] = [
       if (sets.length === 0) return textResult(`No sticker sets found for "${query}". Try different keywords.`);
       const lines: string[] = [`Found ${sets.length} sticker set(s) for "${query}":\n`];
       for (const set of sets) {
-        lines.push(`• ${set.title} — ${set.count} stickers`);
+        lines.push(`• ${oneLine(set.title)} — ${set.count} stickers`);
         lines.push(`  Short name: ${set.shortName}`);
       }
       lines.push("");
@@ -81,7 +83,7 @@ export const MISC_TOOLS: ToolDefinition[] = [
       if (sets.length === 0) return textResult("No sticker sets installed.");
       const lines: string[] = [`${sets.length} installed sticker set(s):\n`];
       for (const set of sets) {
-        lines.push(`• ${set.title} — ${set.count} stickers`);
+        lines.push(`• ${oneLine(set.title)} — ${set.count} stickers`);
         lines.push(`  Short name: ${set.shortName}`);
       }
       return textResult(sanitize(lines.join("\n")));
@@ -216,7 +218,7 @@ export const MISC_TOOLS: ToolDefinition[] = [
   {
     name: "telegram-inline-query",
     description:
-      "Send a query to a third-party inline bot (like @gif, @bing) in a chat context and return the compact result list. The bot receives the query text. Returns queryId, cacheTime, and results[{id,type,title?,description?,url?}]. The queryId is typically valid for ~60s. Bot must be a real bot account.",
+      "Send a query to a third-party inline bot (like @gif, @bing) in a chat context and return the compact result list. The bot receives the query text. Returns queryId, cacheTime, and results[{id,type,title?,description?,url?}]. An id or nextOffset in double quotes is a JSON string: pass it back decoded. The queryId is typically valid for ~60s. Bot must be a real bot account.",
     inputSchema: {
       bot: z.string().describe("Inline bot username (e.g. @gif) or numeric user ID"),
       chatId: z.string().describe("Chat ID or username providing context for the inline query"),
@@ -230,14 +232,14 @@ export const MISC_TOOLS: ToolDefinition[] = [
     handler: async ({ bot, chatId, query, offset }, { telegram }) => {
       const r = await telegram.getInlineBotResults(bot, chatId, query, offset);
       const lines = [
-        `queryId=${r.queryId} cacheTime=${r.cacheTime}${r.gallery ? " [gallery]" : ""}${r.nextOffset ? ` nextOffset=${r.nextOffset}` : ""}`,
+        `queryId=${r.queryId} cacheTime=${r.cacheTime}${r.gallery ? " [gallery]" : ""}${r.nextOffset ? ` nextOffset=${exactValue(r.nextOffset)}` : ""}`,
         `results: ${r.results.length}`,
       ];
       for (const item of r.results.slice(0, 50)) {
-        const title = item.title ? ` "${item.title}"` : "";
-        const desc = item.description ? ` — ${item.description}` : "";
-        const url = item.url ? ` (${item.url})` : "";
-        lines.push(`  [${item.id}] ${item.type}${title}${desc}${url}`);
+        const title = item.title ? ` "${oneLine(item.title)}"` : "";
+        const desc = item.description ? ` — ${oneLine(item.description)}` : "";
+        const url = item.url ? ` (${exactValue(item.url)})` : "";
+        lines.push(`  [${exactValue(item.id)}] ${oneLine(item.type)}${title}${desc}${url}`);
       }
       if (r.results.length > 50) lines.push(`  ... (${r.results.length - 50} more)`);
       return textResult(sanitize(lines.join("\n")));
@@ -330,7 +332,7 @@ export const MISC_TOOLS: ToolDefinition[] = [
       const lines: string[] = [];
       if (c.kind === "active") {
         lines.push(
-          `call id=${c.id} accessHash=${c.accessHash} participants=${c.participantsCount} version=${c.version}${c.title ? ` title="${c.title}"` : ""}`,
+          `call id=${c.id} accessHash=${c.accessHash} participants=${c.participantsCount} version=${c.version}${c.title ? ` title="${oneLine(c.title)}"` : ""}`,
         );
         if (c.scheduleDate !== undefined) lines.push(`scheduled=${c.scheduleDate}`);
         if (c.recordStartDate !== undefined) lines.push(`recordingSince=${c.recordStartDate}`);

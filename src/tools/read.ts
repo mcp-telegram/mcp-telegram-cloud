@@ -21,6 +21,7 @@ import { mediaTimeouts, previewQueue } from "../media-queue.js";
 import { capMessageLimit, messageCapNote, nextSearchPage } from "../message-limit.js";
 import type { ToolDefinition } from "../tool-registry.js";
 import {
+  exactValue,
   formatMediaSuffix,
   formatReactions,
   MAX_INLINE_MEDIA,
@@ -128,7 +129,7 @@ export const READ_TOOLS: ToolDefinition[] = [
       const text = results
         .map(
           (c) =>
-            `${c.type === "group" ? "G" : c.type === "channel" ? "C" : "P"} ${c.name}${c.username ? ` (@${c.username})` : ""} (${c.id})${c.membersCount ? ` [${c.membersCount} members]` : ""}${c.description ? ` — ${c.description.split("\n")[0].slice(0, 100)}` : ""}`,
+            `${c.type === "group" ? "G" : c.type === "channel" ? "C" : "P"} ${oneLine(c.name)}${c.username ? ` (@${c.username})` : ""} (${c.id})${c.membersCount ? ` [${c.membersCount} members]` : ""}${c.description ? ` — ${oneLine(c.description.split(/[\n\r\u0085\u2028\u2029]/)[0] ?? "").slice(0, 100)}` : ""}`,
         )
         .join("\n");
       return textResult(sanitize(text) || "No results");
@@ -193,10 +194,10 @@ export const READ_TOOLS: ToolDefinition[] = [
           const botTag = d.isBot ? " [bot]" : "";
           const contactTag = d.type === "private" && d.isContact === false ? " [not in contacts]" : "";
           const forumTag = d.forum ? " [forum]" : "";
-          let line = `${prefix} ${d.name} (${d.id})${botTag}${contactTag}${forumTag} [${d.unreadCount} unread]`;
+          let line = `${prefix} ${oneLine(d.name)} (${d.id})${botTag}${contactTag}${forumTag} [${d.unreadCount} unread]`;
           if (d.topics) {
             for (const t of d.topics) {
-              line += `\n  # ${t.title} [${t.unreadCount} unread]`;
+              line += `\n  # ${oneLine(t.title)} [${t.unreadCount} unread]`;
             }
           }
           return line;
@@ -216,7 +217,9 @@ export const READ_TOOLS: ToolDefinition[] = [
     annotations: READ_OPEN,
     handler: async ({ chatId, limit }, { telegram }) => {
       const members = await telegram.getChatMembers(chatId, limit);
-      const text = members.map((m) => `${m.name}${m.username ? ` (@${m.username})` : ""} [${m.id}]`).join("\n");
+      const text = members
+        .map((m) => `${oneLine(m.name)}${m.username ? ` (@${m.username})` : ""} [${m.id}]`)
+        .join("\n");
       return textResult(sanitize(text) || "No members found (may require joining the group)");
     },
   },
@@ -231,7 +234,10 @@ export const READ_TOOLS: ToolDefinition[] = [
     handler: async ({ limit }, { telegram }) => {
       const contacts = await telegram.getContacts(limit);
       const text = contacts
-        .map((c) => `${c.name}${c.username ? ` (@${c.username})` : ""}${c.phone ? ` [+${c.phone}]` : ""} (${c.id})`)
+        .map(
+          (c) =>
+            `${oneLine(c.name)}${c.username ? ` (@${c.username})` : ""}${c.phone ? ` [+${c.phone}]` : ""} (${c.id})`,
+        )
         .join("\n");
       return textResult(sanitize(text) || "No contacts");
     },
@@ -247,11 +253,11 @@ export const READ_TOOLS: ToolDefinition[] = [
     handler: async ({ chatId }, { telegram }) => {
       const info = await telegram.getChatInfo(chatId);
       const lines = [
-        `Name: ${info.name}`,
+        `Name: ${oneLine(info.name)}`,
         `ID: ${info.id}`,
         `Type: ${info.type}`,
         ...(info.username ? [`Username: @${info.username}`] : []),
-        ...(info.description ? [`Description: ${info.description}`] : []),
+        ...(info.description ? [`Description: ${messageText(info.description)}`] : []),
         ...(info.membersCount != null ? [`Members: ${info.membersCount}`] : []),
         ...(info.forum ? ["Forum: yes"] : []),
         ...(info.isBot != null ? [`Bot: ${info.isBot ? "yes" : "no"}`] : []),
@@ -278,11 +284,12 @@ export const READ_TOOLS: ToolDefinition[] = [
           const tag = r.isBot ? "[bot]" : "[user]";
           const username = r.username ? ` @${r.username}` : "";
           const unread = r.unreadCount > 0 ? ` [${r.unreadCount} unread]` : "";
-          const preview = r.lastMessage ? `\n  > ${r.lastMessage.slice(0, 100)}` : "";
-          return `${tag} ${r.name}${username} (${r.id})${unread}${preview}`;
+          // The message of a stranger: on one line, or it could fake another request.
+          const preview = r.lastMessage ? `\n  > ${oneLine(r.lastMessage).slice(0, 100)}` : "";
+          return `${tag} ${oneLine(r.name)}${username} (${r.id})${unread}${preview}`;
         })
         .join("\n");
-      return textResult(text);
+      return textResult(sanitize(text));
     },
   },
 
@@ -493,7 +500,7 @@ export const READ_TOOLS: ToolDefinition[] = [
           ]
             .filter(Boolean)
             .join(", ");
-          return `# ${t.title} (id: ${t.id})${flags ? ` [${flags}]` : ""}`;
+          return `# ${oneLine(t.title)} (id: ${t.id})${flags ? ` [${flags}]` : ""}`;
         })
         .join("\n");
       return textResult(sanitize(text) || NO_TOPICS_TEXT);
@@ -530,7 +537,7 @@ export const READ_TOOLS: ToolDefinition[] = [
       const result = await telegram.getMessageReactions(chatId, messageId);
       if (result.reactions.length === 0) return textResult(`No reactions on message ${messageId}`);
       const lines = result.reactions.map((r) => {
-        const usersStr = r.users.length > 0 ? `: ${r.users.map((u) => u.name).join(", ")}` : "";
+        const usersStr = r.users.length > 0 ? `: ${r.users.map((u) => oneLine(u.name)).join(", ")}` : "";
         return `${r.emoji} × ${r.count}${usersStr}`;
       });
       lines.push(`\nTotal: ${result.total} reactions`);
@@ -548,17 +555,17 @@ export const READ_TOOLS: ToolDefinition[] = [
     handler: async ({ userId }, { telegram }) => {
       const profile = await telegram.getProfile(userId);
       const lines = [
-        `Name: ${profile.name}`,
+        `Name: ${oneLine(profile.name)}`,
         `ID: ${profile.id}`,
         ...(profile.username ? [`Username: @${profile.username}`] : []),
-        ...(profile.bio ? [`Bio: ${profile.bio}`] : []),
+        ...(profile.bio ? [`Bio: ${messageText(profile.bio)}`] : []),
         `Photo: ${profile.photo ? "yes" : "no"}`,
         ...(profile.premium ? ["Premium: yes"] : []),
         ...(profile.lastSeen ? [`Last seen: ${profile.lastSeen}`] : []),
         ...(profile.birthday ? [`Birthday: ${profile.birthday}`] : []),
         ...(profile.commonChatsCount ? [`Common chats: ${profile.commonChatsCount}`] : []),
         ...(profile.personalChannelId ? [`Personal channel ID: ${profile.personalChannelId}`] : []),
-        ...(profile.businessLocation ? [`Business location: ${profile.businessLocation}`] : []),
+        ...(profile.businessLocation ? [`Business location: ${messageText(profile.businessLocation)}`] : []),
         ...(profile.businessWorkHours ? [`Business hours timezone: ${profile.businessWorkHours}`] : []),
       ];
       return textResult(lines.join("\n"));
@@ -612,7 +619,7 @@ export const READ_TOOLS: ToolDefinition[] = [
       const text = folders
         .map(
           (f) =>
-            `[${f.id}] ${f.emoticon ? `${f.emoticon} ` : ""}${f.title} (${f.includeCount} chats, ${f.pinnedCount} pinned)`,
+            `[${f.id}] ${f.emoticon ? `${oneLine(f.emoticon)} ` : ""}${oneLine(f.title)} (${f.includeCount} chats, ${f.pinnedCount} pinned)`,
         )
         .join("\n");
       return textResult(sanitize(`${text}\n\nPass folderId to list the chats in a folder.`));
@@ -634,7 +641,7 @@ export const READ_TOOLS: ToolDefinition[] = [
       const text = links
         .map(
           (l) =>
-            `${l.link}${l.title ? ` (${l.title})` : ""} — ${l.usageCount} uses${l.expired ? " [EXPIRED]" : ""}${l.revoked ? " [REVOKED]" : ""}`,
+            `${l.link}${l.title ? ` (${oneLine(l.title)})` : ""} — ${l.usageCount} uses${l.expired ? " [EXPIRED]" : ""}${l.revoked ? " [REVOKED]" : ""}`,
         )
         .join("\n");
       return textResult(sanitize(text));
@@ -693,7 +700,7 @@ export const READ_TOOLS: ToolDefinition[] = [
         `Unread comments: ${d.unreadCount}`,
       ];
       if (d.topMessage) {
-        lines.push(`Top message [#${d.topMessage.id}] (${d.topMessage.date}): ${d.topMessage.text ?? ""}`);
+        lines.push(`Top message [#${d.topMessage.id}] (${d.topMessage.date}): ${messageText(d.topMessage.text ?? "")}`);
       }
       return textResult(sanitize(lines.join("\n")));
     },
@@ -710,7 +717,7 @@ export const READ_TOOLS: ToolDefinition[] = [
     handler: async ({ limit }, { telegram }) => {
       const dialogs = await telegram.getSavedDialogs(limit);
       if (dialogs.length === 0) return textResult("No saved dialogs.");
-      const text = dialogs.map((d) => `${d.peerTitle} (${d.peerId}) — last msg #${d.lastMsgId}`).join("\n");
+      const text = dialogs.map((d) => `${oneLine(d.peerTitle)} (${d.peerId}) — last msg #${d.lastMsgId}`).join("\n");
       return textResult(sanitize(text));
     },
   },
@@ -734,13 +741,16 @@ export const READ_TOOLS: ToolDefinition[] = [
 
   {
     name: "telegram-get-drafts",
-    description: "List all draft messages across chats (unsent text the user typed and left).",
+    description:
+      "List all draft messages across chats (unsent text the user typed and left). Lines of a draft after the first are indented by two spaces, which are not part of the draft.",
     inputSchema: {},
     annotations: READ_ONLY,
     handler: async (_args, { telegram }) => {
       const drafts = await telegram.getAllDrafts();
       if (drafts.length === 0) return textResult("No drafts.");
-      const text = drafts.map((d) => `${d.chatTitle} (${d.chatId}) [${d.date}]: ${d.text}`).join("\n");
+      const text = drafts
+        .map((d) => `${oneLine(d.chatTitle)} (${d.chatId}) [${d.date}]: ${messageText(d.text)}`)
+        .join("\n");
       return textResult(sanitize(text));
     },
   },
@@ -757,12 +767,12 @@ export const READ_TOOLS: ToolDefinition[] = [
       const p = await telegram.getPollResults(chatId, messageId);
       // Core marks counts the server withholds (results hidden until the poll closes); they read 0.
       const hidden = (p as { resultsHidden?: true }).resultsHidden === true;
-      const header = `${p.question}${p.isQuiz ? " [quiz]" : ""}${p.isMulti ? " [multi]" : ""}${p.isClosed ? " [closed]" : ""} — ${p.totalVoters} voters${hidden ? (p.isClosed ? " (per-option results unavailable)" : " (per-option results hidden until the poll closes)") : ""}`;
+      const header = `${oneLine(p.question)}${p.isQuiz ? " [quiz]" : ""}${p.isMulti ? " [multi]" : ""}${p.isClosed ? " [closed]" : ""} — ${p.totalVoters} voters${hidden ? (p.isClosed ? " (per-option results unavailable)" : " (per-option results hidden until the poll closes)") : ""}`;
       const opts = p.options
         .map((o) => {
           const tags = [o.chosen ? "✓" : "", o.correct ? "★" : ""].filter(Boolean).join("");
           const counts = hidden ? "" : ` — ${o.votes} (${o.percent}%)`;
-          return `  [${o.index}] ${o.text}${counts} ${tags}`.trimEnd();
+          return `  [${o.index}] ${oneLine(o.text)}${counts} ${tags}`.trimEnd();
         })
         .join("\n");
       return textResult(sanitize(`${header}\n${opts}`));
@@ -795,7 +805,7 @@ export const READ_TOOLS: ToolDefinition[] = [
       for (const v of r.voters) {
         const id = v.username ? `@${v.username}` : v.peerId;
         const opts = v.options.length ? ` → [${v.options.join(",")}]` : "";
-        lines.push(`${v.name ?? id} (${v.peerId})${opts} at ${v.date}`);
+        lines.push(`${oneLine(v.name ?? id)} (${v.peerId})${opts} at ${v.date}`);
       }
       return textResult(sanitize(lines.join("\n")));
     },
@@ -832,7 +842,7 @@ export const READ_TOOLS: ToolDefinition[] = [
   {
     name: "telegram-get-message-buttons",
     description:
-      "Read the inline keyboard / reply markup buttons attached to a message. Returns each button's row, column, type, label, and target (data, url, switch query, etc.).",
+      "Read the inline keyboard / reply markup buttons attached to a message. Returns each button's row, column, type, label, and target (data, url, switch query, etc.). A target in double quotes is a JSON string: use it decoded.",
     inputSchema: {
       chatId: z.string().describe("Chat ID or username"),
       messageId: z.number().describe("Message ID"),
@@ -844,13 +854,13 @@ export const READ_TOOLS: ToolDefinition[] = [
       const lines = [`Markup: ${r.markupType}`];
       for (const b of r.buttons) {
         const target = b.url
-          ? ` url=${b.url}`
+          ? ` url=${exactValue(b.url)}`
           : b.data
-            ? ` data=${b.data}`
+            ? ` data=${exactValue(b.data)}`
             : b.switchQuery
-              ? ` switch=${b.switchQuery}`
+              ? ` switch=${exactValue(b.switchQuery)}`
               : "";
-        lines.push(`  [${b.row}.${b.col}] ${b.type}: ${b.label}${target}`);
+        lines.push(`  [${b.row}.${b.col}] ${b.type}: ${oneLine(b.label)}${target}`);
       }
       return textResult(sanitize(lines.join("\n")));
     },
@@ -920,9 +930,9 @@ export const READ_TOOLS: ToolDefinition[] = [
       if (!p) return textResult("No preview available.");
       const lines = [`Type: ${p.type}`];
       if (p.url) lines.push(`URL: ${p.url}`);
-      if (p.siteName) lines.push(`Site: ${p.siteName}`);
-      if (p.title) lines.push(`Title: ${p.title}`);
-      if (p.description) lines.push(`Description: ${p.description}`);
+      if (p.siteName) lines.push(`Site: ${oneLine(p.siteName)}`);
+      if (p.title) lines.push(`Title: ${oneLine(p.title)}`);
+      if (p.description) lines.push(`Description: ${messageText(p.description)}`);
       return textResult(sanitize(lines.join("\n")));
     },
   },
@@ -952,7 +962,7 @@ export const READ_TOOLS: ToolDefinition[] = [
     annotations: READ_OPEN,
     handler: async ({ chatId }, { telegram }) => {
       const r = await telegram.getMyRole(chatId);
-      return textResult(sanitize(`${r.role} in ${r.chatName} (${r.chatId})`));
+      return textResult(sanitize(`${r.role} in ${oneLine(r.chatName)} (${r.chatId})`));
     },
   },
 
@@ -974,7 +984,7 @@ export const READ_TOOLS: ToolDefinition[] = [
       if (r.length === 0) return textResult("No fact-check data.");
       const lines = r.map((f) => {
         const country = f.country ? ` [${f.country}]` : "";
-        const text = f.text ? `: ${f.text}` : f.needCheck ? " (needs check)" : " (none)";
+        const text = f.text ? `: ${messageText(f.text, "      ")}` : f.needCheck ? " (needs check)" : " (none)";
         return `  #${f.messageId}${country}${text}`;
       });
       return textResult(sanitize(lines.join("\n")));
@@ -993,7 +1003,7 @@ export const READ_TOOLS: ToolDefinition[] = [
       const lines = r.groups.map((g) => {
         const u = g.username ? ` @${g.username}` : "";
         const c = g.participantsCount !== undefined ? ` [${g.participantsCount} members]` : "";
-        return `  ${g.title} (${g.id})${u}${c}`;
+        return `  ${oneLine(g.title)} (${g.id})${u}${c}`;
       });
       return textResult(sanitize(lines.join("\n")));
     },
@@ -1029,7 +1039,7 @@ export const READ_TOOLS: ToolDefinition[] = [
       }
       return textResult(
         sanitize(
-          `Transcription for #${messageId}:\nTranscriptionId: ${r.transcriptionId}\nStatus: complete${trial}\n\n${r.text}`,
+          `Transcription for #${messageId}:\nTranscriptionId: ${r.transcriptionId}\nStatus: complete${trial}\n\n${messageText(r.text)}`,
         ),
       );
     },
@@ -1044,7 +1054,7 @@ export const READ_TOOLS: ToolDefinition[] = [
     handler: async (_args, { telegram }) => {
       const folders = await telegram.getSuggestedFolders();
       if (folders.length === 0) return textResult("No suggested folders.");
-      const text = folders.map((f) => `${f.emoticon ?? ""} ${f.title}`.trim()).join("\n");
+      const text = folders.map((f) => `${oneLine(f.emoticon ?? "")} ${oneLine(f.title)}`.trim()).join("\n");
       return textResult(sanitize(text));
     },
   },
