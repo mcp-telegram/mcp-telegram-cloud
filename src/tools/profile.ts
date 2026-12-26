@@ -10,7 +10,9 @@ import {
   DESTRUCTIVE_PUBLIC,
   errorResult,
   LOCAL_WRITE,
+  messageText,
   OUTBOUND_WRITE,
+  oneLine,
   premiumOnlyOnError,
   READ_ONLY,
   READ_OPEN,
@@ -164,7 +166,9 @@ export const PROFILE_TOOLS: ToolDefinition[] = [
       const sanLast = safeOpt(lastName);
       const { id, previousName } = await telegram.renameContact(userId, sanFirst, sanLast);
       return textResult(
-        sanitize(`Contact ${id} renamed: "${previousName}" -> "${[sanFirst, sanLast].filter(Boolean).join(" ")}"`),
+        sanitize(
+          `Contact ${id} renamed: "${oneLine(previousName)}" -> "${[sanFirst, sanLast].filter(Boolean).join(" ")}"`,
+        ),
       );
     },
   },
@@ -254,7 +258,7 @@ export const PROFILE_TOOLS: ToolDefinition[] = [
       const lines = items.map((s) => {
         const id = s.collectibleId ?? s.documentId ?? "empty";
         const until = s.until ? ` until=${s.until}` : " until=permanent";
-        const title = s.title ? ` title="${s.title}"` : "";
+        const title = s.title ? ` title="${oneLine(s.title)}"` : "";
         return `${s.kind} id=${id}${until}${title}`;
       });
       return textResult(sanitize(lines.join("\n")));
@@ -365,7 +369,7 @@ export const PROFILE_TOOLS: ToolDefinition[] = [
     handler: async ({ channelId, clear }, { telegram }) => {
       const title = await telegram.setPersonalChannel({ channelId, clear });
       if (clear) return textResult("Personal channel cleared");
-      return textResult(sanitize(`Personal channel set to ${title ?? channelId}`));
+      return textResult(sanitize(`Personal channel set to ${oneLine(title ?? channelId ?? "")}`));
     },
   },
 
@@ -552,8 +556,8 @@ export const PROFILE_TOOLS: ToolDefinition[] = [
       if (r.count === 0) return textResult("No business chat links configured.");
       const lines = [`${r.count} link(s):`];
       for (const l of r.links) {
-        const label = l.title ? ` (${l.title})` : "";
-        lines.push(`  ${l.link}${label} — ${l.views} views: ${l.message.slice(0, 100)}`);
+        const label = l.title ? ` (${oneLine(l.title)})` : "";
+        lines.push(`  ${l.link}${label} — ${l.views} views: ${messageText(l.message.slice(0, 100), "      ")}`);
       }
       return textResult(sanitize(lines.join("\n")));
     },
@@ -568,7 +572,11 @@ export const PROFILE_TOOLS: ToolDefinition[] = [
     annotations: READ_OPEN,
     handler: async ({ slug }, { telegram }) => {
       const r = await telegram.resolveBusinessChatLink(slug);
-      const lines = [`Peer: ${r.peer.type}:${r.peer.id}`, `Entities: ${r.entityCount}`, `Message: ${r.message}`];
+      const lines = [
+        `Peer: ${r.peer.type}:${r.peer.id}`,
+        `Entities: ${r.entityCount}`,
+        `Message: ${messageText(r.message)}`,
+      ];
       return textResult(sanitize(lines.join("\n")));
     },
   },

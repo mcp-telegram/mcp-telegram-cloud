@@ -5,6 +5,7 @@ import {
   DESTRUCTIVE_PUBLIC,
   errorResult,
   formatPeer,
+  oneLine,
   READ_ONLY,
   READ_OPEN,
   sanitize,
@@ -63,7 +64,7 @@ function renderStarsTxn(t: StarsTxn): string {
     t.reaction && "reaction",
   ].filter(Boolean);
   const flagStr = flags.length ? ` [${flags.join(",")}]` : "";
-  const label = t.title ? ` "${t.title}"` : "";
+  const label = t.title ? ` "${oneLine(t.title)}"` : "";
   return `  [${t.id}] ${formatStarsAmount(t.stars)} ${formatStarsPeer(t.peer)} date=${formatStarsDate(t.date)}${label}${flagStr}`;
 }
 
@@ -161,7 +162,7 @@ export const STARS_TOOLS: ToolDefinition[] = [
       const subs = r.subscriptions ?? [];
       if (subs.length === 0) return textResult("No active Stars subscriptions.");
       const lines = subs.map((s) => {
-        const title = s.title ? ` "${s.title}"` : "";
+        const title = s.title ? ` "${oneLine(s.title)}"` : "";
         const status = s.canceled ? " [canceled]" : "";
         return `  [${s.id}] peer=${s.peerId} until=${s.untilDate} period=${s.periodSeconds}s price=${s.priceStars}⭐${title}${status}`;
       });
@@ -247,7 +248,7 @@ export const STARS_TOOLS: ToolDefinition[] = [
       if (gifts.length === 0) return textResult(`No saved Star Gifts for ${chatId}.`);
       const lines: string[] = [`count=${r.count}`];
       for (const g of gifts) {
-        const title = g.giftTitle ? ` "${g.giftTitle}"` : "";
+        const title = g.giftTitle ? ` "${oneLine(g.giftTitle)}"` : "";
         const stars = g.stars ? ` ${g.stars}⭐` : "";
         const convert = g.convertStars ? ` convert=${g.convertStars}⭐` : "";
         const upgrade = g.canUpgrade ? ` upgrade${g.upgradeStars ? `=${g.upgradeStars}⭐` : ""}` : "";

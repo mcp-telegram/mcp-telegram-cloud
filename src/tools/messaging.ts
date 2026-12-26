@@ -8,9 +8,12 @@ import {
   DESTRUCTIVE_LOCAL,
   DESTRUCTIVE_PUBLIC,
   errorResult,
+  exactValue,
   formatMarkAsReadResult,
   LOCAL_WRITE,
+  messageText,
   OUTBOUND_WRITE,
+  oneLine,
   premiumOnlyOnError,
   READ_OPEN,
   renderMessage,
@@ -34,8 +37,8 @@ function renderCallbackAnswer(a: {
 }): string {
   if (a.timedOut) return BOT_RESPONSE_TIMEOUT_TEXT;
   const lines: string[] = [];
-  if (a.message) lines.push(a.alert ? `alert: ${a.message}` : `message: ${a.message}`);
-  if (a.url) lines.push(`url: ${a.url}`);
+  if (a.message) lines.push(`${a.alert ? "alert" : "message"}: ${messageText(a.message)}`);
+  if (a.url) lines.push(`url: ${oneLine(a.url)}`);
   if (a.nativeUi) lines.push("opensNativeUi: true");
   if (lines.length === 0) lines.push("Button pressed — no response from the bot.");
   return lines.join("\n");
@@ -219,7 +222,7 @@ export const MESSAGING_TOOLS: ToolDefinition[] = [
       }
       return textResult(
         sanitize(
-          `Voted in poll #${messageId}: option(s) ${result.chosenLabels.join(", ")} | Total: ${result.totalVoters} voters`,
+          `Voted in poll #${messageId}: option(s) ${result.chosenLabels.map((l) => JSON.stringify(oneLine(l))).join(", ")} | Total: ${result.totalVoters} voters`,
         ),
       );
     },
@@ -499,8 +502,8 @@ export const MESSAGING_TOOLS: ToolDefinition[] = [
       const translations = await telegram.translateText(chatId, messageIds, toLang);
       const text =
         translations.length === messageIds.length
-          ? translations.map((t, i) => `[#${messageIds[i]}] ${t}`).join("\n\n")
-          : translations.join("\n\n");
+          ? translations.map((t, i) => `[#${messageIds[i]}] ${messageText(t)}`).join("\n\n")
+          : translations.map((t) => messageText(t)).join("\n\n");
       return textResult(sanitize(text) || "No translations");
     },
     onError: (e) => {
@@ -684,7 +687,7 @@ export const MESSAGING_TOOLS: ToolDefinition[] = [
         clearDraft,
       });
       const idInfo = messageId ? ` [#${messageId}]` : "";
-      return textResult(`Inline result ${resultId} sent to ${chatId}${idInfo}`);
+      return textResult(`Inline result ${exactValue(resultId)} sent to ${chatId}${idInfo}`);
     },
   },
 
@@ -752,7 +755,7 @@ export const MESSAGING_TOOLS: ToolDefinition[] = [
       }
       return textResult(
         sanitize(
-          `Transcription for message #${messageId}:\nTranscriptionId: ${result.transcriptionId}\nStatus: complete\n\n${result.text}`,
+          `Transcription for message #${messageId}:\nTranscriptionId: ${result.transcriptionId}\nStatus: complete\n\n${messageText(result.text)}`,
         ),
       );
     },

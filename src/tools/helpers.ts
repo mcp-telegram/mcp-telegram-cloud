@@ -196,9 +196,26 @@ export function messageText(text: string, indent = "  "): string {
   return text.replace(/\r\n?|[\u0085\u2028\u2029]/g, "\n").replace(/\n/g, `\n${indent}`);
 }
 
-/** A name chosen by another user (sender, chat title): kept on one line. */
+/**
+ * A name or label chosen by another user (sender, chat, topic, folder, poll option): kept on one
+ * line, so that it cannot start an entry of its own in a list. Text of several lines goes through
+ * messageText instead. listed-names.test.ts holds the lists to it.
+ */
 export function oneLine(text: string): string {
   return text.replace(/[\s\u0085]+/g, " ").trim();
+}
+
+/**
+ * A value that is passed back as it is (an ID, an offset, a query), set by somebody's bot. One with a
+ * line break becomes a JSON string, and so does one that starts with a quote: what starts with a
+ * quote is always JSON, so no two values look the same.
+ */
+export function exactValue(value: string): string {
+  if (!/^"|[\n\r\u0085\u2028\u2029]/.test(value)) return value;
+  return JSON.stringify(value).replace(
+    /[\u0085\u2028\u2029]/g,
+    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
 }
 
 /** A name that reads as the mark of an event loses its brackets, invisible characters or not. */
@@ -292,7 +309,7 @@ export function renderStorySnippet(s: {
   pinned?: boolean;
   public?: boolean;
 }): string {
-  const cap = s.caption ? `: ${s.caption.slice(0, 80)}` : "";
+  const cap = s.caption ? `: ${oneLine(s.caption).slice(0, 80)}` : "";
   return `  [#${s.id}] ${s.kind} (${renderStoryMeta(s)})${cap}`;
 }
 
@@ -396,7 +413,7 @@ export function renderGroupCallParticipant(p: {
     .join(",");
   const vol = p.volume !== undefined ? ` vol=${p.volume}` : "";
   const raise = p.raiseHandRating ? ` raise=${p.raiseHandRating}` : "";
-  const about = p.about ? ` about="${p.about}"` : "";
+  const about = p.about ? ` about="${oneLine(p.about)}"` : "";
   return `  ${formatPeer(p.peer ?? null)} src=${p.source}${flags ? ` [${flags}]` : ""}${vol}${raise}${about}`;
 }
 
