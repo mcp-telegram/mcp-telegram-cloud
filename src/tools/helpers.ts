@@ -268,7 +268,7 @@ export function renderDialog(d: {
   const botTag = d.isBot ? " [bot]" : "";
   const contactTag = d.type === "private" && d.isContact === false ? " [not in contacts]" : "";
   const unread = d.unreadCount > 0 ? ` [${d.unreadCount} unread]` : "";
-  return `${prefix} ${d.name} (${d.id})${botTag}${contactTag}${unread}`;
+  return `${prefix} ${oneLine(d.name)} (${d.id})${botTag}${contactTag}${unread}`;
 }
 
 function renderStoryMeta(s: {
