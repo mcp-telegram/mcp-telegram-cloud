@@ -1,6 +1,6 @@
 {
   "name": "mcp-telegram-cloud",
-  "version": "2.76.3",
+  "version": "2.77.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -38,7 +38,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
-    "@overpod/mcp-telegram": "^1.56.4",
+    "@overpod/mcp-telegram": "^1.57.1",
     "dotenv": "^18.0.10",
     "hono": "^5.0.5",
     "qrcode": "^1.5.4",

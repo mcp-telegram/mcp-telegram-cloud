@@ -7,6 +7,22 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.77.0] - 2026-12-28
+
+### Added
+
+- `telegram-list-chats` can list only the chats that had messages in a period:
+  pass `minDate`, `maxDate` or both. Each chat comes with the time of its last
+  message in the period and what it was: incoming, outgoing, a channel post or a
+  service event. Archived chats are included, message texts are not shown. If one
+  call cannot look through all the chats, the answer says so and how to get the
+  rest.
+
+### Fixed
+
+- A line break in a chat name no longer makes the name look like another chat in
+  `telegram-list-chats`.
+
 ## [2.76.3] - 2026-12-27
 
 ### Fixed

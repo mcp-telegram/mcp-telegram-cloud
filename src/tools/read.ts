@@ -21,6 +21,7 @@ import { mediaTimeouts, previewQueue } from "../media-queue.js";
 import { capMessageLimit, messageCapNote, nextSearchPage } from "../message-limit.js";
 import type { ToolDefinition } from "../tool-registry.js";
 import {
+  errorResult,
   formatMediaSuffix,
   formatReactions,
   MAX_INLINE_MEDIA,
@@ -34,6 +35,7 @@ import {
   sanitize,
   textResult,
 } from "./helpers.js";
+import { answerPeriod, periodOf, periodProblem } from "./period-chats.js";
 
 const kilobytes = (bytes: number) => (bytes / 1024).toFixed(0);
 
@@ -79,18 +81,32 @@ export const READ_TOOLS: ToolDefinition[] = [
 
   {
     name: "telegram-list-chats",
-    description: "List Telegram chats",
+    description:
+      "List Telegram chats. With minDate or maxDate lists only the chats that had messages in that period, sent or received, archived chats included, with the time of the last message of the period",
     inputSchema: {
       limit: z.number().default(20).describe("Number of chats to return"),
-      offsetDate: z.number().optional().describe("Unix timestamp offset for pagination"),
+      offsetDate: z
+        .number()
+        .optional()
+        .describe(
+          "Unix timestamp offset for pagination. With minDate or maxDate pass only the value given by the previous answer",
+        ),
+      minDate: z.number().optional().describe("Unix timestamp: only chats with messages at or after this date"),
+      maxDate: z.number().optional().describe("Unix timestamp: only chats with messages before this date"),
       filterType: z
         .enum(["private", "group", "channel", "contact_requests"])
         .optional()
         .describe("Filter by chat type. 'contact_requests' shows only private chats from non-contacts"),
     },
     annotations: READ_ONLY,
-    handler: async ({ limit, offsetDate, filterType }, { telegram }) => {
-      const dialogs = await telegram.getDialogs(limit, offsetDate, filterType);
+    preValidate: (args) => {
+      const problem = periodProblem(args);
+      return problem ? errorResult(problem) : null;
+    },
+    handler: async ({ limit, filterType, ...dates }, deps) => {
+      const period = periodOf(dates);
+      if (period) return answerPeriod({ ...period, limit, filterType }, deps);
+      const dialogs = await deps.telegram.getDialogs(limit, dates.offsetDate, filterType);
       const text = dialogs.map(renderDialog).join("\n");
       return textResult(sanitize(text) || "No chats");
     },
