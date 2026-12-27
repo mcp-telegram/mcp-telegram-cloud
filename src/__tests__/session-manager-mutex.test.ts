@@ -64,7 +64,7 @@ const flushAsync = (): Promise<void> => new Promise((r) => setImmediate(r));
  * Direct construction does NOT register into the factory's `created` array — only
  * factory-produced instances do. This keeps the index space clean: `created[0]` is
  * always the first stub that SessionManager produced, regardless of how many test-only
- * stubs (e.g. an externally-built `newTg` for adoptSession) were constructed alongside.
+ * stubs (e.g. an externally-built `newTg` for completeLogin) were constructed alongside.
  */
 class StubTelegramService {
   readonly connectDeferred = defer<boolean>();
@@ -94,6 +94,10 @@ class StubTelegramService {
   async disconnect(): Promise<void> {
     this.calls.push("disconnect");
     this.connected = false;
+  }
+
+  async getMe() {
+    return { id: 1 };
   }
 
   async logOut(): Promise<boolean> {
@@ -198,13 +202,15 @@ describe("SessionManager mutex — destroy/adopt vs pending create", () => {
     assert.equal(created.length, 1);
   });
 
-  it("adoptSession waits for an in-flight getOrCreateSession to finish", async () => {
+  it("completeLogin waits for an in-flight getOrCreateSession to finish", async () => {
     const { sm, created } = makeManager();
+    sm.saveSessionString("user-A", "old", "1");
 
     const createP = sm.getOrCreateSession("user-A");
     // Create is in flight. Construct an external "QR-login" stub and adopt it.
     const newTg = new StubTelegramService();
-    const adoptP = sm.adoptSession("user-A", newTg as unknown as TelegramService);
+    newTg.setSessionString("new");
+    const adoptP = sm.completeLogin("user-A", "1", "new", newTg as unknown as TelegramService);
     await flushAsync();
 
     // Adopt parked behind create. Old stub has reached connect() but not logOut().
@@ -212,7 +218,7 @@ describe("SessionManager mutex — destroy/adopt vs pending create", () => {
 
     created[0].connectDeferred.resolve(true);
     await createP;
-    // adoptSession now runs: it INSTALLS the new entry FIRST (so concurrent getSession
+    // completeLogin now runs: it INSTALLS the new entry FIRST (so concurrent getSession
     // reads see the new instance immediately) and tears down the old auth key
     // fire-and-forget after the swap. So `await adoptP` does NOT depend on logOut.
     await adoptP;
@@ -226,8 +232,9 @@ describe("SessionManager mutex — destroy/adopt vs pending create", () => {
     await flushAsync();
   });
 
-  it("adoptSession installs the new session BEFORE logging out the old (no mid-logOut reads)", async () => {
+  it("completeLogin installs the new session BEFORE logging out the old (no mid-logOut reads)", async () => {
     const { sm, created } = makeManager();
+    sm.saveSessionString("user-A", "old", "1");
 
     // Pre-populate the pool with an "old" session by completing one getOrCreateSession.
     const p = sm.getOrCreateSession("user-A");
@@ -238,13 +245,15 @@ describe("SessionManager mutex — destroy/adopt vs pending create", () => {
 
     // Now adopt a freshly QR-logged-in stub.
     const newTg = new StubTelegramService();
-    const adoptP = sm.adoptSession("user-A", newTg as unknown as TelegramService);
+    newTg.setSessionString("new");
+    const adoptP = sm.completeLogin("user-A", "1", "new", newTg as unknown as TelegramService);
 
     // Critical assertion: AS SOON AS the adopt promise resolves, getSession must return
     // the new instance — even though logOut on the old one is still pending. This is what
     // protects mcp-handler.ts:140 from handing tools a being-revoked TelegramService.
     await adoptP;
     assert.equal(sm.getSession("user-A"), newTg as unknown as TelegramService);
+    await flushAsync();
     assert.ok(oldStub.calls.includes("logOut"), "old session logOut was queued");
 
     // Drain the fire-and-forget logOut so the test process exits cleanly.

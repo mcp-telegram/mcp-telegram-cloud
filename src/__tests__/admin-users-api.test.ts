@@ -674,25 +674,23 @@ describe("POST /import-session", () => {
     assert.ok(Date.now() - t0 < 150, "the hung teardown no longer holds this key back");
   });
 
-  it("a QR adoption after a queued import does not log the imported key out", async () => {
+  it("a QR login after an import does not log the imported key out: whose it is, is not known", async () => {
     const { clients, sessions } = recorded();
     sessions.saveSessionString("demo", "demo-session", "777");
     await sessions.getOrCreateSession("demo");
-    // QR route: string stored without the lock; the import and a request run before the
-    // adoption, so the pool holds a client on the imported (stored) key.
-    sessions.saveSessionString("demo", "qr-session", "777");
     const imported = sessions.importSession("demo", "imported-session");
     const request = sessions.getOrCreateSession("demo");
     const qrClient = new StubTelegramService();
     qrClient.setSessionString("qr-session");
-    await sessions.adoptSession("demo", qrClient as unknown as TelegramService);
+    await sessions.completeLogin("demo", "777", "qr-session", qrClient as unknown as TelegramService);
     await imported;
     await request;
     await new Promise((r) => setTimeout(r, 20));
 
     const importedClient = clients.find((c) => c.getSessionString() === "imported-session");
     assert.ok(importedClient, "the request built a client on the imported key");
-    assert.equal(importedClient.loggedOut, false, "the stored key must stay valid");
+    assert.equal(importedClient.loggedOut, false);
+    assert.equal(sessions.getSession("demo"), qrClient as unknown as TelegramService);
   });
 
   // Audit 13.12.2026: the import takes the live client out of the pool at once, so a
@@ -733,7 +731,7 @@ describe("POST /import-session", () => {
     const importing = post(app, ADMIN_HEADER, JSON.stringify({ userId: "demo", sessionString: NEW }));
     await new Promise((r) => setTimeout(r, 5));
     const qr = gramjs(5);
-    sessions.saveSessionString("demo", qr, "777"); // QR login: stored without the lock
+    sessions.saveSessionString("demo", qr, "777"); // QR login stored by another container, without this lock
     finish();
     await slow;
     const res = await importing;

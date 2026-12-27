@@ -1,4 +1,7 @@
+import type { TelegramService } from "@overpod/mcp-telegram/service";
 import type { DocumentClient } from "./client-metadata.js";
+import { config } from "./config.js";
+import { withDeadline } from "./deadline.js";
 import { logger, logUser } from "./logger.js";
 import type { OAuthProvider } from "./oauth.js";
 import { type QrErrorCode, type QrLoginHooks, type QrLoginOutcome, runQrLogin } from "./qr-login-core.js";
@@ -41,15 +44,40 @@ export function sseQrHooks(send: Send, loginId: string): QrLoginHooks {
 }
 
 /**
- * Materialize a freshly-obtained session string into a live `TelegramService`.
+ * Bring `telegram` to life with a freshly-obtained session string and ask whose it is.
  * GramJS already destroyed its login client in `runQrLogin`, so reconnecting a
  * new client from the same StringSession is safe (no auth-key duplication).
  */
-async function connectFromSession(sessions: SessionManager, sessionString: string) {
-  const telegram = sessions.createTempTelegram();
+async function connectFromSession(telegram: TelegramService, sessionString: string) {
   telegram.setSessionString(sessionString);
-  await telegram.connect();
-  return telegram;
+  await withDeadline("connect", config.telegramConnectTimeoutMs, () => telegram.connect());
+  return withDeadline("getMe", config.telegramConnectTimeoutMs, () => telegram.getMe());
+}
+
+/**
+ * End the authorization a scan has created when nothing was stored from it, or it would stay as
+ * one more device in the user's Telegram settings. Not awaited, and bounded: Telegram may be
+ * silent, and the page has its answer already.
+ */
+function discard(telegram: TelegramService): void {
+  void withDeadline("logOut", config.telegramConnectTimeoutMs, () => telegram.logOut())
+    .catch((err: unknown) => {
+      logger.warn(`Could not end an unused Telegram authorization: ${(err as Error).message}`, {
+        component: "qr-login",
+        event: "qr.signin.logout_failed",
+      });
+      return false;
+    })
+    .then((ended) => (ended ? undefined : telegram.disconnect()))
+    .catch(() => {});
+}
+
+function closeStream(controller: ReadableStreamDefaultController<Uint8Array>): void {
+  try {
+    controller.close();
+  } catch {
+    // The visitor has closed the page.
+  }
 }
 
 /** Shown when an existing row for this username could not be checked (Telegram unreachable). */
@@ -87,6 +115,7 @@ export async function handleQrLogin(
   requestedUserId: string,
   signal: AbortSignal,
   oauth: Pick<OAuthProvider, "createBrowserHandoff">,
+  scan: typeof runQrLogin = runQrLogin,
 ): Promise<ReadableStream<Uint8Array>> {
   const encoder = new TextEncoder();
 
@@ -113,6 +142,8 @@ export async function handleQrLogin(
       }, SSE_HEARTBEAT_INTERVAL_MS);
       signal.addEventListener("abort", () => clearInterval(heartbeat), { once: true });
 
+      // The client of this scan until its session is stored: whatever happens before that, it is ended.
+      let unused: TelegramService | undefined;
       try {
         // No "already connected" shortcut: this page also signs the browser in to
         // /my/*, and `requestedUserId` is whatever the visitor typed. Only a scan
@@ -120,23 +151,20 @@ export async function handleQrLogin(
         send("status", { message: "Starting QR login...", code: "starting" });
 
         const loginId = newLoginId();
-        const outcome = await runQrLogin(sseQrHooks(send, loginId), signal);
+        const outcome = await scan(sseQrHooks(send, loginId), signal);
 
         if (outcome.ok && outcome.sessionString) {
           // Reconnect a live client from the new session, confirm identity, then
           // persist + adopt — so a flaky reconnect never installs a broken pool
           // entry under this userId.
-          const fresh = await connectFromSession(sessions, outcome.sessionString);
-          const me = await fresh.getMe();
+          const fresh = sessions.createTempTelegram();
+          unused = fresh;
+          const me = await connectFromSession(fresh, outcome.sessionString);
           // Identity comes from the scanned account, never from the query param, and the
           // row must belong to that account, not to a previous holder of its username.
           const userId = await sessions.resolveAccountKey(me);
           if (userId === null) {
-            // Nothing was stored: end the authorization this scan created instead of leaving
-            // an orphan device in the user's Telegram settings.
-            await fresh.logOut().catch(() => {});
             send("error_msg", { message: ACCOUNT_CHECK_RETRY, code: "account_check" });
-            controller.close();
             return;
           }
           if (userId !== requestedUserId) {
@@ -149,20 +177,14 @@ export async function handleQrLogin(
           const existing = sessions.getSavedUserIds().includes(userId)
             ? await sessions.tryReconnectSession(userId)
             : null;
-          if (existing) {
-            // Already connected: the scan was only a sign-in. Keep the stored
-            // session and end the one we just created, so every dashboard visit
-            // does not leave another device in the user's Telegram settings.
-            await fresh.logOut().catch((err: unknown) => {
-              logger.warn(`Could not end the sign-in-only Telegram authorization: ${(err as Error).message}`, {
-                component: "qr-login",
-                event: "qr.signin.logout_failed",
-                userId: logUser(userId),
-              });
-            });
-          } else {
-            sessions.saveSessionString(userId, outcome.sessionString, String(me.id));
-            await sessions.adoptSession(userId, fresh);
+          // Already connected: the scan was only a sign-in. The stored session stays, and the
+          // one just created is ended, so every dashboard visit does not leave another device.
+          if (!existing) {
+            if (!(await sessions.completeLogin(userId, String(me.id), outcome.sessionString, fresh))) {
+              send("error_msg", { message: ACCOUNT_CHECK_RETRY, code: "account_check" });
+              return;
+            }
+            unused = undefined;
           }
           send("connected", {
             name: me.firstName,
@@ -178,9 +200,9 @@ export async function handleQrLogin(
         send("error_msg", { message: (err as Error).message });
       } finally {
         clearInterval(heartbeat);
+        if (unused) discard(unused);
+        closeStream(controller);
       }
-
-      controller.close();
     },
   });
 }
@@ -199,6 +221,7 @@ export async function handleOAuthQrLogin(
   },
   userIdHint: string | undefined,
   signal: AbortSignal,
+  scan: typeof runQrLogin = runQrLogin,
 ): Promise<ReadableStream<Uint8Array>> {
   const encoder = new TextEncoder();
 
@@ -235,6 +258,8 @@ export async function handleOAuthQrLogin(
         );
       };
 
+      // The client of this scan until its session is stored: whatever happens before that, it is ended.
+      let unused: TelegramService | undefined;
       try {
         // If we have a userId hint (from cookie), try to reconnect THAT specific user
         if (userIdHint) {
@@ -272,7 +297,6 @@ export async function handleOAuthQrLogin(
               // Page trades this for the session cookie (POST /oauth/authorize/qr/cookie).
               handoff: oauth.createBrowserHandoff(userIdHint),
             });
-            controller.close();
             return;
           }
 
@@ -295,24 +319,23 @@ export async function handleOAuthQrLogin(
         send("status", { message: "Scan the QR code with Telegram", code: "scan" });
 
         const loginId = newLoginId();
-        const outcome = await runQrLogin(sseQrHooks(send, loginId), signal);
+        const outcome = await scan(sseQrHooks(send, loginId), signal);
 
         if (outcome.ok && outcome.sessionString) {
-          const telegram = await connectFromSession(sessions, outcome.sessionString);
-          const me = await telegram.getMe();
+          const telegram = sessions.createTempTelegram();
+          unused = telegram;
+          const me = await connectFromSession(telegram, outcome.sessionString);
           // Same rule as handleQrLogin: never write into a row owned by a previous holder of
           // this username, or that owner's live tokens start driving this account.
           const userId = await sessions.resolveAccountKey(me);
-          if (userId === null) {
-            // Nothing was stored: end the authorization this scan created instead of leaving
-            // an orphan device in the user's Telegram settings.
-            await telegram.logOut().catch(() => {});
+          // The live client goes into the session pool, no second connection is made.
+          const stored =
+            userId !== null && (await sessions.completeLogin(userId, String(me.id), outcome.sessionString, telegram));
+          if (!stored) {
             send("error_msg", { message: ACCOUNT_CHECK_RETRY, code: "account_check" });
-            controller.close();
             return;
           }
-
-          sessions.saveSessionString(userId, outcome.sessionString, String(me.id));
+          unused = undefined;
 
           // Create OAuth auth code
           const code = oauth.createAuthCode({
@@ -344,9 +367,6 @@ export async function handleOAuthQrLogin(
             // login finish, so it vouches for this user with a one-time ticket.
             handoff: oauth.createBrowserHandoff(userId),
           });
-
-          // Adopt the live client into the session pool — avoids a duplicate Telegram session.
-          await sessions.adoptSession(userId, telegram);
         } else {
           send("error_msg", errorPayload(outcome));
         }
@@ -355,9 +375,9 @@ export async function handleOAuthQrLogin(
         send("error_msg", { message: (err as Error).message });
       } finally {
         if (heartbeat !== null) clearInterval(heartbeat);
+        if (unused) discard(unused);
+        closeStream(controller);
       }
-
-      controller.close();
     },
   });
 }
@@ -366,7 +386,7 @@ export async function handleOAuthQrLogin(
  * v2.32.0 multi-account add-account QR flow.
  *
  * Wraps the standard QR-login UX (now including the 2FA cloud-password step),
- * then on success calls `sessions.addAccount(ownerUserId, …)` instead of saving
+ * then on success calls `sessions.attachAccount(ownerUserId, …)` instead of saving
  * to `user_sessions`. The new account is auto-switched to active so the next
  * MCP tool call uses it immediately. No OAuth token rotation, no impact on the
  * primary account's session.
@@ -380,8 +400,11 @@ export async function handleAddAccountQr(
   ownerUserId: string,
   label: string | null,
   signal: AbortSignal,
+  scan: typeof runQrLogin = runQrLogin,
 ): Promise<ReadableStream<Uint8Array>> {
   const encoder = new TextEncoder();
+  // Whom the link was opened for: the scan may take minutes.
+  const ownerAttachment = sessions.getAccountAttachmentId(ownerUserId, 0);
 
   return new ReadableStream({
     async start(controller) {
@@ -415,39 +438,47 @@ export async function handleAddAccountQr(
         );
       };
 
+      // The client of this scan until its session is stored: whatever happens before that, it is ended.
+      let unused: TelegramService | undefined;
       try {
         installHeartbeat();
         send("status", { message: "Scan the QR code with the Telegram account you want to add", code: "scan" });
 
         const loginId = newLoginId();
-        const outcome = await runQrLogin(sseQrHooks(send, loginId), signal);
+        const outcome = await scan(sseQrHooks(send, loginId), signal);
 
         if (!outcome.ok || !outcome.sessionString) {
           send("error_msg", errorPayload(outcome));
           return;
         }
 
-        const telegram = await connectFromSession(sessions, outcome.sessionString);
-        const me = await telegram.getMe();
-        const telegramUserId = me.username ?? String(me.id);
-
-        // Sanity guard: refuse to "add" the OAuth-bound primary account.
-        // It is already accessible without going through `telegram_accounts`,
-        // and adding it as a secondary would double-bind the same identity
-        // and silently steal active routing from the primary slot.
-        if (telegramUserId === ownerUserId || sessions.getPrimaryTelegramId(ownerUserId) === String(me.id)) {
+        const telegram = sessions.createTempTelegram();
+        unused = telegram;
+        const me = await connectFromSession(telegram, outcome.sessionString);
+        const accountId = await sessions.attachAccount(
+          ownerUserId,
+          me,
+          outcome.sessionString,
+          telegram,
+          label,
+          ownerAttachment,
+        );
+        // The primary account is accessible without `telegram_accounts`: as a secondary one it
+        // would be bound twice and take the active slot over from itself.
+        if (accountId === "already_primary") {
+          const account = `@${me.username ?? me.id}`;
           send("error_msg", {
-            message: `This is already your primary account (@${telegramUserId}). Scan a DIFFERENT Telegram account.`,
+            message: `This is already your primary account (${account}). Scan a DIFFERENT Telegram account.`,
             code: "already_primary",
-            account: `@${telegramUserId}`,
+            account,
           });
-          // Best-effort: tear down the temp telegram so it doesn't linger.
-          telegram.disconnect().catch(() => {});
           return;
         }
-
-        const accountId = sessions.addAccount(ownerUserId, telegramUserId, outcome.sessionString, label);
-        sessions.setActiveAccount(ownerUserId, accountId);
+        if (accountId === "unclear") {
+          send("error_msg", { message: ACCOUNT_CHECK_RETRY, code: "account_check" });
+          return;
+        }
+        unused = undefined;
 
         logger.info(`Added secondary Telegram account #${accountId}`, {
           component: "accounts",
@@ -464,10 +495,6 @@ export async function handleAddAccountQr(
           name: me.firstName ?? "",
           label: label ?? "",
         });
-
-        // We persisted the session string; the live temp client is no longer
-        // needed — the next tool call reconnects from `telegram_accounts`.
-        telegram.disconnect().catch(() => {});
       } catch (err) {
         logger.error(`Add-account QR error: ${(err as Error).message}`, {
           component: "accounts",
@@ -476,9 +503,9 @@ export async function handleAddAccountQr(
         send("error_msg", { message: (err as Error).message });
       } finally {
         if (heartbeat !== null) clearInterval(heartbeat);
+        if (unused) discard(unused);
+        closeStream(controller);
       }
-
-      controller.close();
     },
   });
 }

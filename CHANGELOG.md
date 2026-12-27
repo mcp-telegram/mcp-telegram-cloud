@@ -7,6 +7,28 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.77.2] - 2026-12-30
+
+### Fixed
+
+- Your accounts are told apart by their Telegram ID, not by username. A username
+  can pass to another person: when you added the new holder's account, it took over
+  the entry of the previous one, and messages could still go out from the old
+  account. Now these are two separate accounts.
+- An account that has changed its username keeps its entry and label when you add
+  it again.
+- If several of your accounts match the name given to `telegram-accounts-switch` or
+  `telegram-accounts-remove`, the answer asks for the account number instead of
+  picking one.
+- The sign-in page no longer hangs when a login is refused.
+
+### Changed
+
+- When an account signs in again, the new session is used at once, and the
+  Chatroost session it replaces is ended in Telegram, so old devices do not pile up.
+- If Telegram does not say in time whose a stored account is, nothing changes, and
+  the page for adding an account asks you to try again in a minute.
+
 ## [2.77.1] - 2026-12-29
 
 ### Fixed

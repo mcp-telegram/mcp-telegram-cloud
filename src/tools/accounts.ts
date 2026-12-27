@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type AccountSummary, AmbiguousAccountError, type SessionManager } from "../session-manager.js";
 import type { ToolDefinition } from "../tool-registry.js";
 import { CONFIRMED_WRITE_LOCAL, errorResult, SERVER_DESTRUCTIVE, SERVER_READ, textResult } from "./helpers.js";
 
@@ -19,6 +20,16 @@ import { CONFIRMED_WRITE_LOCAL, errorResult, SERVER_DESTRUCTIVE, SERVER_READ, te
  */
 
 const ADD_TOKEN_TTL_SECONDS = 600; // 10 min — enough to scan QR on a different device, short enough to be safe.
+
+/** The account the user means, null if there is none, or a text when several go by this name. */
+function findAccount(sessions: SessionManager, userId: string, identifier: string): AccountSummary | string | null {
+  try {
+    return sessions.resolveAccount(userId, identifier);
+  } catch (err) {
+    if (err instanceof AmbiguousAccountError) return err.message;
+    throw err;
+  }
+}
 
 /** Format one account line as a short bullet. */
 const fmt = (a: {
@@ -92,7 +103,8 @@ export const ACCOUNTS_TOOLS: ToolDefinition[] = [
     skipRequireConnection: true,
     handler: async ({ identifier }, { userId, sessions }) => {
       if (!userId || !sessions) return errorResult("Accounts tools require an authenticated MCP session.");
-      const target = sessions.resolveAccount(userId, identifier);
+      const target = findAccount(sessions, userId, identifier);
+      if (typeof target === "string") return errorResult(target);
       if (!target) {
         return errorResult(
           `No account matches "${identifier}". Run telegram-accounts-list to see all attached accounts.`,
@@ -154,7 +166,8 @@ export const ACCOUNTS_TOOLS: ToolDefinition[] = [
     skipRequireConnection: true,
     handler: async ({ identifier }, { userId, sessions }) => {
       if (!userId || !sessions) return errorResult("Accounts tools require an authenticated MCP session.");
-      const target = sessions.resolveAccount(userId, identifier);
+      const target = findAccount(sessions, userId, identifier);
+      if (typeof target === "string") return errorResult(target);
       if (!target) {
         return errorResult(
           `No account matches "${identifier}". Run telegram-accounts-list to see all attached accounts.`,

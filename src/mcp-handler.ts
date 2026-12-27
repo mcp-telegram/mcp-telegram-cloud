@@ -482,7 +482,7 @@ async function handleMcpRequestInner(
   await sessions.ensureActiveSession(userId);
 
   // Dynamic lookup: always get the CURRENT telegram instance from the pool
-  // This prevents stale references when adoptSession replaces the instance after QR re-login
+  // This prevents stale references when a login replaces the instance after QR re-login
   // and ALSO honours runtime account switches (getSession reads active_account).
   const getTelegram = (accountId?: number) => {
     const current = sessions.getSession(userId, accountId);

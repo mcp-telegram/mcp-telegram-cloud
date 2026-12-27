@@ -259,7 +259,7 @@ describe("dead Telegram session (cloud#42)", () => {
       async () => {},
     );
     fresh.setSessionString("fresh-session");
-    await t.sm.adoptSession("alice", fresh as unknown as TelegramService); // queued ahead of the cleanup
+    await t.sm.completeLogin("alice", "1", "fresh-session", fresh as unknown as TelegramService); // queued ahead of the cleanup
     await settle();
     assert.equal(t.tokens(), 1, "the new login keeps its tokens");
     assert.equal(t.sm.getSession("alice"), fresh as unknown as TelegramService);
