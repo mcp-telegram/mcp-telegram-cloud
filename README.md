@@ -68,12 +68,12 @@ hardening checklist, and incident response.
 ## MCP tools exposed
 
 The hosted service exposes almost the whole upstream catalogue (about 175
-tools; `bun check-parity` lists the exact set), in three tiers:
+tools; `bun check-parity` lists the exact set), in four tiers:
 
 - **Read** (`readOnlyHint: true`): chats, messages, search, topics,
   members, profiles, contacts, reactions, stories, stats, stickers, media
-  download. Run without a confirmation in clients that honour hints.
-- **Write**: send, forward, react, polls, pin, drafts, group and profile
+  previews. Run without a confirmation in clients that honour hints.
+- **Write**: media download, send, forward, react, polls, pin, drafts, group and profile
   edits, media uploads (see below). Clients show the outgoing action for
   confirmation.
 - **Hard to undo** (`destructiveHint: true`, not gated): editing a sent

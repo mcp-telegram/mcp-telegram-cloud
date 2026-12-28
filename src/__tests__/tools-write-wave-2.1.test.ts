@@ -43,7 +43,7 @@ describe("Wave 2.1 — write tools (reactions / drafts / votes)", () => {
       if (!tool) continue;
       // send-paid-reaction moves real money (Stars) irreversibly, so the hosted
       // deployment keeps it off by default alongside the rest of the Stars
-      // surface. Everything else in this wave is free and reversible.
+      // surface. Everything else in this wave is free.
       const expected = name === "telegram-send-paid-reaction" ? "MCP_TELEGRAM_ENABLE_STARS" : undefined;
       assert.equal(tool.requiresEnv, expected, `${name} gating changed unexpectedly`);
     }

@@ -1,13 +1,6 @@
 import { z } from "zod";
 import type { ToolDefinition } from "../tool-registry.js";
-import {
-  CONFIRMED_WRITE_LOCAL,
-  errorResult,
-  LOCAL_WRITE,
-  SERVER_DESTRUCTIVE,
-  SERVER_READ,
-  textResult,
-} from "./helpers.js";
+import { CONFIRMED_WRITE_LOCAL, errorResult, SERVER_DESTRUCTIVE, SERVER_READ, textResult } from "./helpers.js";
 
 /**
  * v2.32.0 multi-account tools.
@@ -126,7 +119,7 @@ export const ACCOUNTS_TOOLS: ToolDefinition[] = [
         .optional()
         .describe("Optional human label so you can switch by name later (e.g. 'testing', 'work')"),
     },
-    annotations: LOCAL_WRITE,
+    annotations: CONFIRMED_WRITE_LOCAL,
     skipRequireConnection: true,
     handler: async ({ label }, { userId, sessions, baseUrl }) => {
       if (!userId || !sessions || !baseUrl) {

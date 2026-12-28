@@ -561,11 +561,12 @@ export const PROFILE_TOOLS: ToolDefinition[] = [
 
   {
     name: "telegram-resolve-business-chat-link",
-    description: "Resolve a Telegram Business chat link by slug to see whose chat it opens and the pre-filled message.",
+    description:
+      "Resolve a Telegram Business chat link by slug to see whose chat it opens and the pre-filled message. Telegram may count this as a view of the link, which its owner can see.",
     inputSchema: {
       slug: z.string().min(1).describe("Link slug to resolve (from t.me/m/<slug>)"),
     },
-    annotations: READ_OPEN,
+    annotations: OUTBOUND_WRITE,
     handler: async ({ slug }, { telegram }) => {
       const r = await telegram.resolveBusinessChatLink(slug);
       const lines = [`Peer: ${r.peer.type}:${r.peer.id}`, `Entities: ${r.entityCount}`, `Message: ${r.message}`];

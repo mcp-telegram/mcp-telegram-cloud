@@ -7,6 +7,16 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.76.4] - 2026-12-28
+
+### Changed
+
+- Your assistant may ask you to confirm before it adds a Telegram account or rates
+  a transcription. The added account becomes the active one at once, and a rating
+  cannot be taken back.
+- `telegram-resolve-business-chat-link` is no longer marked as read-only: Telegram
+  may count it as a view of the link, and the owner of the link sees that number.
+
 ## [2.76.3] - 2026-12-27
 
 ### Fixed
