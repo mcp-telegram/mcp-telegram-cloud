@@ -630,6 +630,9 @@ export const UPLOAD_TOOLS: ToolDefinition[] = [
       const name = sanitizeFileName(fileName);
       if (!name) throw new MediaError("INVALID_INPUT", "fileName has no usable characters.");
       const { accountId, canRead } = accountBinding(sessions, userId, sourceAccountId, sourceAttachmentId);
+      // The upload itself would fail, after the user has sent the file.
+      const signedOut = sessions.signedOutError(userId, accountId);
+      if (signedOut) throw new MediaError("ACCOUNT_UNAVAILABLE", signedOut.message);
       const link = uploads.createLink(userId, { accountId, canUse: canRead }, name, size, sha256 ? { sha256 } : {});
       if ("error" in link) throw new MediaError("TRANSFER_BUSY", link.error, 60_000);
       const url = `${baseUrl}/u/${link.token}`;

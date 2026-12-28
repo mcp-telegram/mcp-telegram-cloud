@@ -11,6 +11,7 @@ import {
   type TelegramService,
 } from "@overpod/mcp-telegram/service";
 import { z } from "zod";
+import { isAuthErrorMessage } from "../auth-errors.js";
 import { config as appConfig } from "../config.js";
 import { DOWNLOAD_CHUNK_BYTES, DOWNLOAD_LIMITS, normalizeMimeType } from "../download-store.js";
 import { sanitizeFileName } from "../filename.js";
@@ -77,17 +78,27 @@ export const READ_TOOLS: ToolDefinition[] = [
     description: "Check Telegram connection status",
     annotations: READ_ONLY,
     skipRequireConnection: true,
-    handler: async (_args, { telegram }) => {
+    handler: async (_args, { telegram, sessions, userId, sourceAccountId }) => {
+      const signedOut = () => (userId ? sessions?.signedOutError(userId, sourceAccountId)?.message : undefined);
+      // First: a client of this session may still look connected, here or in another container.
+      const refused = signedOut();
+      if (refused) return textResult(refused);
       // `skipRequireConnection` means the registry hands us the `undefined`
       // placeholder when no session is in the pool (see tool-registry.ts).
       // Reporting that state IS this tool's job, so answer instead of throwing.
       if (!telegram) return textResult("Not connected. No active Telegram session — please reconnect.");
       if (await telegram.ensureConnected()) {
         const me = await telegram.getMe();
-        return textResult(`Connected as ${me.firstName ?? ""} (@${me.username ?? "unknown"}, id: ${me.id})`);
+        return textResult(
+          signedOut() ?? `Connected as ${me.firstName ?? ""} (@${me.username ?? "unknown"}, id: ${me.id})`,
+        );
+      }
+      // Only a secondary account: the primary one is cleaned up by the next connect (cloud#42).
+      if (userId && sourceAccountId && isAuthErrorMessage(telegram.lastError)) {
+        sessions?.reportDeadSession(userId, telegram);
       }
       const reason = telegram.lastError ? ` Reason: ${telegram.lastError}` : "";
-      return textResult(`Not connected.${reason}`);
+      return textResult(signedOut() ?? `Not connected.${reason}`);
     },
   },
 

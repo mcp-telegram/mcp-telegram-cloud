@@ -99,6 +99,7 @@ function makeHarness(
   const sessions = {
     listAccounts: () => [{ accountId: 0, telegramUserId: "u1", addedAt: "start" }],
     getAccountAttachmentId: () => attachment,
+    signedOutError: () => null,
   };
   const deps = {
     telegram,
@@ -563,6 +564,7 @@ describe("telegram-create-upload-link recipe (audit M4)", () => {
       sessions: {
         listAccounts: () => [{ accountId: 0, telegramUserId: "u1", addedAt: "start" }],
         getAccountAttachmentId: () => "attachment",
+        signedOutError: () => null,
       },
       baseUrl: "https://tools-uploads-filename-test.invalid",
       sourceAccountId: 0,
@@ -642,6 +644,7 @@ describe("upload links: 5 minutes, optional sha256 (audit round 4, L3)", () => {
       sessions: {
         listAccounts: () => [{ accountId: 0, telegramUserId: "u1", addedAt: "start" }],
         getAccountAttachmentId: () => "attachment",
+        signedOutError: () => null,
       },
       baseUrl: "https://tools-uploads-filename-test.invalid",
       sourceAccountId: 0,

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import type { TelegramService } from "@overpod/mcp-telegram/service";
+import { AccountSignedOutError } from "./account-signed-out.js";
 import { isAuthErrorMessage } from "./auth-errors.js";
 import { config, iconPng256Url, iconPngUrl, iconUrl } from "./config.js";
 import { isDeadlineError, withDeadline } from "./deadline.js";
@@ -479,7 +480,11 @@ async function handleMcpRequestInner(
   // v2.32.0 multi-account: ensureActiveSession resolves to the secondary
   // account if the user has switched, otherwise to the primary (same code path
   // as before). getSession also routes through active_account internally.
-  await sessions.ensureActiveSession(userId);
+  // A signed-out secondary account is not a reason to refuse the MCP session: every tool says so,
+  // and the accounts tools are what gets the user out of it.
+  await sessions.ensureActiveSession(userId).catch((e: unknown) => {
+    if (!(e instanceof AccountSignedOutError)) throw e;
+  });
 
   // Dynamic lookup: always get the CURRENT telegram instance from the pool
   // This prevents stale references when a login replaces the instance after QR re-login
@@ -488,6 +493,16 @@ async function handleMcpRequestInner(
     const current = sessions.getSession(userId, accountId);
     if (!current) throw new Error("No Telegram session — please reconnect");
     return current;
+  };
+
+  /** What to say once Telegram refused the session of `accountId` and that was reported. */
+  const revokedText = (accountId: number | undefined): string => {
+    if (!accountId) return SESSION_REVOKED_MSG;
+    return (
+      sessions.signedOutError(userId, accountId)?.message ??
+      // Not marked: the refusal was about a session that has been replaced or removed since.
+      "The session of this Telegram account was replaced while the call was running. Check telegram-accounts-list, then try again."
+    );
   };
 
   const requireConnection = async (accountId?: number): Promise<string | null> => {
@@ -500,21 +515,33 @@ async function handleMcpRequestInner(
       // Hot-path: if a switch happened between tool calls, the secondary
       // account may not be in the pool yet — materialise it lazily here so
       // the next getTelegram() finds a live instance.
-      await sessions.ensureActiveSession(userId, accountIdAtStart);
+      const attempted = await sessions.ensureActiveSession(userId, accountIdAtStart);
       // By account, not "the active one": a switch during the await above must not have this
       // check inspect, and on a timeout blame, the wrong client.
-      const telegram = getTelegram(accountIdAtStart);
+      const telegram = sessions.getSession(userId, accountIdAtStart);
+      if (!telegram) {
+        // The first connect failed, so nothing was pooled: only this client knows why.
+        if (isAuthErrorMessage(attempted.lastError)) return SESSION_REVOKED_MSG;
+        // telegram-status has no client to retry with here; the next call connects anew.
+        const reason = attempted.lastError.replace("Run telegram-status to retry connection.", "Try again.");
+        return `Not connected to Telegram. ${reason || "Session not found — please reconnect."}`;
+      }
       // issue #19: bounded here too. `ensureActiveSession` protects the calls it makes
       // inside the per-user lock, but this second `ensureConnected()` runs outside it and
       // was its own unbounded await on the hot path of every tool call.
-      if (await withDeadline("requireConnection", config.telegramConnectTimeoutMs, () => telegram.ensureConnected()))
-        return null;
+      const ok = await withDeadline("requireConnection", config.telegramConnectTimeoutMs, () =>
+        telegram.ensureConnected(),
+      );
+      // Another container may have marked the account meanwhile; the next call drops the client.
+      const signedOut = sessions.signedOutError(userId, accountIdAtStart);
+      if (signedOut) return signedOut.message;
+      if (ok) return null;
       // A pooled client whose reconnect Telegram refused (cloud#42). Judged by the client
       // actually inspected, not the account id read before the await: a concurrent account
       // switch must not let a dead secondary take the primary down with it.
       if (isAuthErrorMessage(telegram.lastError)) {
         sessions.reportDeadSession(userId, telegram);
-        return SESSION_REVOKED_MSG;
+        return revokedText(accountIdAtStart);
       }
       const reason = telegram.lastError ? ` ${telegram.lastError}` : "";
       return `Not connected to Telegram.${reason}`;
@@ -526,6 +553,7 @@ async function handleMcpRequestInner(
         sessions.markUnhealthy(userId, { accountId: accountIdAtStart });
         throw e;
       }
+      if (e instanceof AccountSignedOutError) return e.message;
       return "Not connected to Telegram. Session not found — please reconnect.";
     }
   };
@@ -558,8 +586,9 @@ async function handleMcpRequestInner(
   };
 
   // Same path as a revocation seen at connect time (cloud#42): one handler, review guard included.
-  const onSessionRevoked = async (client?: TelegramService) => {
+  const onSessionRevoked = async (client?: TelegramService, accountId?: number) => {
     if (client) sessions.reportDeadSession(userId, client);
+    return revokedText(accountId);
   };
 
   const FREE_TIER_LIMIT = config.freeTierLimit;

@@ -7,6 +7,19 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.77.4] - 2026-12-30
+
+### Fixed
+
+- When Telegram signs out one of your added accounts, for example because you ended
+  the session in Telegram, the answer now names that account and tells how to add it
+  again. Before, it said "Session not found" and advised reconnecting the whole
+  connector, which did not help. Your other accounts keep working, and nothing is
+  sent from them instead.
+- `telegram-accounts-list` marks such an account, and `telegram-accounts-switch` says
+  that it has to be added again.
+- If the first connection to Telegram fails, the answer gives the reason that is known.
+
 ## [2.77.3] - 2026-12-30
 
 ### Changed

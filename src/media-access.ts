@@ -1,4 +1,5 @@
 import type { TelegramService } from "@overpod/mcp-telegram/service";
+import { AccountSignedOutError } from "./account-signed-out.js";
 import { isTelegramAuthError } from "./auth-errors.js";
 import { withDeadline } from "./deadline.js";
 import type { Ticket } from "./download-store.js";
@@ -35,6 +36,17 @@ export function accountBinding(
   return { accountId, canRead };
 }
 
+/**
+ * Retrying does not help, and a one-time link is spent. Without the account's name: whoever has
+ * the link sees this text.
+ */
+function signedOutMedia(): MediaError {
+  return new MediaError(
+    "ACCOUNT_UNAVAILABLE",
+    "Telegram signed out the account this file belongs to. Sign in to that account again, then ask for a new link or download.",
+  );
+}
+
 /** Live client for the account a ticket or upload is bound to, with a connect deadline. */
 export async function telegramForAccount(
   sessions: Sessions,
@@ -51,7 +63,8 @@ export async function telegramForAccount(
     telegram = await withDeadline("connect:media", connectTimeoutMs * 2, () =>
       sessions.ensureAccountSession(owner, accountId),
     );
-  } catch {
+  } catch (e) {
+    if (e instanceof AccountSignedOutError) throw signedOutMedia();
     throw new MediaError("ACCOUNT_UNAVAILABLE", "Could not connect to Telegram for this account. Retry shortly.", 5000);
   }
   if (!telegram.isConnected() || !canRead()) {
@@ -98,8 +111,7 @@ export function markWedged(
 /**
  * Run `fn` against `client`, an account other than (or not known to be) the caller's own.
  * A Telegram revocation raised there, once confirmed on the main connection (see
- * {@link confirmSessionRevoked}), is reported for THAT client only (the session manager
- * acts on it only when it is the owner's pooled primary) and surfaces as a coded error
+ * {@link confirmSessionRevoked}), is reported for THAT client only and surfaces as a coded error
  * without the RPC error inside, so no caller can revoke a different, healthy session.
  */
 export async function onAccount<T>(
@@ -114,9 +126,6 @@ export async function onAccount<T>(
     if (!isTelegramAuthError(e)) throw e;
     if (!(await confirmSessionRevoked(client))) throw unconfirmedRevocation();
     sessions?.reportDeadSession?.(owner, client);
-    throw new MediaError(
-      "ACCOUNT_UNAVAILABLE",
-      "Telegram rejected the session of the account this file belongs to. Reconnect that account and try again.",
-    );
+    throw signedOutMedia();
   }
 }
