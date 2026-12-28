@@ -53,6 +53,8 @@ button {
 }
 button:hover { opacity: .9; }
 button.destructive { background: ${tg.destructive}; }
+button.text-button { background: none; color: #0062cc; padding: 8px 0; font-size: 14px; border-radius: 4px; }
+button.text-button:hover { opacity: 1; text-decoration: underline; }
 input, select {
   font: inherit;
   padding: 8px 10px;

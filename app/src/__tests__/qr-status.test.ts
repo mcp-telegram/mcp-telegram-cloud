@@ -51,12 +51,13 @@ describe("statusText (QR status localization)", () => {
     expect(statusText(required, page, "password_rejected")).toBeNull();
   });
 
-  it("English pages (no attributes) keep the old server lines in the same sequence", () => {
+  it("English pages (no attributes) show the server's lines, and keep the wrong-password one too", () => {
     const en = {} as DOMStringMap;
     const required = { message: "Two-factor authentication enabled", code: "password_required" };
     const rejected = { message: "Incorrect cloud password", code: "password_rejected" };
     expect(statusText(rejected, en, "password_required")).toBe("Incorrect cloud password");
-    expect(statusText(required, en, "password_rejected")).toBe("Two-factor authentication enabled");
+    expect(statusText(required, en, undefined)).toBe("Two-factor authentication enabled");
+    expect(statusText(required, en, "password_rejected")).toBeNull();
   });
 
   it("works where Object.hasOwn is missing (Safari < 15.4)", () => {

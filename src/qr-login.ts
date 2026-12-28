@@ -33,8 +33,10 @@ export function sseQrHooks(send: Send, loginId: string): QrLoginHooks {
       send("password_needed", { loginId, hint: hint ?? "" });
       return awaitPassword(loginId, signal, PASSWORD_ENTRY_TIMEOUT_MS);
     },
-    onPasswordRejected: () =>
-      send("status", { message: "Incorrect cloud password — please try again", code: "password_rejected" }),
+    onPasswordRejected: () => {
+      logger.info("Telegram rejected the 2FA password", { component: "oauth-qr", event: "qr.password.rejected" });
+      send("status", { message: "Incorrect cloud password — please try again", code: "password_rejected" });
+    },
   };
 }
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { en } from "../i18n/messages/en.js";
 import { ja } from "../i18n/messages/ja.js";
 import { ru } from "../i18n/messages/ru.js";
 import { render as renderAddAccount } from "../pages/add-account.js";
@@ -131,6 +132,30 @@ describe("QR status texts are localized on every QR page", () => {
       expect(renderAuthorize({ ...authorize, locale })).not.toContain("data-msg-error-");
       expect(renderLogin({ locale })).not.toContain("data-msg-status-");
       expect(renderAddAccount({ locale, token: "t", label: null })).not.toContain("data-msg-status-");
+    }
+  });
+
+  it("every page can show the password and the hint from Telegram, in its language", () => {
+    for (const [locale, m] of [
+      ["en", en],
+      ["ru", ru],
+      ["ja", ja],
+    ] as const) {
+      for (const html of [
+        renderLogin({ locale }),
+        renderAuthorize({ ...authorize, locale }),
+        renderAddAccount({ locale, token: "t", label: null }),
+      ]) {
+        const toggle = html.match(/<button[^>]*id="tfa-toggle"[^>]*>[^<]*/)?.[0] ?? "";
+        expect(toggle).toContain(`data-show="${m.twoFactor.showPassword}"`);
+        expect(toggle).toContain(`data-hide="${m.twoFactor.hidePassword}"`);
+        expect(toggle.endsWith(`>${m.twoFactor.showPassword}`)).toBe(true);
+        expect(toggle).toContain('type="button"');
+        expect(html).toMatch(/<input[^>]*id="tfa-password"[^>]*type="password"/);
+        // Hidden until Telegram sends a hint.
+        expect(html).toMatch(/<p id="tfa-hint"[^>]*display:none/);
+        expect(html).toContain(m.twoFactor.hint);
+      }
     }
   });
 

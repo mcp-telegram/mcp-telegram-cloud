@@ -10,6 +10,10 @@ export type QrSectionProps = {
     title: string;
     description: string;
     passwordLabel: string;
+    showPassword: string;
+    hidePassword: string;
+    /** Label before the hint the user has set in Telegram. */
+    hint: string;
     submit: string;
   };
 };
@@ -18,7 +22,7 @@ export type QrSectionProps = {
  * The QR display block shared by Login, Add-Account, and OAuth Authorize.
  * Hidden until the qr-flow island reveals it. DOM ids match the island's
  * contract (#qr-section, #qr-container, #status, #result, and the 2FA block
- * #password-section / #tfa-password / #tfa-submit).
+ * #password-section / #tfa-password / #tfa-toggle / #tfa-hint / #tfa-submit).
  */
 export function QrSection({ loadingText, twoFactor }: QrSectionProps) {
   return (
@@ -30,7 +34,7 @@ export function QrSection({ loadingText, twoFactor }: QrSectionProps) {
         >
           <div className="spinner" />
         </div>
-        <div id="status" className="muted" style={{ marginTop: 12 }}>
+        <div id="status" role="status" className="muted" style={{ marginTop: 12 }}>
           {loadingText}
         </div>
 
@@ -41,15 +45,35 @@ export function QrSection({ loadingText, twoFactor }: QrSectionProps) {
           <p className="muted" style={{ marginBottom: 12 }}>
             {twoFactor.description}
           </p>
-          <label htmlFor="tfa-password" style={{ fontSize: 14, fontWeight: 600 }}>
-            {twoFactor.passwordLabel}
-          </label>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
+            <label id="tfa-label" htmlFor="tfa-password" style={{ fontSize: 14, fontWeight: 600 }}>
+              {twoFactor.passwordLabel}
+            </label>
+            <button
+              type="button"
+              id="tfa-toggle"
+              aria-controls="tfa-password"
+              aria-labelledby="tfa-toggle tfa-label"
+              data-show={twoFactor.showPassword}
+              data-hide={twoFactor.hidePassword}
+              className="text-button"
+            >
+              {twoFactor.showPassword}
+            </button>
+          </div>
           <input
             id="tfa-password"
             type="password"
             autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            aria-describedby="tfa-hint-text"
             style={{ display: "block", width: "100%", margin: "8px 0 12px" }}
           />
+          <p id="tfa-hint" className="muted" style={{ display: "none", margin: "0 0 12px", overflowWrap: "anywhere" }}>
+            {twoFactor.hint} <bdi id="tfa-hint-text" />
+          </p>
           <button type="button" id="tfa-submit">
             {twoFactor.submit}
           </button>

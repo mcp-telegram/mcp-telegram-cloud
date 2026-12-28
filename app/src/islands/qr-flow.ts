@@ -23,9 +23,11 @@
  * cloud password), `error_msg`.
  *
  * The DOM contract matches the SSR markup: #qr-container, #status, #qr-section,
- * #intro/#login-form, #result, #password-section/#tfa-password/#tfa-submit.
+ * #intro/#login-form, #result, and the password prompt (see password-form.ts): #password-section,
+ * #tfa-password, #tfa-submit, #tfa-toggle, #tfa-hint/#tfa-hint-text.
  */
 
+import { passwordForm } from "./password-form.js";
 import { errorText, statusText } from "./qr-status.js";
 
 type Dict = Record<string, string>;
@@ -60,11 +62,27 @@ if (root) {
   const intro = $("intro");
   const loginForm = $("login-form");
   const result = $("result");
-  const passwordSection = $("password-section");
-  const passwordInput = root.querySelector<HTMLInputElement>("#tfa-password");
-  const passwordSubmit = $("tfa-submit");
+  const password = passwordForm(
+    {
+      section: $("password-section"),
+      input: root.querySelector<HTMLInputElement>("#tfa-password"),
+      submit: root.querySelector<HTMLButtonElement>("#tfa-submit"),
+      toggle: $("tfa-toggle"),
+      hint: $("tfa-hint"),
+      hintText: $("tfa-hint-text"),
+    },
+    {
+      send: (loginId, value) =>
+        fetch(d.passwordUrl ?? "/qr/password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ loginId, password: value }),
+          credentials: "same-origin",
+        }).then((res) => res.ok),
+      onLost: () => showLost(),
+    },
+  );
   let es: EventSource | null = null;
-  let loginId = "";
   let lastStatusCode: string | undefined;
 
   const hide = (el: HTMLElement | null) => {
@@ -75,37 +93,16 @@ if (root) {
   };
   const showResult = (html: string) => {
     hide(qrSection);
-    hide(passwordSection);
+    password.close();
     if (result) {
       result.style.display = "block";
       result.innerHTML = html;
     }
   };
 
-  const setPasswordEnabled = (enabled: boolean) => {
-    if (passwordInput) passwordInput.disabled = !enabled;
-    if (passwordSubmit) {
-      if (enabled) passwordSubmit.removeAttribute("disabled");
-      else passwordSubmit.setAttribute("disabled", "");
-    }
+  const showLost = () => {
+    if (statusEl) statusEl.textContent = d.msgLost ?? "Connection lost. Refresh to retry.";
   };
-
-  function submitPassword(): void {
-    const value = passwordInput?.value ?? "";
-    if (!value || !loginId) return;
-    setPasswordEnabled(false);
-    void fetch(d.passwordUrl ?? "/qr/password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ loginId, password: value }),
-      credentials: "same-origin",
-    }).catch(() => {
-      // Network hiccup — let the user retry. The server re-prompts on a wrong
-      // password via another `password_needed`, but a failed POST never reaches
-      // it, so re-enable here.
-      setPasswordEnabled(true);
-    });
-  }
   const ok = (heading: string, body: string, note: string) =>
     `<div style="background:#F4F4F7;border:1px solid #007AFF;border-radius:12px;padding:20px;margin:20px 0">` +
     `<h2 style="color:#007AFF;font-size:20px;margin-bottom:8px">${heading}</h2><p>${body}</p>` +
@@ -131,6 +128,9 @@ if (root) {
 
     es.addEventListener("qr", (e) => {
       const data = jsonData(e);
+      // A new code is a new login attempt, also after a reconnect in the middle of the password step.
+      password.close();
+      show(qrContainer, "flex");
       if (qrContainer) qrContainer.innerHTML = `<img src="${data.dataUrl}" alt="QR Code">`;
     });
     es.addEventListener("status", (e) => {
@@ -141,13 +141,9 @@ if (root) {
     });
     es.addEventListener("password_needed", (e) => {
       const data = jsonData(e);
-      loginId = data.loginId ?? "";
       // The QR has already been scanned; swap it for the password prompt.
       hide(qrContainer);
-      show(passwordSection);
-      if (passwordInput) passwordInput.value = "";
-      setPasswordEnabled(true);
-      passwordInput?.focus();
+      password.prompt(data.loginId ?? "", data.hint);
     });
     es.addEventListener("connected", (e) => {
       const data = jsonData(e);
@@ -203,15 +199,11 @@ if (root) {
       showResult(fail(esc(errorText(data, d))));
     });
     es.onerror = () => {
-      if (statusEl) statusEl.textContent = d.msgLost ?? "Connection lost. Refresh to retry.";
+      // The server drops the attempt together with the stream, so its password is of no use any more.
+      password.close();
+      showLost();
     };
   }
-
-  // 2FA password submit — wired once; the prompt is revealed by `password_needed`.
-  passwordSubmit?.addEventListener("click", submitPassword);
-  passwordInput?.addEventListener("keydown", (e) => {
-    if ((e as KeyboardEvent).key === "Enter") submitPassword();
-  });
 
   if (d.auto === "1") {
     start();
