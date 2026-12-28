@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import type { TelegramService } from "@overpod/mcp-telegram/service";
-import { AccountSignedOutError } from "./account-signed-out.js";
+import { SESSION_REVOKED_MSG, SignedOutError } from "./account-signed-out.js";
 import { isAuthErrorMessage } from "./auth-errors.js";
 import { config, iconPng256Url, iconPngUrl, iconUrl } from "./config.js";
 import { isDeadlineError, withDeadline } from "./deadline.js";
@@ -15,7 +15,7 @@ import type { OAuthProvider } from "./oauth.js";
 import type { SessionManager } from "./session-manager.js";
 import { incr, RATE_LIMIT_HITS } from "./telemetry/metrics.js";
 import { installCallToolInterceptor } from "./tool-call-interceptor.js";
-import { numericLimitArg, SESSION_REVOKED_MSG } from "./tool-registry.js";
+import { numericLimitArg } from "./tool-registry.js";
 import { ARG_ALIASES, registerAllAllowedTools } from "./tools.js";
 import type { UploadStore } from "./upload-store.js";
 import { openUrlStream } from "./url-fetcher.js";
@@ -483,7 +483,7 @@ async function handleMcpRequestInner(
   // A signed-out secondary account is not a reason to refuse the MCP session: every tool says so,
   // and the accounts tools are what gets the user out of it.
   await sessions.ensureActiveSession(userId).catch((e: unknown) => {
-    if (!(e instanceof AccountSignedOutError)) throw e;
+    if (!(e instanceof SignedOutError)) throw e;
   });
 
   // Dynamic lookup: always get the CURRENT telegram instance from the pool
@@ -553,7 +553,7 @@ async function handleMcpRequestInner(
         sessions.markUnhealthy(userId, { accountId: accountIdAtStart });
         throw e;
       }
-      if (e instanceof AccountSignedOutError) return e.message;
+      if (e instanceof SignedOutError) return e.message;
       return "Not connected to Telegram. Session not found — please reconnect.";
     }
   };

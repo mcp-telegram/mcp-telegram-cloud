@@ -97,18 +97,11 @@ export function createAdminRoutes({ oauth, sessions, usage }: AdminRoutesDeps): 
       userId: logUser(userId),
       event: "admin.user.delete",
     });
-    // Dead users are typically NOT in the RAM pool, and destroyUserSession only
-    // calls Telegram logOut for pooled sessions — without this warm-up the auth
-    // key would stay valid on Telegram's side after we drop the row. Connect
-    // first so logOut actually revokes it; if the session is already invalid
-    // upstream, fall through and just purge our copy.
-    try {
-      await sessions.getOrCreateSession(userId);
-    } catch {
-      // Session string broken/expired on Telegram's side — nothing to log out of.
-    }
-    const { loggedOut } = await sessions.destroyUserSession(userId);
-    const revokedTokens = oauth.revokeAllUserTokens(userId);
+    let revokedTokens = 0;
+    const { loggedOut, skipped } = await sessions.destroyUserSession(userId, () => {
+      revokedTokens = oauth.revokeAllUserTokens(userId);
+    });
+    if (skipped) return c.json({ error: "the user signed in again meanwhile, nothing was deleted" }, 409);
     return c.json({ ok: true, userId, loggedOut, revokedTokens });
   });
 

@@ -427,8 +427,10 @@ describe("attachAccount", () => {
       await legacy(w, "bob", "a", BOB);
       const release = w.hold("connect a");
       let asked = 0;
-      const ask = w.sm.ensureAccountSession.bind(w.sm);
-      w.sm.ensureAccountSession = (...args) => {
+      // biome-ignore lint/suspicious/noExplicitAny: the private step that asks a stored session whose it is.
+      const sm = w.sm as any;
+      const ask = sm.connectSecondary.bind(sm);
+      sm.connectSecondary = (...args: unknown[]) => {
         asked++;
         return ask(...args);
       };

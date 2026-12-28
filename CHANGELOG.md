@@ -7,6 +7,19 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.77.5] - 2026-12-30
+
+### Fixed
+
+- Ending the session of your primary account in Telegram → Settings → Devices now
+  disconnects the added accounts too, even while one of them is in use. Before, an AI
+  client that was working with an added account kept its access to that account. While
+  an added account is in use, the server asks Telegram about the primary one about
+  every ten minutes, so it can take that long, or longer if Telegram does not answer.
+- When you disconnect, the server also tries to sign the added accounts out of their
+  Chatroost sessions in Telegram. Before, these sessions, and sometimes that of the primary
+  account, stayed in the list of devices, although the server had already deleted them.
+
 ## [2.77.4] - 2026-12-30
 
 ### Fixed

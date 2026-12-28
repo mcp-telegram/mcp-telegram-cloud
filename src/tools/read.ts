@@ -11,6 +11,7 @@ import {
   type TelegramService,
 } from "@overpod/mcp-telegram/service";
 import { z } from "zod";
+import { SESSION_REVOKED_MSG } from "../account-signed-out.js";
 import { isAuthErrorMessage } from "../auth-errors.js";
 import { config as appConfig } from "../config.js";
 import { DOWNLOAD_CHUNK_BYTES, DOWNLOAD_LIMITS, normalizeMimeType } from "../download-store.js";
@@ -78,11 +79,24 @@ export const READ_TOOLS: ToolDefinition[] = [
     description: "Check Telegram connection status",
     annotations: READ_ONLY,
     skipRequireConnection: true,
-    handler: async (_args, { telegram, sessions, userId, sourceAccountId }) => {
+    handler: async (_args, { telegram, sessions, userId, sourceAccountId, sourceAttachmentId }) => {
       const signedOut = () => (userId ? sessions?.signedOutError(userId, sourceAccountId)?.message : undefined);
-      // First: a client of this session may still look connected, here or in another container.
-      const refused = signedOut();
-      if (refused) return textResult(refused);
+      if (userId && sourceAccountId && sessions) {
+        if (await sessions.isPrimaryRevoked(userId)) return textResult(SESSION_REVOKED_MSG);
+        // A client of this session may still look connected, here or in another container.
+        const refused = signedOut();
+        if (refused) return textResult(refused);
+        // The account may have been removed or signed in anew during the wait, here or in another
+        // container: the client from before it would connect again, with nobody to close it.
+        if (
+          sessions.getAccountAttachmentId(userId, sourceAccountId) !== (sourceAttachmentId ?? null) ||
+          sessions.getSession(userId, sourceAccountId) !== telegram
+        ) {
+          return textResult(
+            "The Telegram account changed while its status was being checked. Check telegram-accounts-current, then try again.",
+          );
+        }
+      }
       // `skipRequireConnection` means the registry hands us the `undefined`
       // placeholder when no session is in the pool (see tool-registry.ts).
       // Reporting that state IS this tool's job, so answer instead of throwing.

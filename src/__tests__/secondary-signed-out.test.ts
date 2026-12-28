@@ -204,7 +204,10 @@ describe("a secondary account that Telegram signed out", () => {
     t.modes.secondary = "revoked";
     await t.start();
     for (let i = 0; i < 3; i++) assert.match(await t.remove(), SIGNED_OUT);
-    assert.deepEqual(t.connects, ["secondary"]);
+    assert.deepEqual(
+      t.connects.filter((s) => s === "secondary"),
+      ["secondary"],
+    );
   });
 
   it("is noticed when its pooled client cannot reconnect", async () => {

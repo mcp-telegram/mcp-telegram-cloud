@@ -41,8 +41,9 @@ function setup() {
   const oauth = new OAuthProvider({ issuer: config.issuer, db: new Database(":memory:") });
   const destroyed: string[] = [];
   // The only thing stubbed is the Telegram-side logout itself.
-  sessions.destroyUserSession = async (userId: string) => {
+  sessions.destroyUserSession = async (userId: string, onRemoved?: () => void) => {
     destroyed.push(userId);
+    onRemoved?.();
     return { loggedOut: true };
   };
   const app = new Hono();

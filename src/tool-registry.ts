@@ -7,6 +7,7 @@ import {
 } from "@modelcontextprotocol/sdk/server/zod-compat.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { TelegramService } from "@overpod/mcp-telegram/service";
+import { SESSION_REVOKED_MSG } from "./account-signed-out.js";
 import { isTelegramAuthError } from "./auth-errors.js";
 import { type CallerLogFields, callerLogFields } from "./caller-log-fields.js";
 // Aliased: `config` is shadowed by a local per-tool registration object below.
@@ -163,8 +164,7 @@ export function resetSkipLogDedupe(): void {
   loggedSkips.clear();
 }
 
-export const SESSION_REVOKED_MSG =
-  "Telegram session was revoked or expired. Please reconnect: Disconnect → Connect again in your app settings.";
+export { SESSION_REVOKED_MSG };
 
 /**
  * Tools allowed the long budget (`config.toolTimeoutSlowMs`): they move bytes over the

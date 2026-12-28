@@ -1,5 +1,5 @@
 import type { TelegramService } from "@overpod/mcp-telegram/service";
-import { AccountSignedOutError } from "./account-signed-out.js";
+import { PrimarySignedOutError, SignedOutError } from "./account-signed-out.js";
 import { isTelegramAuthError } from "./auth-errors.js";
 import { withDeadline } from "./deadline.js";
 import type { Ticket } from "./download-store.js";
@@ -47,6 +47,9 @@ function signedOutMedia(): MediaError {
   );
 }
 
+const PRIMARY_SIGNED_OUT_MEDIA =
+  "Telegram signed out the primary account of this connection. Connect again, then ask for a new link or download.";
+
 /** Live client for the account a ticket or upload is bound to, with a connect deadline. */
 export async function telegramForAccount(
   sessions: Sessions,
@@ -64,7 +67,8 @@ export async function telegramForAccount(
       sessions.ensureAccountSession(owner, accountId),
     );
   } catch (e) {
-    if (e instanceof AccountSignedOutError) throw signedOutMedia();
+    if (e instanceof PrimarySignedOutError) throw new MediaError("ACCOUNT_UNAVAILABLE", PRIMARY_SIGNED_OUT_MEDIA);
+    if (e instanceof SignedOutError) throw signedOutMedia();
     throw new MediaError("ACCOUNT_UNAVAILABLE", "Could not connect to Telegram for this account. Retry shortly.", 5000);
   }
   if (!telegram.isConnected() || !canRead()) {
