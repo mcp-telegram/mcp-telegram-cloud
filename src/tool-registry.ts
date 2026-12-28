@@ -104,6 +104,11 @@ export interface ToolDeps {
   readonly sessions?: SessionManager;
   /** v2.32.0: public-facing base URL used by `accounts-add` to build the QR-login link. */
   readonly baseUrl?: string;
+  /**
+   * Aborted when the client cancels the call or its MCP session is closed. A dropped HTTP connection
+   * does not abort it (the client may come back for the answer), so long work needs its own limit.
+   */
+  readonly signal?: AbortSignal;
 }
 
 type Args<TShape extends ZodRawShapeCompat> = ShapeOutput<TShape>;
@@ -524,7 +529,7 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
             });
           }
         }
-        return await runTool(args, slot, account);
+        return await runTool(args, slot, account, signal);
       } finally {
         // The handler took over the slot if it started; otherwise free it now.
         slot?.releaseIfIdle();
@@ -536,6 +541,7 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
       args: any,
       slot: HeavySlot | undefined,
       account: CallAccount,
+      signal: AbortSignal | undefined,
     ): Promise<CallToolResult> => {
       const skipConnection = tool.skipRequireConnection || tool.skipConnectionFor?.(args) === true;
       if (!skipConnection) {
@@ -631,6 +637,7 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
               ...(opts.openUrl !== undefined && { openUrl: opts.openUrl }),
               ...(opts.sessions !== undefined && { sessions: opts.sessions }),
               ...(opts.baseUrl !== undefined && { baseUrl: opts.baseUrl }),
+              ...(signal !== undefined && { signal }),
             };
             // The slot can expire (backstop) while connecting took unusually long; never start
             // a large listing next to the one that took the slot over.
