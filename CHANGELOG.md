@@ -7,6 +7,25 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.76.5] - 2026-12-28
+
+### Added
+
+- When Telegram asks for your cloud password during sign-in, you can press "Show"
+  to see what you have typed, and the page shows the hint you once set for it.
+
+### Changed
+
+- A wrong cloud password stays in the field, so you can check it. It used to be
+  cleared.
+
+### Fixed
+
+- On the English sign-in page the message about a wrong cloud password disappeared
+  at once.
+- If the connection drops while you enter the password, the page clears it and shows
+  a new QR code when it is back.
+
 ## [2.76.4] - 2026-12-28
 
 ### Fixed

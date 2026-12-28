@@ -23,22 +23,22 @@ const STATUS_ATTR = new Map<string, string>([
  * Text to show, or `null` to keep the current line.
  *
  * After a wrong cloud password Telegram immediately asks for the password again
- * (`password_rejected` then `password_required`). On a localized page the
- * re-prompt line is empty, which would wipe the error the user still needs to
- * see; so `password_required` right after `password_rejected` keeps the line.
- * English pages (no attributes) keep the server's lines exactly as before.
+ * (`password_rejected` then `password_required`), which would wipe the error the
+ * user still needs to see; so `password_required` right after `password_rejected`
+ * keeps the line, in every language. Otherwise English pages (no attributes) show
+ * the server's lines.
  */
 export function statusText(
   data: { message?: unknown; code?: unknown },
   dataset: DOMStringMap,
   prevCode?: unknown,
 ): string | null {
+  if (data.code === "password_required" && prevCode === "password_rejected") return null;
   const message = typeof data.message === "string" ? data.message : "";
   const attr = typeof data.code === "string" ? STATUS_ATTR.get(data.code) : undefined;
   if (attr === undefined) return message;
   const localized = dataset[attr];
   if (typeof localized !== "string") return message;
-  if (data.code === "password_required" && prevCode === "password_rejected") return null;
   return localized;
 }
 

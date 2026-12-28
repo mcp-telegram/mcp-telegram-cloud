@@ -60,6 +60,9 @@ function AddAccountPage(props: AddAccountProps) {
             title: t("twoFactor.title"),
             description: t("twoFactor.description"),
             passwordLabel: t("twoFactor.passwordLabel"),
+            showPassword: t("twoFactor.showPassword"),
+            hidePassword: t("twoFactor.hidePassword"),
+            hint: t("twoFactor.hint"),
             submit: t("twoFactor.submit"),
           }}
         />

@@ -33,6 +33,9 @@ export const de: Messages = {
     description:
       "Dieses Konto ist durch ein Telegram-Cloud-Passwort geschützt. Gib es ein, um die Anmeldung abzuschließen.",
     passwordLabel: "Cloud-Passwort",
+    showPassword: "Anzeigen",
+    hidePassword: "Verbergen",
+    hint: "Hinweis:",
     submit: "Bestätigen",
     wrongPassword: "Falsches Cloud-Passwort. Versuche es noch einmal.",
   },
