@@ -9,6 +9,11 @@ Versions are the ones tagged on this repository.
 
 ## [2.76.4] - 2026-12-28
 
+### Fixed
+
+- `telegram-view-media` shows a picture that was sent as a file without a type. It
+  answered "No picture to show", while `telegram-download-media` showed it.
+
 ### Changed
 
 - Your assistant may ask you to confirm before it adds a Telegram account or rates

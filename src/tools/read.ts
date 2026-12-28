@@ -16,7 +16,7 @@ import { DOWNLOAD_CHUNK_BYTES, DOWNLOAD_LIMITS, normalizeMimeType } from "../dow
 import { sanitizeFileName } from "../filename.js";
 import { type InlinePreview, isInlineImage, openMessageMedia } from "../inline-preview.js";
 import { markWedged, onAccount, openTicketMedia, telegramForAccount } from "../media-access.js";
-import { MediaError, mediaToolOnError } from "../media-errors.js";
+import { classifyMediaError, MediaError, mediaToolOnError } from "../media-errors.js";
 import { mediaTimeouts, previewQueue } from "../media-queue.js";
 import { capMessageLimit, messageCapNote, nextSearchPage } from "../message-limit.js";
 import type { ToolDefinition } from "../tool-registry.js";
@@ -48,10 +48,21 @@ const imageResult = ({ buffer, mimeType }: InlinePreview, note: string) => ({
 /** Photos, videos and stickers: static (webp), video (webm) and animated (tgs). */
 const HAS_PICTURE = /^(?:image|video)\/|^application\/x-tgsticker$/;
 
-/** What a file is, in one line. Its name was chosen by whoever sent it. */
-function describeFile({ fileName, mimeType, size }: MediaInfo): string {
+/** The type of a file sent without one; only its bytes tell whether it is a picture. */
+const UNKNOWN_TYPE = normalizeMimeType(undefined);
+
+/** Final answers of Telegram: there are no bytes to look at, and a retry will not help. */
+const NO_BYTES = new Set(["MEDIA_UNAVAILABLE", "MEDIA_NOT_DOWNLOADABLE"]);
+
+/** A file name as ` "name"`, or nothing. It was chosen by whoever sent the file. */
+function quotedName(fileName: string | undefined): string {
   const name = sanitizeFileName(fileName);
-  return `a file${name ? ` ${JSON.stringify(sanitize(oneLine(name)))}` : ""}, ${normalizeMimeType(mimeType)}, ${kilobytes(size)} KB`;
+  return name ? ` ${JSON.stringify(sanitize(oneLine(name)))}` : "";
+}
+
+/** What a file is, in one line. */
+function describeFile({ fileName, mimeType, size }: MediaInfo): string {
+  return `a file${quotedName(fileName)}, ${normalizeMimeType(mimeType)}, ${kilobytes(size)} KB`;
 }
 
 /** Different chats reuse the same message numbers, so the number alone does not tell a repeat. */
@@ -432,9 +443,9 @@ export const READ_TOOLS: ToolDefinition[] = [
   {
     name: "telegram-view-media",
     description:
-      "Look at a photo, sticker or the preview frame of a video in a Telegram message. " +
+      "Look at a photo, sticker or the preview frame of a video in a Telegram message, or at a picture sent as a file without a type. " +
       "Returns the picture itself: a small preview by default, the full image with full:true (up to ~950 KB). " +
-      "For other files returns only what the file is: name, type and size. " +
+      "For other files says what the file is: name, type and size; for a file without a type shows its thumbnail, if there is one. " +
       "Changes nothing, creates no download link and does not mark the message as read.",
     inputSchema: {
       chatId: z.string().describe("Chat ID or username"),
@@ -452,24 +463,49 @@ export const READ_TOOLS: ToolDefinition[] = [
       const { info, assertReadable, loadPreview } = await openMessageMedia(chatId, messageId, deps);
       const mimeType = normalizeMimeType(info.mimeType);
       const isImage = isInlineImage(mimeType);
+      const untyped = mimeType === UNKNOWN_TYPE;
       // Only an image has a full version to show; of a video or an animated sticker, just the preview.
-      const preview = HAS_PICTURE.test(mimeType) ? await loadPreview(isImage && full ? "full" : "preview") : undefined;
+      const size = full && (isImage || untyped) ? "full" : "preview";
+      let unavailable = false;
+      const preview =
+        isImage || untyped || HAS_PICTURE.test(mimeType)
+          ? await loadPreview(size).catch((e: unknown) => {
+              // Looking inside an untyped file is a guess: without its bytes, still say what it is.
+              if (!untyped || !NO_BYTES.has(classifyMediaError(e).code)) throw e;
+              unavailable = true;
+              return undefined;
+            })
+          : undefined;
       assertReadable();
       if (preview && preview !== "too-large") {
         const what = `(${kilobytes(preview.buffer.length)} KB ${preview.mimeType})`;
         if (!preview.isThumb) return imageResult(preview, `Full image ${what}.`);
+        if (isImage)
+          return imageResult(
+            preview,
+            `Preview ${what}. Pass full:true for the full-resolution image if you need finer detail.`,
+          );
+        if (!untyped) return imageResult(preview, `Preview ${what} of ${describeFile(info)}.`);
+        // The thumbnail may belong to a document, so the full picture is only a possibility.
         return imageResult(
           preview,
-          isImage
-            ? `Preview ${what}. Pass full:true for the full-resolution image if you need finer detail.`
-            : `Preview ${what} of ${describeFile(info)}.`,
+          `Preview ${what} of a file${quotedName(preview.fileName)}. If the file itself is a JPEG, PNG, GIF or WebP picture of up to ~950 KB, full:true shows it whole.`,
         );
       }
-      return textResult(
-        isImage
-          ? `The image is too large to show (${kilobytes(info.size)} KB ${mimeType}, limit ~950 KB)${full ? "; try without full:true for the small preview" : ""}.`
-          : `No picture to show. The message has ${describeFile(info)}.`,
-      );
+      if (isImage)
+        return textResult(
+          `The image is too large to show (${kilobytes(info.size)} KB ${mimeType}, limit ~950 KB)${full ? "; try without full:true for the small preview" : ""}.`,
+        );
+      const notes = [`No picture to show. The message has ${describeFile(info)}.`];
+      if (unavailable) notes.push("Its content could not be loaded.");
+      if (untyped && preview === "too-large") {
+        const over = info.size > MAX_INLINE_MEDIA;
+        notes.push(
+          over ? "It is over the ~950 KB limit, so its content was not checked." : "Loading it hit the ~950 KB limit.",
+        );
+        if (over && full) notes.push("Without full:true a small preview is shown if the file has one.");
+      }
+      return textResult(notes.join(" "));
     },
   },
 

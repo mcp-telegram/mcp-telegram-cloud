@@ -16,6 +16,8 @@ export interface InlinePreview {
   /** Normalized: the original comes from the chat and never goes into a response. */
   mimeType: string;
   isThumb: boolean;
+  /** Read together with the bytes, unlike `info`: the message may be edited in between. */
+  fileName?: string;
 }
 
 /** The whole image, one of about 320 pixels, or Telegram's smallest: often a blurred 40-pixel one. */
@@ -58,13 +60,14 @@ export async function openMessageMedia(
   const loadPreview: MessageMedia["loadPreview"] = async (size) => {
     let preview: InlinePreview;
     try {
-      preview = await queued((t, signal) =>
-        t.downloadMediaBounded(chatId, messageId, {
+      preview = await queued((t, signal) => {
+        assertReadable(); // The account may have been detached while the call waited in the queue.
+        return t.downloadMediaBounded(chatId, messageId, {
           maxBytes: MAX_INLINE_MEDIA,
           signal,
           ...(size !== "full" && { thumb: size === "preview" ? ("preview" as const) : 0 }),
-        }),
-      );
+        });
+      });
     } catch (e) {
       if (!/exceeds \d+ byte limit/.test((e as Error).message ?? "")) throw e;
       return "too-large";
