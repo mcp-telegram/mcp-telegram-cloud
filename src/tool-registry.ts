@@ -71,7 +71,7 @@ export function numericLimitArg(args: unknown): number | undefined {
   return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
 }
 
-/** Phase 2.1 hook for tools whose annotation has `destructiveHint=true`. Returns
+/** Phase 2.1 hook for tools selected by `isGuardedDestructive()`. Returns
  * a human-readable error to short-circuit, or null to proceed. The hook is
  * responsible for writing its own audit row on deny — the registry only relays. */
 export type DestructiveCheck = (toolName: string, args: unknown) => string | null;
@@ -330,7 +330,7 @@ export interface RegisterAllOptions {
   onToolTimeout?: OnToolTimeout;
   onToolCall?: OnToolCall;
   checkRateLimit?: RateLimitCheck;
-  /** Pre-handler check for destructive tools (annotation `destructiveHint=true`).
+  /** Pre-handler check for destructive tools (see `isGuardedDestructive()`).
    * Skipped for non-destructive tools — they never reach the guard.
    * Both `checkDestructive` and `recordDestructive` should be wired together;
    * the registry will not call one without the other being meaningful. */

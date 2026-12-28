@@ -119,7 +119,6 @@ const EXPECTED: Record<keyof typeof CLASSES, readonly string[]> = {
     "telegram-list-topics",
     "telegram-read-messages",
     "telegram-read-topic-messages",
-    "telegram-resolve-business-chat-link",
     "telegram-search-chats",
     "telegram-search-global",
     "telegram-search-messages",
@@ -127,13 +126,7 @@ const EXPECTED: Record<keyof typeof CLASSES, readonly string[]> = {
     "telegram-translate-message",
     "telegram-view-media",
   ],
-  LOCAL_WRITE: [
-    "telegram-accounts-add",
-    "telegram-add-contact",
-    "telegram-create-folder",
-    "telegram-create-upload-link",
-    "telegram-rate-transcription",
-  ],
+  LOCAL_WRITE: ["telegram-add-contact", "telegram-create-folder", "telegram-create-upload-link"],
   OUTBOUND_WRITE: [
     "telegram-create-business-chat-link",
     "telegram-create-invite-link",
@@ -142,10 +135,12 @@ const EXPECTED: Record<keyof typeof CLASSES, readonly string[]> = {
     "telegram-get-transcription",
     "telegram-inline-query",
     "telegram-join-chat",
+    "telegram-resolve-business-chat-link",
     "telegram-send-typing",
     "telegram-transcribe-audio",
   ],
   CONFIRMED_WRITE_LOCAL: [
+    "telegram-accounts-add",
     "telegram-accounts-switch",
     "telegram-activate-stealth-mode",
     "telegram-archive-chat",
@@ -155,6 +150,7 @@ const EXPECTED: Record<keyof typeof CLASSES, readonly string[]> = {
     "telegram-mark-dialog-unread",
     "telegram-mute-chat",
     "telegram-pin-chat",
+    "telegram-rate-transcription",
     "telegram-rename-contact",
     "telegram-reorder-folders",
     "telegram-save-draft",
@@ -271,6 +267,8 @@ describe("tool annotation contract", () => {
           { ...expected },
           `${name} should be annotated ${className}`,
         );
+        // Classes with equal hints differ in meaning, and the guard tells them apart by identity.
+        assert.strictEqual(tool.annotations, expected, `${name} should use the ${className} object`);
       }
     });
   }
@@ -375,13 +373,14 @@ describe("tool annotation contract", () => {
   });
 
   it("tools that change something are not read-only, whatever their name says", () => {
-    // Each of these looks like a read but starts a job, keeps a copy or sends data out.
+    // Each of these looks like a read but starts a job, keeps a copy, sends data out or is counted as a view.
     for (const name of [
       "telegram-download-media",
       "telegram-get-transcription",
       "telegram-get-unread-mentions",
       "telegram-get-unread-reactions",
       "telegram-inline-query",
+      "telegram-resolve-business-chat-link",
     ]) {
       const tool = TOOLS.find((t) => t.name === name);
       assert.equal(tool?.annotations.readOnlyHint, false, `${name} must be readOnlyHint=false`);

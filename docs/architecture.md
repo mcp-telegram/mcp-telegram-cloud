@@ -328,9 +328,9 @@ the link is a public URL and its use reaches Telegram. The `LOCAL` /
 | --- | --- | --- | --- | --- |
 | `READ_ONLY` | ✔ | ✘ | ✔ | own dialogs and contacts, stats of administered chats |
 | `READ_OPEN` | ✔ | ✘ | ✔ | read or search any public chat, public profiles, translate a message |
-| `LOCAL_WRITE` | ✘ | ✘ | ✔ | create a folder, link an account, upload link |
-| `OUTBOUND_WRITE` | ✘ | ✘ | ✔ | join a chat, create an invite link, query an inline bot, start a transcription, one-time media link |
-| `CONFIRMED_WRITE_LOCAL` | ✘ | ✔ | ✔ | drafts, privacy, replace a folder's chats, mute/archive/pin a dialog, rename a contact, switch account (connects to Telegram) |
+| `LOCAL_WRITE` | ✘ | ✘ | ✔ | create a folder, add a contact, upload link |
+| `OUTBOUND_WRITE` | ✘ | ✘ | ✔ | join a chat, create an invite link, query an inline bot, start a transcription, one-time media link, open a business chat link (may count as a view) |
+| `CONFIRMED_WRITE_LOCAL` | ✘ | ✔ | ✔ | drafts, privacy, replace a folder's chats, mute/archive/pin a dialog, rename a contact, switch or add an account (the added one becomes active), rate a transcription |
 | `CONFIRMED_WRITE_PUBLIC` | ✘ | ✔ | ✔ | send/forward, reactions, edit a sent message, group info, unban, profile, inline bot result |
 | `DESTRUCTIVE_LOCAL` | ✘ | ✔ | ✔ | clear drafts, delete a folder or a contact |
 | `DESTRUCTIVE_PUBLIC` | ✘ | ✔ | ✔ | delete message, ban, kick, revoke link, report |
@@ -341,8 +341,8 @@ The `DESTRUCTIVE_*` and `SERVER_DESTRUCTIVE` tools (deletions, bans, reports, de
 `DestructiveGuard`: off by default, per-user opt-in at `/my/settings`, its own
 daily quota, and an audit row for each attempt readable at `/my/audit`.
 `CONFIRMED_WRITE_*` tools also carry `destructiveHint: true`, because the old
-value is gone after the change and the host should confirm first, but they are
-not behind the opt-in: nothing is deleted and the user can set the value again.
+value is gone after the change, or what was sent cannot be taken back, and the
+host should confirm first. They are not behind the opt-in: nothing is deleted.
 `isGuardedDestructive()` in `src/tools/helpers.ts` draws that line.
 
 `src/__tests__/tool-annotation-contract.test.ts` pins the class of every tool

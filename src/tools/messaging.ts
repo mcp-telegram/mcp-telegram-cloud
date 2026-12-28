@@ -9,7 +9,6 @@ import {
   DESTRUCTIVE_PUBLIC,
   errorResult,
   formatMarkAsReadResult,
-  LOCAL_WRITE,
   OUTBOUND_WRITE,
   premiumOnlyOnError,
   READ_OPEN,
@@ -234,7 +233,7 @@ export const MESSAGING_TOOLS: ToolDefinition[] = [
       transcriptionId: z.string().describe("Transcription ID returned by telegram-transcribe-audio"),
       good: z.boolean().describe("true = good quality, false = poor quality"),
     },
-    annotations: LOCAL_WRITE,
+    annotations: CONFIRMED_WRITE_LOCAL,
     handler: async ({ chatId, messageId, transcriptionId, good }, { telegram }) => {
       await telegram.rateTranscription(chatId, messageId, transcriptionId, good);
       return textResult(

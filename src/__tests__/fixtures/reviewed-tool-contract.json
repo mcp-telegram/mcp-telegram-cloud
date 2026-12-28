@@ -1,5 +1,5 @@
 {
-  "$comment": "Published tool contract (ChatGPT directory; last reviewed submission 1.0.4). Changing a reviewed tool's name, title, annotations, required arguments or removing an argument breaks the reviewer's test cases. Update `tools` only when a new version is submitted for review, in the same PR as that submission; a new tool added between submissions goes to `servedButNotReviewed` with a reason. See issue #52 (compatibility with the published version) and #51.",
+  "$comment": "Published tool contract (ChatGPT directory; last reviewed submission 1.0.4). Changing a reviewed tool's name, title, annotations, required arguments or removing an argument breaks the reviewer's test cases. Update `tools` only when a new version is submitted for review, in the same PR as that submission; a new tool added between submissions goes to `servedButNotReviewed` with a reason. See issue #52 (compatibility with the published version) and #51. Changed ahead of submission 1.0.9, not in the 1.0.4 snapshot: the annotations of telegram-accounts-add, telegram-rate-transcription and telegram-resolve-business-chat-link.",
   "review": "OpenAI resubmission 1.0.4 (2026-11-26): telegram-add-contact by username or ID, no phone number",
   "capturedAt": "2026-11-26",
   "source": "tools/list of the hosted image: real registry, Dockerfile MCP_TELEGRAM_ENABLE_* flags, in-memory transport (scripts/capture-reviewed-contract.ts)",
@@ -15,7 +15,7 @@
       "title": "Accounts Add",
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "openWorldHint": true
       },
       "required": [],
@@ -1278,7 +1278,7 @@
       "title": "Rate Transcription",
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "openWorldHint": true
       },
       "required": ["chatId", "good", "messageId", "transcriptionId"],
@@ -1387,7 +1387,7 @@
       "name": "telegram-resolve-business-chat-link",
       "title": "Resolve Business Chat Link",
       "annotations": {
-        "readOnlyHint": true,
+        "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": true
       },

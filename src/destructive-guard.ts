@@ -3,8 +3,8 @@ import type { Database, Statement } from "bun:sqlite";
 /**
  * Per-user toggle + per-day quota + audit log for destructive tools (Phase 2.1).
  *
- * Server-default OFF: a fresh user must opt in at `/my/settings` before any
- * `destructiveHint=true` tool can run. The toggle is global (one bit covers all
+ * Server-default OFF: a fresh user must opt in at `/my/settings` before any tool
+ * that `isGuardedDestructive()` selects can run. The toggle is global (one bit covers all
  * destructive tools); category granularity can be added later as a bitfield without
  * a breaking schema change. Quota is separate from `FREE_TIER_LIMIT` so destructive
  * actions don't compete with read traffic.

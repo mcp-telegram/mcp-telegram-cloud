@@ -72,8 +72,8 @@ export const READ_OPEN = {
   openWorldHint: true,
 } as const;
 
-/** Additive and invisible outside the account: creating a folder, linking one
- * more account, rating a transcription. Changing an existing value does not
+/** Additive and invisible outside the account: creating a folder, adding a
+ * contact, issuing an upload link. Changing an existing value does not
  * belong here, see {@link CONFIRMED_WRITE_LOCAL}. */
 export const LOCAL_WRITE = {
   readOnlyHint: false,
@@ -81,10 +81,11 @@ export const LOCAL_WRITE = {
   openWorldHint: true,
 } as const;
 
-/** Additive, reaches beyond the account, nothing irreversible: typing
+/** Additive, reaches beyond the account, replaces and delivers nothing: typing
  * indicator, joining a chat, creating an invite link, a forum topic or a
  * business chat link, sending a query to a third-party inline bot, starting a
- * transcription, issuing a one-time download link for media. */
+ * transcription, issuing a one-time download link for media, opening a business
+ * chat link (Telegram may count a view for its owner). */
 export const OUTBOUND_WRITE = {
   readOnlyHint: false,
   destructiveHint: false,
@@ -94,9 +95,10 @@ export const OUTBOUND_WRITE = {
 /** Overwrites the account's own state: replacing a draft, a folder's chats or
  * the folder order, privacy settings, marking mentions read, story stealth
  * mode, mute/archive/pin/unread state of a dialog, folder tags, default
- * reaction, the active linked account. `destructiveHint: true` so hosts confirm first,
- * but NOT behind `DestructiveGuard` — nothing is deleted, the user can set the
- * value again. See {@link isGuardedDestructive}. */
+ * reaction, the active linked account (adding one switches to it). Also a rating
+ * sent to Telegram, which cannot be taken back. `destructiveHint: true` so hosts
+ * confirm first, but NOT behind `DestructiveGuard` — nothing is deleted. See
+ * {@link isGuardedDestructive}. */
 export const CONFIRMED_WRITE_LOCAL = {
   readOnlyHint: false,
   destructiveHint: true,
