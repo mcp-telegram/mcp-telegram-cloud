@@ -97,7 +97,7 @@
     "protocolQ": "Nó kết nối như thế nào mà không cần Bot API?",
     "protocolA": "Nó sử dụng MTProto — cùng giao thức mà các ứng dụng chính thức của Telegram sử dụng. Bạn xác thực qua mã QR, giống như liên kết một thiết bị mới. Từ góc nhìn của Telegram, đó là một máy khách đã đăng nhập khác.",
     "disconnectQ": "Điều gì xảy ra khi tôi ngắt kết nối?",
-    "disconnectA": "Kết nối của bạn vẫn hoạt động cho đến khi bạn kết thúc nó, kể cả khi bạn không dùng trong thời gian dài. Đóng ứng dụng AI không kết thúc kết nối: yêu cầu tiếp theo sẽ dùng lại cùng phiên mà không cần quét mã QR mới. Để ngắt kết nối, hãy kết thúc phiên trong Telegram → Cài đặt → Thiết bị. Quyền truy cập dừng ngay lập tức, và máy chủ của chúng tôi xóa khóa phiên và token đã lưu vào lần tiếp theo nó phát hiện phiên đã kết thúc. Gỡ trình kết nối trong Claude hoặc ChatGPT sẽ xóa chúng ngay nếu ứng dụng thông báo cho máy chủ của chúng tôi, nhưng không phải ứng dụng nào cũng làm vậy, nên Telegram → Cài đặt → Thiết bị là cách đáng tin cậy.",
+    "disconnectA": "Kết nối của bạn vẫn hoạt động cho đến khi bạn kết thúc nó, kể cả khi bạn không dùng trong thời gian dài. Đóng ứng dụng AI không kết thúc kết nối: yêu cầu tiếp theo sẽ dùng lại cùng phiên mà không cần quét mã QR mới. Để ngắt kết nối, hãy kết thúc phiên trong Telegram → Cài đặt → Thiết bị. Quyền truy cập dừng ngay lập tức, và máy chủ của chúng tôi xóa khóa phiên và token đã lưu vào lần tiếp theo nó phát hiện phiên đã kết thúc. Gỡ trình kết nối trong Claude hoặc ChatGPT sẽ xóa chúng ngay nếu ứng dụng thông báo cho máy chủ của chúng tôi, nhưng không phải ứng dụng nào cũng làm vậy, nên Telegram → Cài đặt → Thiết bị là cách đáng tin cậy. Khi máy chủ của chúng tôi phát hiện phiên của tài khoản chính đã kết thúc, tất cả ứng dụng AI và tài khoản bổ sung của bạn cũng bị ngắt kết nối. Sau khi phiên kết thúc, quyền truy cập qua tài khoản bổ sung có thể kéo dài thêm khoảng mười phút, hoặc lâu hơn nếu Telegram không phản hồi.",
     "chatgptQ": "Nó có hoạt động với ChatGPT không?",
     "chatgptA": "Có. Mở <plugin>Chatroost</plugin> trong ChatGPT, chọn “Kết nối” rồi quét mã QR bằng Telegram. Bạn không cần nhập URL máy chủ.",
     "openSourceQ": "Mã nguồn có mở không?",
@@ -241,7 +241,7 @@
     "claudeTroubleshootDisconnectedTitle": "Trình kết nối hiển thị \"disconnected\"",
     "claudeTroubleshootDisconnectedDesc": "Mở trình kết nối trong Customize → Connectors và kết nối lại; bạn sẽ nhận được mã QR mới. Phiên cũng có thể được kết thúc trong Telegram → Cài đặt → Thiết bị.",
     "claudeTroubleshootChatsTitle": "Danh sách cuộc trò chuyện trống",
-    "claudeTroubleshootChatsDesc": "Nếu Claude nói bạn không có cuộc trò chuyện nào, có thể phiên Telegram của bạn cần được kích hoạt lại. Hãy ngắt kết nối rồi kết nối lại trong Customize → Connectors.",
+    "claudeTroubleshootChatsDesc": "Hãy hỏi Claude tài khoản Telegram nào đang hoạt động và chuyển sang tài khoản khác nếu cần. Nếu Claude yêu cầu đăng nhập, hãy mở Customize → Connectors và kết nối lại Chatroost.",
     "chatgptMetaTitle": "ChatGPT Quickstart — Kết nối Telegram",
     "chatgptHeading": "Kết nối Telegram với ChatGPT",
     "chatgptIntro": "Kết nối Telegram với ChatGPT qua Chatroost và kiểm tra kết nối mà không mở cuộc trò chuyện nào.",
@@ -348,7 +348,7 @@
     "pkceHeading": "PKCE là bắt buộc",
     "pkceDesc": "code_challenge_method=S256 là bắt buộc trong mọi authorize request. Method plain bị từ chối. Nếu bạn bỏ qua hoàn toàn code_challenge, bước trao đổi /token sẽ thất bại tại bước xác minh code_verifier.",
     "tokenLifetimeHeading": "Thời gian sống của token",
-    "tokenLifetimeDesc": "TTL của access_token được cố ý đặt dài (10 năm) vì một số MCP client không lưu refresh_token một cách đáng tin cậy. refresh_token vẫn được cấp và được xoay vòng ở mỗi lần làm mới (RFC 6819 §5.2.2.3). Client có thể gửi POST tới /oauth/revoke (RFC 7009) để kết thúc phiên. Người dùng có thể kết thúc phiên bất cứ lúc nào trong Telegram → Cài đặt → Thiết bị; khi đó máy chủ xóa phiên và vô hiệu hóa tất cả token của người dùng.",
+    "tokenLifetimeDesc": "TTL của access_token được cố ý đặt dài (10 năm) vì một số MCP client không lưu refresh_token một cách đáng tin cậy. refresh_token vẫn được cấp và được xoay vòng ở mỗi lần làm mới (RFC 6819 §5.2.2.3). Client có thể gửi POST tới /oauth/revoke (RFC 7009) để kết thúc phiên. Thao tác này ngắt kết nối người dùng trên mọi client, không chỉ client đã gửi yêu cầu, và hủy liên kết các tài khoản bổ sung với Chatroost. Người dùng có thể kết thúc phiên bất cứ lúc nào trong Telegram → Cài đặt → Thiết bị; khi đó máy chủ xóa phiên và vô hiệu hóa tất cả token của người dùng.",
     "troubleshootHeading": "Các lỗi thường gặp",
     "troubleshootInvalidRedirectTitle": "HTTP 400 \"Invalid redirect_uri\" tại /oauth/authorize",
     "troubleshootInvalidRedirectDesc": "Tham số query redirect_uri không khớp với bất kỳ URI nào đã đăng ký cho client_id này. Với loopback client: hãy kiểm tra scheme + host + path + query khớp chính xác (chỉ port là linh hoạt). Với HTTPS client: cần bằng nhau từng byte — chú ý dấu gạch chéo cuối và khác biệt URL-encoding.",
@@ -357,7 +357,7 @@
     "troubleshootUnknownClientTitle": "HTTP 400 \"Unknown client\"",
     "troubleshootUnknownClientDesc": "client_id không tồn tại trong cơ sở dữ liệu của chúng tôi. Có thể bạn đã bỏ qua bước /oauth/register hoặc phản hồi đăng ký bị mất trước khi bạn lưu client_id. Hãy đăng ký lại client.",
     "troubleshootNeedsAuthTitle": "Client liên tục hiển thị \"Needs Auth\"",
-    "troubleshootNeedsAuthDesc": "Nếu client của bạn lưu access_token nhưng không lưu refresh_token, bạn sẽ thấy điều này khi access_token hết hạn. Access token của chúng tôi có TTL 10 năm chính là để giảm thiểu vấn đề này, nhưng nếu client của bạn tự làm token hết hạn ở phía client sau một khoảng thời gian ngắn hơn, bạn cần lưu refresh_token hoặc gọi /oauth/revoke + re-auth theo yêu cầu.",
+    "troubleshootNeedsAuthDesc": "Nếu client của bạn lưu access_token nhưng không lưu refresh_token, bạn sẽ thấy điều này khi access_token hết hạn. Access token của chúng tôi có TTL 10 năm chính là để giảm thiểu vấn đề này, nhưng nếu client của bạn tự làm token hết hạn ở phía client sau một khoảng thời gian ngắn hơn, bạn cần lưu refresh_token hoặc thực hiện lại quy trình ủy quyền. Đừng gọi /oauth/revoke cho việc này: nó ngắt kết nối người dùng trên mọi client.",
     "testedClientsHeading": "Các client đã kiểm thử",
     "testedClientsLead": "Đã xác nhận tương thích với server của chúng tôi. Nếu bạn xây dựng cái gì đó mới và nó hoạt động, hãy gửi PR để bổ sung vào danh sách này.",
     "testedClientClaude": "Claude.ai web — qua MCP connector tích hợp sẵn",
@@ -374,7 +374,7 @@
     "multiAccountStep3Title": "Chuyển tài khoản đang hoạt động",
     "multiAccountStep3Desc": "Gọi telegram-accounts-switch với identifier=label, @username, account_id, hoặc 'primary'. Lệnh gọi tool telegram-* tiếp theo sẽ sử dụng tài khoản đó ngay lập tức. Không cần reconnect.",
     "multiAccountStep4Title": "Gỡ một tài khoản phụ",
-    "multiAccountStep4Desc": "Đăng nhập vào phần cài đặt tài khoản bằng tài khoản chính của bạn, bật các hành động không thể hoàn tác, sau đó gọi telegram-accounts-remove identifier=… đối với một tài khoản phụ. Bản thân tài khoản Telegram KHÔNG bị đăng xuất - chỉ liên kết tại đây bị gỡ bỏ. Không thể gỡ tài khoản chính bằng cách này; hãy dùng quy trình ngắt kết nối (Disconnect) của ứng dụng khách để đăng xuất hoàn toàn.",
+    "multiAccountStep4Desc": "Đăng nhập vào phần cài đặt tài khoản bằng tài khoản chính của bạn, bật các hành động không thể hoàn tác, sau đó gọi telegram-accounts-remove identifier=… đối với một tài khoản phụ. Bản thân tài khoản Telegram KHÔNG bị đăng xuất - chỉ liên kết tại đây bị gỡ bỏ. Không thể gỡ tài khoản chính bằng cách này; để kết thúc toàn bộ kết nối, hãy kết thúc phiên của tài khoản đó trong Telegram → Cài đặt → Thiết bị.",
     "multiAccountSecurityNote": "Các tài khoản đã liên kết thuộc về tài khoản Telegram chính của bạn, không thuộc về một ứng dụng khách AI riêng lẻ: danh sách tài khoản và tài khoản đang hoạt động được dùng chung cho mọi ứng dụng khách kết nối bằng tài khoản chính đó, vì vậy khi bạn chuyển tài khoản trong một ứng dụng khách, các ứng dụng khách khác cũng chuyển theo."
   },
   "featureGuides": {
@@ -396,7 +396,7 @@
       "heading": "Nhiều tài khoản Telegram trong một AI",
       "intro": "Kết nối một lần qua Quickstart, sau đó gắn thêm các tài khoản Telegram khác (cá nhân, công việc, thử nghiệm) vào cùng một kết nối Claude AI hoặc ChatGPT. Chuyển đổi tài khoản mà lệnh tool tiếp theo sử dụng chỉ bằng một câu lệnh — không cần chu trình Disconnect/Connect.",
       "step1Title": "Kết nối tài khoản đầu tiên",
-      "step1Desc": "Hoàn tất Quickstart cho Claude AI hoặc ChatGPT. Tài khoản bạn quét mã QR sẽ trở thành tài khoản primary — đó là tài khoản OAuth được ràng buộc, được đánh dấu ⭐ trong danh sách tài khoản.",
+      "step1Desc": "Hoàn tất Quickstart cho Claude AI hoặc ChatGPT. Tài khoản bạn dùng để quét mã QR sẽ trở thành tài khoản chính của bạn: trong danh sách tài khoản, nó được ghi là \"primary\". Dấu ⭐ ở đó chỉ tài khoản đang hoạt động, tức tài khoản AI đang dùng.",
       "step2Title": "Yêu cầu AI thêm một tài khoản khác",
       "step2Desc": "Nói: \"Thêm một tài khoản Telegram thứ hai, đặt nhãn 'work'.\" AI sẽ gọi telegram-accounts-add và trả về một URL dùng một lần. URL có hiệu lực trong 10 phút và hoạt động trên bất kỳ thiết bị nào — mở nó trong trình duyệt để thấy mã QR.",
       "step3Title": "Quét mã QR bằng tài khoản mới",
@@ -404,7 +404,7 @@
       "step4Title": "Chuyển đổi giữa các tài khoản",
       "step4Desc": "Nói: \"Chuyển sang tài khoản primary của tôi\" hoặc \"Chuyển sang tài khoản 'work'.\" AI gọi telegram-accounts-switch và lệnh tool tiếp theo sẽ sử dụng tài khoản đó. Dùng \"liệt kê các tài khoản Telegram của tôi\" để xem những tài khoản nào đang được gắn.",
       "step5Title": "Gỡ một tài khoản khi xong việc",
-      "step5Desc": "Hãy nói: \"Gỡ tài khoản Telegram 'work'.\" AI sẽ gọi telegram-accounts-remove. Chỉ liên kết tại đây bị gỡ bỏ - bản thân tài khoản Telegram KHÔNG bị đăng xuất. Không thể gỡ tài khoản chính của bạn theo cách này; hãy dùng quy trình ngắt kết nối (Disconnect) trong ứng dụng AI của bạn. Tính năng gỡ tài khoản bổ sung bị tắt theo mặc định: trước tiên hãy đăng nhập vào phần cài đặt tài khoản bằng cách quét mã QR bằng tài khoản chính của bạn (không phải tài khoản bạn đang gỡ) và bật các hành động không thể hoàn tác. Cài đặt này áp dụng cho tất cả ứng dụng AI và tài khoản đã liên kết của bạn.",
+      "step5Desc": "Hãy nói: \"Gỡ tài khoản Telegram 'work'.\" AI sẽ gọi telegram-accounts-remove. Chỉ liên kết tại đây bị gỡ bỏ - bản thân tài khoản Telegram KHÔNG bị đăng xuất. Không thể gỡ tài khoản chính của bạn theo cách này; để kết thúc toàn bộ kết nối, hãy xem câu hỏi về ngắt kết nối bên dưới. Tính năng gỡ tài khoản bổ sung bị tắt theo mặc định: trước tiên hãy đăng nhập vào phần cài đặt tài khoản bằng cách quét mã QR bằng tài khoản chính của bạn (không phải tài khoản bạn đang gỡ) và bật các hành động không thể hoàn tác. Cài đặt này áp dụng cho tất cả ứng dụng AI và tài khoản đã liên kết của bạn.",
       "promptsHeading": "Thử các prompt này",
       "prompt1": "Liệt kê các tài khoản Telegram của tôi và cho tôi biết tài khoản nào đang active",
       "prompt2": "Thêm một tài khoản Telegram mới, đặt nhãn 'testing'",
@@ -415,7 +415,9 @@
       "troubleshoot2Title": "Đã thử thêm tài khoản primary của tôi làm secondary",
       "troubleshoot2Desc": "Luồng thêm tài khoản từ chối ràng buộc cùng một danh tính Telegram làm cả primary lẫn secondary — nó sẽ tạo bản trùng. Hãy quét bằng một tài khoản Telegram khác, hoặc dùng trực tiếp primary hiện có (luôn sẵn dùng).",
       "troubleshoot3Title": "Đã chuyển nhưng phản hồi tiếp theo vẫn dùng nhầm tài khoản",
-      "troubleshoot3Desc": "Xác nhận bằng \"hiện đang active tài khoản Telegram nào?\" — AI gọi telegram-accounts-current và hiển thị trạng thái thực. Nếu chuyển đổi không có hiệu lực, có thể identifier đã khớp nhầm tài khoản; hãy thử account_id dạng số lấy từ danh sách tài khoản."
+      "troubleshoot3Desc": "Xác nhận bằng \"hiện đang active tài khoản Telegram nào?\" — AI gọi telegram-accounts-current và hiển thị trạng thái thực. Nếu chuyển đổi không có hiệu lực, có thể identifier đã khớp nhầm tài khoản; hãy thử account_id dạng số lấy từ danh sách tài khoản.",
+      "troubleshoot4Title": "Các tài khoản khác của tôi sẽ ra sao khi tôi ngắt kết nối?",
+      "troubleshoot4Desc": "Để ngắt kết nối, hãy kết thúc phiên Chatroost của tài khoản chính trong Telegram → Cài đặt → Thiết bị. Khi máy chủ của chúng tôi phát hiện phiên này đã kết thúc hoặc thu hồi quyền truy cập theo yêu cầu của ứng dụng AI khi bạn gỡ trình kết nối, tất cả ứng dụng AI của bạn bị ngắt kết nối và các tài khoản bổ sung bị xóa khỏi máy chủ của chúng tôi. Nếu Chatroost vẫn còn trong Telegram → Cài đặt → Thiết bị của một tài khoản bổ sung, hãy kết thúc phiên đó ngay trong mục này. Sau khi kết nối lại, hãy thêm lại các tài khoản đó. Việc kết thúc phiên của một tài khoản bổ sung chỉ ảnh hưởng đến tài khoản đó."
     },
     "stories": {
       "metaTitle": "Đọc và đăng Telegram Stories với Claude AI & ChatGPT",
@@ -479,7 +481,7 @@
     "title": "Chính sách quyền riêng tư",
     "metaDescription": "Chính sách quyền riêng tư cho trình kết nối Telegram MCP được lưu trữ {brand}.",
     "lastUpdated": "Cập nhật lần cuối: {date}",
-    "updatedDate": "24 tháng 12 năm 2026",
+    "updatedDate": "30 tháng 12 năm 2026",
     "overview": {
       "heading": "Tổng quan",
       "body": "{brand} (<host>{hostLabel}</host>) là một trình kết nối được lưu trữ trên máy chủ, cho phép các trợ lý AI (Claude, ChatGPT) truy cập tài khoản Telegram của bạn thông qua giao thức MCP. Quyền riêng tư của bạn rất quan trọng đối với chúng tôi. Chính sách này giải thích trình kết nối có thể tiếp cận những gì, chúng tôi lưu trữ những gì, và các quyền của bạn."
@@ -515,7 +517,7 @@
       "items": {
         "0": {
           "term": "Dữ liệu phiên Telegram",
-          "desc": "Một token phiên được mã hóa được lưu trên máy chủ của chúng tôi để bạn duy trì kết nối giữa các yêu cầu. Cùng với token đó, chúng tôi lưu ID người dùng Telegram dạng số của bạn và mã định danh tài khoản được chọn khi bạn kết nối (tên người dùng của bạn tại thời điểm đó hoặc ID dạng số), để tài khoản vẫn thuộc về bạn nếu tên người dùng thay đổi. Token này bị xóa khi bạn ngắt kết nối. Đối với mỗi tài khoản bổ sung mà bạn kết nối, chúng tôi cũng lưu token phiên được mã hóa của tài khoản đó, tên người dùng Telegram của tài khoản đó (hoặc ID người dùng dạng số nếu không có tên người dùng) và nhãn bạn đặt cho tài khoản đó."
+          "desc": "Một token phiên được mã hóa được lưu trên máy chủ của chúng tôi để bạn duy trì kết nối giữa các yêu cầu. Cùng với token đó, chúng tôi lưu ID người dùng Telegram dạng số của bạn và mã định danh tài khoản được chọn khi bạn kết nối (tên người dùng của bạn tại thời điểm đó hoặc ID dạng số), để tài khoản vẫn thuộc về bạn nếu tên người dùng thay đổi. Token này bị xóa khi bạn ngắt kết nối. Đối với mỗi tài khoản bổ sung mà bạn kết nối, chúng tôi cũng lưu token phiên được mã hóa của tài khoản đó, ID người dùng Telegram dạng số của tài khoản đó, tên người dùng Telegram nếu có, và nhãn bạn đặt cho tài khoản đó."
         },
         "1": {
           "term": "Nhật ký sử dụng",
@@ -620,7 +622,7 @@
       "items": {
         "0": {
           "term": "Ngắt kết nối bất cứ lúc nào",
-          "desc": "Kết thúc phiên trong Telegram → Cài đặt → Thiết bị: quyền truy cập dừng ngay lập tức, và máy chủ của chúng tôi xóa phiên đã lưu cùng các token của phiên đó vào lần tiếp theo nó phát hiện phiên đã kết thúc. Gỡ trình kết nối trong Claude hoặc ChatGPT sẽ xóa chúng ngay nếu ứng dụng thông báo cho máy chủ của chúng tôi, nhưng không phải ứng dụng nào cũng làm vậy."
+          "desc": "Kết thúc phiên trong Telegram → Cài đặt → Thiết bị: quyền truy cập dừng ngay lập tức, và máy chủ của chúng tôi xóa phiên đã lưu cùng các token của phiên đó vào lần tiếp theo nó phát hiện phiên đã kết thúc. Gỡ trình kết nối trong Claude hoặc ChatGPT sẽ xóa chúng ngay nếu ứng dụng thông báo cho máy chủ của chúng tôi, nhưng không phải ứng dụng nào cũng làm vậy. Sau khi phiên của tài khoản chính kết thúc, quyền truy cập qua tài khoản bổ sung có thể kéo dài thêm khoảng mười phút, hoặc lâu hơn nếu Telegram không phản hồi."
         },
         "1": {
           "term": "Xóa dữ liệu",

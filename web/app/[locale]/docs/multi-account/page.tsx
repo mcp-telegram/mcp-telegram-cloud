@@ -30,5 +30,5 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function MultiAccountPage({ params }: PageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <FeatureGuide slug="multiAccount" stepCount={5} troubleshootCount={3} />;
+  return <FeatureGuide slug="multiAccount" stepCount={5} troubleshootCount={4} />;
 }

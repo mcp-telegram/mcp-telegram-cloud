@@ -97,7 +97,7 @@
     "protocolQ": "不使用 Bot API 时它是如何连接的?",
     "protocolA": "它使用 MTProto——与 Telegram 官方应用所用协议相同。您通过二维码进行身份验证,就像连接一台新设备一样。从 Telegram 的角度来看,它只是另一个已登录的客户端。",
     "disconnectQ": "断开连接后会发生什么?",
-    "disconnectA": "您的连接将保持有效，直到您主动结束，即使长时间未使用也是如此。关闭 AI 应用并不会结束连接：下一次请求会沿用同一会话，无需重新扫描二维码。要断开连接，请在 Telegram → 设置 → 设备中结束该会话。访问会立即停止，我们的服务器会在下次检测到该会话已结束时删除所存储的会话密钥和令牌。在 Claude 或 ChatGPT 中移除连接器时，如果客户端通知了我们的服务器，这些数据会被立即删除，但并非所有客户端都会发出通知，因此通过 Telegram → 设置 → 设备操作是可靠的方式。",
+    "disconnectA": "您的连接将保持有效，直到您主动结束，即使长时间未使用也是如此。关闭 AI 应用并不会结束连接：下一次请求会沿用同一会话，无需重新扫描二维码。要断开连接，请在 Telegram → 设置 → 设备中结束该会话。访问会立即停止，我们的服务器会在下次检测到该会话已结束时删除所存储的会话密钥和令牌。在 Claude 或 ChatGPT 中移除连接器时，如果客户端通知了我们的服务器，这些数据会被立即删除，但并非所有客户端都会发出通知，因此通过 Telegram → 设置 → 设备操作是可靠的方式。我们的服务器检测到主账号的会话已结束后，您的所有 AI 客户端和附加账号也会断开连接。结束会话后，通过附加账号的访问可能还会持续约十分钟；如果 Telegram 没有响应，时间可能会更长。",
     "chatgptQ": "它支持 ChatGPT 吗?",
     "chatgptA": "可以。在 ChatGPT 中打开 <plugin>Chatroost</plugin>，选择“连接”，然后用 Telegram 扫描二维码。无需输入服务器地址。",
     "openSourceQ": "源代码开源吗?",
@@ -241,7 +241,7 @@
     "claudeTroubleshootDisconnectedTitle": "连接器显示 \"disconnected\"",
     "claudeTroubleshootDisconnectedDesc": "在 Customize → Connectors 中打开该连接器并重新连接；您将获得新的二维码。也可以在 Telegram → 设置 → 设备中结束会话。",
     "claudeTroubleshootChatsTitle": "聊天列表为空",
-    "claudeTroubleshootChatsDesc": "如果 Claude 提示您没有任何聊天，您的 Telegram 会话可能需要重新激活。请在 Customize → Connectors 中断开后重新连接。",
+    "claudeTroubleshootChatsDesc": "请询问 Claude 当前活动的是哪个 Telegram 账号，并在需要时切换到其他账号。如果 Claude 要求您登录，请打开 Customize → Connectors，重新连接 Chatroost。",
     "chatgptMetaTitle": "ChatGPT 快速开始 — 连接 Telegram",
     "chatgptHeading": "将 Telegram 连接到 ChatGPT",
     "chatgptIntro": "通过 Chatroost 将 Telegram 连接到 ChatGPT，无需打开任何聊天即可检查连接。",
@@ -348,7 +348,7 @@
     "pkceHeading": "PKCE 是必需的",
     "pkceDesc": "每个 authorize 请求都必须带 code_challenge_method=S256。Plain method 会被拒绝。如果你完全跳过 code_challenge,/token 交换将在 code_verifier 校验时失败。",
     "tokenLifetimeHeading": "令牌生命周期",
-    "tokenLifetimeDesc": "access_token 的 TTL 有意设置得较长（10 年），因为部分 MCP 客户端无法可靠地保存 refresh_token。服务器仍会签发 refresh_token，并在每次刷新时轮换（RFC 6819 §5.2.2.3）。客户端可以向 /oauth/revoke 发送 POST 请求（RFC 7009）以结束会话。用户可随时在 Telegram → 设置 → 设备中结束会话；随后服务器会删除该会话并使该用户的所有令牌失效。",
+    "tokenLifetimeDesc": "access_token 的 TTL 有意设置得较长（10 年），因为部分 MCP 客户端无法可靠地保存 refresh_token。服务器仍会签发 refresh_token，并在每次刷新时轮换（RFC 6819 §5.2.2.3）。客户端可以向 /oauth/revoke 发送 POST 请求（RFC 7009）以结束会话。这会在所有客户端中断开该用户的连接，而不仅限于发送请求的客户端，并解除附加账号与 Chatroost 的绑定。用户可随时在 Telegram → 设置 → 设备中结束会话；随后服务器会删除该会话并使该用户的所有令牌失效。",
     "troubleshootHeading": "常见错误",
     "troubleshootInvalidRedirectTitle": "/oauth/authorize 返回 HTTP 400 \"Invalid redirect_uri\"",
     "troubleshootInvalidRedirectDesc": "redirect_uri 查询参数与此 client_id 注册的任何 URI 都不匹配。对于 loopback 客户端:检查 scheme + host + path + query 是否完全一致(只有端口是灵活的)。对于 HTTPS 客户端:需要完整的逐字节相等 — 注意尾部斜杠和 URL 编码差异。",
@@ -357,7 +357,7 @@
     "troubleshootUnknownClientTitle": "HTTP 400 \"Unknown client\"",
     "troubleshootUnknownClientDesc": "该 client_id 在我们的数据库中不存在。可能是您跳过了 /oauth/register 步骤，或者在保存 client_id 之前注册响应已丢失。请重新注册客户端。",
     "troubleshootNeedsAuthTitle": "客户端反复提示 \"Needs Auth\"",
-    "troubleshootNeedsAuthDesc": "如果你的客户端持久化了 access_token 但没有持久化 refresh_token,那么 access_token 过期时就会出现这种情况。我们的 access token 之所以使用 10 年的 TTL,就是为了缓解这个问题;但如果你的客户端自己在更短的窗口内让令牌过期,你就需要持久化 refresh_token,或在需要时调用 /oauth/revoke + 重新认证。",
+    "troubleshootNeedsAuthDesc": "如果你的客户端持久化了 access_token 但没有持久化 refresh_token,那么 access_token 过期时就会出现这种情况。我们的 access token 之所以使用 10 年的 TTL,就是为了缓解这个问题;但如果你的客户端自己在更短的窗口内让令牌过期,你就需要持久化 refresh_token,或重新执行授权流程。请不要为此调用 /oauth/revoke：它会在所有客户端中断开该用户的连接。",
     "testedClientsHeading": "已测试的客户端",
     "testedClientsLead": "确认可与我们的服务器互操作。如果你做了新东西并且能跑通,请发 PR 把它加进来。",
     "testedClientClaude": "Claude.ai web — 通过内置的 MCP connector",
@@ -374,7 +374,7 @@
     "multiAccountStep3Title": "切换活动账号",
     "multiAccountStep3Desc": "调用 telegram-accounts-switch，identifier 可为 label、@username、account_id 或 'primary'。下一次 telegram-* 工具调用将立即使用该账号。无需重新连接。",
     "multiAccountStep4Title": "分离副账号",
-    "multiAccountStep4Desc": "请使用您的主账号登录账号设置，开启不可逆操作，然后对附加账号调用 telegram-accounts-remove identifier=…。该 Telegram 账号本身不会退出登录，仅移除此处的绑定。主账号无法通过此方式移除；如需完全退出登录，请使用您客户端的“断开连接”（Disconnect）流程。",
+    "multiAccountStep4Desc": "请使用您的主账号登录账号设置，开启不可逆操作，然后对附加账号调用 telegram-accounts-remove identifier=…。该 Telegram 账号本身不会退出登录，仅移除此处的绑定。主账号无法通过此方式移除；如需结束整个连接，请在 Telegram → 设置 → 设备中结束该账号的会话。",
     "multiAccountSecurityNote": "附加账号属于您的 Telegram 主账号，而不属于某一个 AI 客户端：账号列表和当前活动账号由使用该主账号连接的所有客户端共享，因此在一个客户端中切换账号，其他客户端也会随之切换。"
   },
   "featureGuides": {
@@ -396,7 +396,7 @@
       "heading": "一个 AI 中使用多个 Telegram 账号",
       "intro": "通过快速开始完成一次连接后，您可以把其他 Telegram 账号（个人、工作、测试）附加到同一个 Claude AI 或 ChatGPT 连接器上。用一条命令切换下一次工具调用所使用的账号——无需 Disconnect/Connect 循环。",
       "step1Title": "连接第一个账号",
-      "step1Desc": "完成 Claude AI 或 ChatGPT 的快速开始。您扫描 QR 码所用的账号将成为您的主账号——它是绑定到 OAuth 的账号，在账号列表中带有 ⭐ 标记。",
+      "step1Desc": "完成 Claude AI 或 ChatGPT 的快速开始。您扫描 QR 码所用的账号将成为您的主账号，在账号列表中标注为“primary”。列表中的 ⭐ 表示活动账号，即 AI 当前使用的账号。",
       "step2Title": "让 AI 添加另一个账号",
       "step2Desc": "对 AI 说：“再添加一个 Telegram 账号，把它标记为 'work'。” AI 会调用 telegram-accounts-add 并返回一个一次性 URL。该 URL 有效期为 10 分钟，在任意设备上都可用——在浏览器中打开即可看到 QR 码。",
       "step3Title": "用新账号扫描 QR 码",
@@ -404,7 +404,7 @@
       "step4Title": "在账号之间切换",
       "step4Desc": "对 AI 说：“切换到我的主账号”或“切换到 'work' 账号”。AI 会调用 telegram-accounts-switch，下一次工具调用将使用该账号。使用“列出我的 Telegram 账号”查看已连接的账号。",
       "step5Title": "用完后分离账号",
-      "step5Desc": "您可以说：“移除‘work’ Telegram 账号。”AI 会调用 telegram-accounts-remove。此操作仅移除此处的绑定，该 Telegram 账号本身不会退出登录。您的主账号无法通过此方式移除；请使用您 AI 客户端中的“断开连接”（Disconnect）流程。移除附加账号的功能默认关闭：请先使用您的主账号（而非您要移除的账号）扫描 QR 码登录账号设置，并开启不可逆操作。该设置适用于您的所有 AI 客户端和已绑定的账号。",
+      "step5Desc": "您可以说：“移除‘work’ Telegram 账号。”AI 会调用 telegram-accounts-remove。此操作仅移除此处的绑定，该 Telegram 账号本身不会退出登录。您的主账号无法通过此方式移除；如需结束整个连接，请参阅下方关于断开连接的问题。移除附加账号的功能默认关闭：请先使用您的主账号（而非您要移除的账号）扫描 QR 码登录账号设置，并开启不可逆操作。该设置适用于您的所有 AI 客户端和已绑定的账号。",
       "promptsHeading": "试试这些提示",
       "prompt1": "列出我的 Telegram 账号，并告诉我哪个是活动账号",
       "prompt2": "添加一个新的 Telegram 账号，标签为 'testing'",
@@ -415,7 +415,9 @@
       "troubleshoot2Title": "尝试将主账号添加为副账号",
       "troubleshoot2Desc": "添加账号流程会拒绝把同一个 Telegram 身份同时绑定为主账号和副账号——那会造成重复。请使用另一个 Telegram 账号扫描，或直接使用现有的主账号（始终可用）。",
       "troubleshoot3Title": "已切换但下一条回复仍使用错误的账号",
-      "troubleshoot3Desc": "请确认：“现在活动中的 Telegram 账号是哪个？”——AI 会调用 telegram-accounts-current 并显示实时状态。如果切换未生效，可能是 identifier 匹配到了错误的账号；可尝试用账号列表中的数字 account_id。"
+      "troubleshoot3Desc": "请确认：“现在活动中的 Telegram 账号是哪个？”——AI 会调用 telegram-accounts-current 并显示实时状态。如果切换未生效，可能是 identifier 匹配到了错误的账号；可尝试用账号列表中的数字 account_id。",
+      "troubleshoot4Title": "断开连接后，我的其他账号会怎样？",
+      "troubleshoot4Desc": "如需断开连接，请在主账号的 Telegram → 设置 → 设备中结束 Chatroost 会话。当我们的服务器检测到该会话已结束，或在您移除连接器时应您的 AI 客户端的请求撤销访问权限时，您的所有 AI 客户端都会断开连接，附加账号也会从我们的服务器中删除。如果在附加账号的 Telegram → 设置 → 设备中仍能看到 Chatroost，请在那里结束该会话。重新连接后，请再次添加这些账号。结束附加账号的会话只会影响该账号。"
     },
     "stories": {
       "metaTitle": "用 Claude AI 与 ChatGPT 阅读和发布 Telegram 动态",
@@ -479,7 +481,7 @@
     "title": "隐私政策",
     "metaDescription": "{brand} 托管 Telegram MCP 连接器的隐私政策。",
     "lastUpdated": "最后更新：{date}",
-    "updatedDate": "2026年12月24日",
+    "updatedDate": "2026年12月30日",
     "overview": {
       "heading": "概述",
       "body": "{brand}（<host>{hostLabel}</host>）是一个托管连接器，可让 AI 助手（Claude、ChatGPT）通过 MCP 协议访问您的 Telegram 账号。您的隐私对我们非常重要。本政策说明连接器可以访问的内容、我们存储的内容以及您的权利。"
@@ -515,7 +517,7 @@
       "items": {
         "0": {
           "term": "Telegram 会话数据",
-          "desc": "我们的服务器会存储一个加密的会话令牌，以便您在多次请求之间保持连接。与其一同存储的还有您的 Telegram 数字用户 ID，以及您连接时选定的账号标识符（您当时的用户名，或数字 ID），这样即使用户名发生变化，该账号仍归您所有。该令牌会在您断开连接时删除。对于您连接的每个附加账号，我们还会存储其加密的会话令牌、其 Telegram 用户名（如果没有用户名，则为数字用户 ID）以及您为其设置的标签。"
+          "desc": "我们的服务器会存储一个加密的会话令牌，以便您在多次请求之间保持连接。与其一同存储的还有您的 Telegram 数字用户 ID，以及您连接时选定的账号标识符（您当时的用户名，或数字 ID），这样即使用户名发生变化，该账号仍归您所有。该令牌会在您断开连接时删除。对于您连接的每个附加账号，我们还会存储其加密的会话令牌、其 Telegram 数字用户 ID、其 Telegram 用户名（如有）以及您为其设置的标签。"
         },
         "1": {
           "term": "使用日志",
@@ -620,7 +622,7 @@
       "items": {
         "0": {
           "term": "随时断开连接",
-          "desc": "在 Telegram → 设置 → 设备中结束会话：访问会立即停止，我们的服务器会在下次检测到该会话已结束时删除所存储的会话及其令牌。在 Claude 或 ChatGPT 中移除连接器时，如果客户端通知了我们的服务器，这些数据会被立即删除，但并非所有客户端都会发出通知。"
+          "desc": "在 Telegram → 设置 → 设备中结束会话：访问会立即停止，我们的服务器会在下次检测到该会话已结束时删除所存储的会话及其令牌。在 Claude 或 ChatGPT 中移除连接器时，如果客户端通知了我们的服务器，这些数据会被立即删除，但并非所有客户端都会发出通知。结束主账号的会话后，通过附加账号的访问可能还会持续约十分钟；如果 Telegram 没有响应，时间可能会更长。"
         },
         "1": {
           "term": "数据删除",

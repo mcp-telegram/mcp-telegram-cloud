@@ -48,7 +48,7 @@ core. The cloud project adds:
 │   ├─ /oauth/authorize/qr     QR login SSE stream                     │
 │   ├─ /oauth/authorize/approve  Explicit consent (POST, same-origin)  │
 │   ├─ /oauth/token            Code & refresh-token exchange           │
-│   ├─ /oauth/revoke           Access-token revocation (RFC 7009)      │
+│   ├─ /oauth/revoke           Token revocation (RFC 7009)             │
 │   ├─ /login                  Standalone QR login page                │
 │   ├─ /mcp                    MCP Streamable HTTP transport  ──┐      │
 │   └─ /api/{stats,            Admin endpoints                  │      │
@@ -99,9 +99,9 @@ Single Bun process. Inside it:
   but the client stays in the pool with the same auth key and the
   `session_string` stays in SQLite. The next tool call from any client
   reconnects it via `getOrCreateSession` without a QR re-login. Lowering
-  `MCP_IDLE_REAP_MS` closes sockets sooner; it does not shrink the pool. Full destruction
-  (logOut + DELETE) happens only on explicit OAuth revoke or Telegram-side
-  session revocation.
+  `MCP_IDLE_REAP_MS` closes sockets sooner; it does not shrink the pool. The idle
+  reaper never deletes the stored session. A full OAuth revocation, an admin
+  disconnect, or cleanup after Telegram rejects the session can delete it.
 
 There is no horizontal scaling story today — see
 [Known limitations](./self-hosting.md#known-limitations).
@@ -274,12 +274,10 @@ Standard OAuth 2.0:
 - Authorization code + PKCE S256 — RFC 7636.
 - Authorization server metadata — RFC 8414.
 - Protected-resource metadata — RFC 9728.
-- Token revocation — RFC 7009. **Scope:** access tokens only. A
-  refresh token POSTed directly to `/oauth/revoke` is silently treated
-  as unknown (RFC 7009 §2.2 allows servers to ignore unsupported token
-  types and return 200). Refresh tokens are still cleared
-  transitively whenever an associated access token is revoked, via
-  `revokeAllUserTokens()`.
+- Token revocation — RFC 7009. Takes an access token or a refresh token
+  that is not revoked yet. A full revocation clears all the user's tokens
+  via `revokeAllUserTokens()`. An unknown or empty token gets the same 200
+  (RFC 7009 §2.2), so the status alone does not confirm a revocation.
 - Access token TTL is **10 years** (`ACCESS_TOKEN_TTL_SECONDS`), not one
   hour: some MCP clients do not persist the refresh token reliably, and a
   short access TTL turned into "re-authenticate every hour" for them. The
@@ -287,13 +285,32 @@ Standard OAuth 2.0:
   it is revoked by hand.
 
 **Revocation is not just a token operation.** `POST /oauth/revoke` also calls
-`destroyUserSession()`: the Telegram session is logged out and deleted, so the
-user must scan a new QR code, and *every* client of theirs loses access, not
-only the one whose token was revoked. (Revoking also drops the user's
-`oauth_grants` rows only if the account is deleted — an ordinary revoke leaves
-them, so reconnecting the same client does not ask for confirmation again.) That is the documented product behaviour
-("remove the connector → your session is deleted immediately"), but it means
-revoke must never be used as a cleanup step after testing.
+`destroyUserSession()`: the stored sessions of the primary and the additional
+accounts are deleted, so the user must scan a new QR code, and *every* client of
+theirs loses access, not only the one whose token was revoked. Clients send this
+request when the connector is removed, but not every client does. It also means
+revoke must never be used as a cleanup step after testing. An account behind a
+live review link is an exception: only the token that was sent is revoked. The
+same happens if the user signs in again before the accounts are deleted.
+
+Once the accounts are deleted, the server tries to log the removed sessions out of
+Telegram, the primary and the additional ones, whether or not their clients are in
+the pool. Only the primary one is waited for, the others end in the background. A
+session may still appear under Settings → Devices if Telegram does not answer in
+time, or if this or any other stored session cannot be read. A session that is
+stored for somebody else as well is left alone. `telegram-accounts-remove` never
+logs out: it only deletes the account from the server.
+
+Ending the primary session in Telegram has the same effect once the server detects
+it, except for an account behind a live review link. There is no background timer.
+Calls using an additional account check the primary session via `isPrimaryRevoked()`.
+If Telegram confirms that the session is active, the result is cached for ten
+minutes. If the check is inconclusive, the call proceeds and the next call after
+one minute can trigger another check. Access through an additional account can
+therefore last about ten minutes, or longer if Telegram does not answer.
+
+Both OAuth revocation and admin disconnect leave `oauth_grants` intact, so the
+server can reuse a saved approval for the same grant key.
 
 The cloud **does not** support implicit grant or password grant.
 
