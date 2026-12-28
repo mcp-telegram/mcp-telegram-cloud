@@ -7,7 +7,7 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
-## [2.77.3] - 2026-12-31
+## [2.76.4] - 2026-12-28
 
 ### Changed
 
