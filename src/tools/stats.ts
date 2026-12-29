@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { ToolDefinition } from "../tool-registry.js";
-import { formatPeer, READ_ONLY, READ_OPEN, sanitize, textResult } from "./helpers.js";
+import { formatPeer, oneLine, READ_ONLY, READ_OPEN, sanitize, textResult } from "./helpers.js";
 
 export const STATS_TOOLS: ToolDefinition[] = [
   {
@@ -16,7 +16,9 @@ export const STATS_TOOLS: ToolDefinition[] = [
     handler: async ({ chatId, limit, q }, { telegram }) => {
       const events = await telegram.getAdminLog(chatId, limit, q);
       if (events.length === 0) return textResult("No admin log events.");
-      const text = events.map((e) => `[${e.date}] ${e.userName} (${e.userId}) — ${e.action}: ${e.details}`).join("\n");
+      const text = events
+        .map((e) => `[${e.date}] ${oneLine(e.userName)} (${e.userId}) — ${e.action}: ${oneLine(e.details ?? "")}`)
+        .join("\n");
       return textResult(sanitize(text));
     },
   },
@@ -187,7 +189,7 @@ export const STATS_TOOLS: ToolDefinition[] = [
       const text = sessions
         .map(
           (s) =>
-            `${s.current ? "→ " : "  "}${s.device} (${s.platform}) — ${s.appName} ${s.appVersion}\n    IP: ${s.ip} (${s.country}) | Last active: ${s.dateActive}${s.current ? " [CURRENT]" : ""}\n    Hash: ${s.hash}`,
+            `${s.current ? "→ " : "  "}${oneLine(s.device)} (${oneLine(s.platform)}) — ${oneLine(s.appName)} ${oneLine(s.appVersion)}\n    IP: ${s.ip} (${s.country}) | Last active: ${s.dateActive}${s.current ? " [CURRENT]" : ""}\n    Hash: ${s.hash}`,
         )
         .join("\n\n");
       return textResult(sanitize(text));
