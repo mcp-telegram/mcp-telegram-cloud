@@ -734,14 +734,16 @@ export function createOAuthRoutes({
         userId: logUser(userId),
         event: "oauth.revoke.cleanup",
       });
-      const { loggedOut } = await sessions.destroyUserSession(userId);
-      oauth.revokeAllUserTokens(userId);
-      logger.info(`Full cleanup done for ${uid} (loggedOut=${loggedOut})`, {
+      const { loggedOut, skipped } = await sessions.destroyUserSession(userId, () => oauth.revokeAllUserTokens(userId));
+      const done = skipped
+        ? `Only the token revoked for ${uid}: signed in again meanwhile`
+        : `Full cleanup done for ${uid} (loggedOut=${loggedOut})`;
+      logger.info(done, {
         component: "oauth",
         userId: logUser(userId),
-        event: "oauth.revoke.done",
+        event: skipped ? "oauth.revoke.skipped" : "oauth.revoke.done",
       });
-      incr(OAUTH_FLOW, { step: "revoke", outcome: "ok" });
+      incr(OAUTH_FLOW, { step: "revoke", outcome: skipped ? "skipped" : "ok" });
     } else {
       logger.info(`Token not found or already expired`, { component: "oauth", event: "oauth.revoke.notfound" });
       incr(OAUTH_FLOW, { step: "revoke", outcome: "notfound" });

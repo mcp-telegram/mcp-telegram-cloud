@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AccountSignedOutError } from "../account-signed-out.js";
+import { AccountSignedOutError, PrimarySignedOutError } from "../account-signed-out.js";
 import { type AccountSummary, AmbiguousAccountError, type SessionManager } from "../session-manager.js";
 import type { ToolDefinition } from "../tool-registry.js";
 import { CONFIRMED_WRITE_LOCAL, errorResult, SERVER_DESTRUCTIVE, SERVER_READ, textResult } from "./helpers.js";
@@ -125,6 +125,7 @@ export const ACCOUNTS_TOOLS: ToolDefinition[] = [
       try {
         await sessions.ensureActiveSession(userId, accountId);
       } catch (err) {
+        if (err instanceof PrimarySignedOutError) return errorResult(err.message);
         if (!(err instanceof AccountSignedOutError)) throw err;
         const isActive = sessions.getActiveAccountId(userId) === accountId;
         return errorResult(
