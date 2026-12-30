@@ -7,6 +7,15 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.77.6] - 2026-12-30
+
+### Changed
+
+- The privacy policy says that the numeric Telegram user ID of every added account
+  is stored, also when the account has a username. This is so since 2.77.2.
+- The privacy policy, the FAQ and the guide to several accounts say what happens to
+  your added accounts and AI clients when you disconnect.
+
 ## [2.77.5] - 2026-12-30
 
 ### Fixed

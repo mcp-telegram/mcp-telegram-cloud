@@ -97,7 +97,7 @@
     "protocolQ": "Hoe verbindt het zonder de Bot API?",
     "protocolA": "Het gebruikt MTProto — hetzelfde protocol dat de officiële Telegram-apps gebruiken. U authenticeert via een QR-code, net als wanneer u een nieuw apparaat koppelt. Vanuit Telegrams perspectief is het gewoon een andere ingelogde client.",
     "disconnectQ": "Wat gebeurt er als ik de verbinding verbreek?",
-    "disconnectA": "Je verbinding blijft actief totdat je die beëindigt, ook als je haar lange tijd niet gebruikt. Het sluiten van de AI-app beëindigt de verbinding niet: het volgende verzoek gebruikt dezelfde sessie, zonder nieuwe QR-scan. Om de verbinding te verbreken, beëindig je de sessie via Telegram → Instellingen → Apparaten. De toegang stopt direct, en onze server verwijdert de opgeslagen sessiesleutel en tokens zodra hij de beëindigde sessie de volgende keer ziet. Verwijder je de connector in Claude of ChatGPT, dan worden ze meteen verwijderd als de client onze server op de hoogte brengt. Niet elke client doet dat, dus Telegram → Instellingen → Apparaten is de betrouwbare manier.",
+    "disconnectA": "Je verbinding blijft actief totdat je die beëindigt, ook als je haar lange tijd niet gebruikt. Het sluiten van de AI-app beëindigt de verbinding niet: het volgende verzoek gebruikt dezelfde sessie, zonder nieuwe QR-scan. Om de verbinding te verbreken, beëindig je de sessie via Telegram → Instellingen → Apparaten. De toegang stopt direct, en onze server verwijdert de opgeslagen sessiesleutel en tokens zodra hij de beëindigde sessie de volgende keer ziet. Verwijder je de connector in Claude of ChatGPT, dan worden ze meteen verwijderd als de client onze server op de hoogte brengt. Niet elke client doet dat, dus Telegram → Instellingen → Apparaten is de betrouwbare manier. Zodra onze server vaststelt dat de sessie van je primaire account is beëindigd, worden ook al je AI-clients en extra accounts losgekoppeld. Nadat je de sessie hebt beëindigd, kan toegang via een extra account nog ongeveer tien minuten blijven werken, of langer als Telegram niet antwoordt.",
     "chatgptQ": "Werkt het met ChatGPT?",
     "chatgptA": "Ja. Open <plugin>Chatroost</plugin> in ChatGPT, kies ‘Verbinden’ en scan de QR-code met Telegram. Je hoeft geen server-URL in te voeren.",
     "openSourceQ": "Is de broncode open?",
@@ -241,7 +241,7 @@
     "claudeTroubleshootDisconnectedTitle": "Connector toont \"disconnected\"",
     "claudeTroubleshootDisconnectedDesc": "Open de connector in Customize → Connectors en koppel hem opnieuw; je krijgt dan een nieuwe QR-code. Sessies kun je ook beëindigen via Telegram → Instellingen → Apparaten.",
     "claudeTroubleshootChatsTitle": "Lege chatlijst",
-    "claudeTroubleshootChatsDesc": "Zegt Claude dat je geen chats hebt, dan moet je Telegram-sessie waarschijnlijk opnieuw worden geactiveerd. Verbreek de verbinding en koppel opnieuw in Customize → Connectors.",
+    "claudeTroubleshootChatsDesc": "Vraag Claude welk Telegram-account actief is en schakel zo nodig over naar een ander account. Als Claude vraagt om in te loggen, open dan Customize → Connectors en verbind Chatroost opnieuw.",
     "chatgptMetaTitle": "ChatGPT Snelstart — Telegram verbinden",
     "chatgptHeading": "Telegram met ChatGPT verbinden",
     "chatgptIntro": "Koppel Telegram via Chatroost aan ChatGPT en controleer de verbinding zonder chats te openen.",
@@ -348,7 +348,7 @@
     "pkceHeading": "PKCE is verplicht",
     "pkceDesc": "code_challenge_method=S256 is vereist bij elk authorize-verzoek. De methode Plain wordt geweigerd. Als je code_challenge volledig overslaat, faalt de /token-uitwisseling bij de validatie van code_verifier.",
     "tokenLifetimeHeading": "Token-levensduur",
-    "tokenLifetimeDesc": "De TTL van access_token is bewust lang (10 jaar), omdat sommige MCP-clients refresh_token niet betrouwbaar bewaren. Er wordt wel een refresh_token uitgegeven, en die roteert bij elke refresh (RFC 6819 §5.2.2.3). De client kan een POST naar /oauth/revoke (RFC 7009) sturen om de sessie te beëindigen. De gebruiker kan de sessie op elk moment beëindigen via Telegram → Instellingen → Apparaten; de server verwijdert dan de sessie en maakt alle tokens van de gebruiker ongeldig.",
+    "tokenLifetimeDesc": "De TTL van access_token is bewust lang (10 jaar), omdat sommige MCP-clients refresh_token niet betrouwbaar bewaren. Er wordt wel een refresh_token uitgegeven, en die roteert bij elke refresh (RFC 6819 §5.2.2.3). De client kan een POST naar /oauth/revoke (RFC 7009) sturen om de sessie te beëindigen. Dit verbreekt de verbinding van de gebruiker in alle clients, niet alleen in de client die het verzoek stuurde, en koppelt de extra accounts los van Chatroost. De gebruiker kan de sessie op elk moment beëindigen via Telegram → Instellingen → Apparaten; de server verwijdert dan de sessie en maakt alle tokens van de gebruiker ongeldig.",
     "troubleshootHeading": "Veelvoorkomende fouten",
     "troubleshootInvalidRedirectTitle": "HTTP 400 \"Invalid redirect_uri\" op /oauth/authorize",
     "troubleshootInvalidRedirectDesc": "De query-parameter redirect_uri komt niet overeen met een URI die voor deze client_id is geregistreerd. Voor loopback-clients: controleer of scheme + host + path + query exact overeenkomen (alleen de poort is flexibel). Voor HTTPS-clients: volledige byte-gelijkheid is vereist — let op trailing slashes en verschillen in URL-encoding.",
@@ -357,7 +357,7 @@
     "troubleshootUnknownClientTitle": "HTTP 400 \"Unknown client\"",
     "troubleshootUnknownClientDesc": "De client_id bestaat niet in onze database. Je hebt de stap /oauth/register overgeslagen, of het registratieantwoord is verloren gegaan voordat je de client_id had opgeslagen. Registreer de client opnieuw.",
     "troubleshootNeedsAuthTitle": "Client toont herhaaldelijk \"Needs Auth\"",
-    "troubleshootNeedsAuthDesc": "Als je client wel access_token persistent opslaat maar geen refresh_token, zie je dit wanneer het access_token verloopt. Onze access tokens hebben juist een TTL van 10 jaar om dit te verzachten, maar als je client tokens aan clientzijde na een kortere periode laat verlopen, moet je ofwel refresh_token persistent opslaan ofwel op aanvraag /oauth/revoke + opnieuw authenticeren aanroepen.",
+    "troubleshootNeedsAuthDesc": "Als je client wel access_token persistent opslaat maar geen refresh_token, zie je dit wanneer het access_token verloopt. Onze access tokens hebben juist een TTL van 10 jaar om dit te verzachten, maar als je client tokens aan clientzijde na een kortere periode laat verlopen, moet je ofwel refresh_token persistent opslaan ofwel de autorisatie opnieuw doorlopen. Roep hiervoor niet /oauth/revoke aan: dat verbreekt de verbinding van de gebruiker in alle clients.",
     "testedClientsHeading": "Geteste clients",
     "testedClientsLead": "Bevestigd interoperabel met onze server. Bouw je iets nieuws en werkt het, stuur ons dan een PR om het hier toe te voegen.",
     "testedClientClaude": "Claude.ai web — via ingebouwde MCP connector",
@@ -374,7 +374,7 @@
     "multiAccountStep3Title": "Wissel het actieve account",
     "multiAccountStep3Desc": "Roep telegram-accounts-switch aan met identifier=label, @username, account_id of 'primary'. De volgende telegram-* aanroep gebruikt dit account direct. Geen reconnect nodig.",
     "multiAccountStep4Title": "Ontkoppel een secundair account",
-    "multiAccountStep4Desc": "Meld je met je primaire account aan bij de accountinstellingen, schakel onomkeerbare acties in en roep daarna telegram-accounts-remove identifier=… aan voor een secundair account. Het Telegram-account zelf wordt NIET uitgelogd — alleen de koppeling hier wordt verwijderd. Het primaire account kan niet op deze manier worden verwijderd; gebruik de ontkoppelingsprocedure (Disconnect) van je client om volledig uit te loggen.",
+    "multiAccountStep4Desc": "Meld je met je primaire account aan bij de accountinstellingen, schakel onomkeerbare acties in en roep daarna telegram-accounts-remove identifier=… aan voor een secundair account. Het Telegram-account zelf wordt NIET uitgelogd — alleen de koppeling hier wordt verwijderd. Het primaire account kan niet op deze manier worden verwijderd; om de hele verbinding te beëindigen, beëindig je de sessie ervan via Telegram → Instellingen → Apparaten.",
     "multiAccountSecurityNote": "Gekoppelde accounts horen bij je primaire Telegram-account, niet bij één afzonderlijke AI-client: de lijst en het actieve account worden gedeeld door elke client die ermee is verbonden, dus als je in de ene client wisselt, wisselt het ook in de andere."
   },
   "featureGuides": {
@@ -396,7 +396,7 @@
       "heading": "Meerdere Telegram-accounts in één AI",
       "intro": "Verbind één keer via de Snelstart en koppel daarna extra Telegram-accounts (persoonlijk, werk, testen) aan dezelfde Claude AI- of ChatGPT-connector. Bepaal met één commando welk account de volgende tool-aanroep gebruikt — zonder Disconnect/Connect-cyclus.",
       "step1Title": "Verbind uw eerste account",
-      "step1Desc": "Doorloop de Snelstart voor Claude AI of ChatGPT. Het account waarmee u de QR scant wordt uw primary-account — daaraan is OAuth gekoppeld, gemarkeerd met ⭐ in de accountlijst.",
+      "step1Desc": "Doorloop de Snelstart voor Claude AI of ChatGPT. Het account waarmee u de QR scant, wordt uw primaire account: in de accountlijst staat er “primary” bij. Het sterretje ⭐ markeert het actieve account, het account dat de AI nu gebruikt.",
       "step2Title": "Vraag de AI om nog een account toe te voegen",
       "step2Desc": "Zeg: \"Voeg een tweede Telegram-account toe, label 'work'.\" De AI roept telegram-accounts-add aan en antwoordt met een eenmalige URL. De URL is 10 minuten geldig en werkt op elk apparaat — open deze in een browser om een QR-code te zien.",
       "step3Title": "Scan de QR met het nieuwe account",
@@ -404,7 +404,7 @@
       "step4Title": "Wissel tussen accounts",
       "step4Desc": "Zeg: \"Wissel naar mijn primary-account\" of \"Wissel naar het 'work'-account.\" De AI roept telegram-accounts-switch aan en de volgende tool-aanroep gebruikt dat account. Gebruik \"toon mijn Telegram-accounts\" om te zien welke gekoppeld zijn.",
       "step5Title": "Ontkoppel een account als u klaar bent",
-      "step5Desc": "Zeg: \"Verwijder het Telegram-account 'work'.\" De AI roept telegram-accounts-remove aan. Alleen de koppeling hier wordt verwijderd — het Telegram-account zelf wordt NIET uitgelogd. Je primaire account kan niet op deze manier worden verwijderd; gebruik de ontkoppelingsprocedure (Disconnect) in je AI-client. Het verwijderen van een extra account is standaard uitgeschakeld: meld je eerst aan bij de accountinstellingen door de QR-code te scannen met je primaire account (niet het account dat je verwijdert) en schakel onomkeerbare acties in. De instelling geldt voor al je AI-clients en gekoppelde accounts.",
+      "step5Desc": "Zeg: \"Verwijder het Telegram-account 'work'.\" De AI roept telegram-accounts-remove aan. Alleen de koppeling hier wordt verwijderd — het Telegram-account zelf wordt NIET uitgelogd. Je primaire account kan niet op deze manier worden verwijderd; hieronder staat hoe de verbinding volledig kan worden verbroken. Het verwijderen van een extra account is standaard uitgeschakeld: meld je eerst aan bij de accountinstellingen door de QR-code te scannen met je primaire account (niet het account dat je verwijdert) en schakel onomkeerbare acties in. De instelling geldt voor al je AI-clients en gekoppelde accounts.",
       "promptsHeading": "Probeer deze prompts",
       "prompt1": "Toon mijn Telegram-accounts en vertel welk account actief is",
       "prompt2": "Voeg een nieuw Telegram-account toe, label 'testing'",
@@ -415,7 +415,9 @@
       "troubleshoot2Title": "Probeerde mijn primary toe te voegen als secundair",
       "troubleshoot2Desc": "De add-account-flow weigert dezelfde Telegram-identiteit zowel als primary als secundair te koppelen — dat zou een duplicaat opleveren. Scan met een ander Telegram-account, of gebruik de bestaande primary direct (die is altijd beschikbaar).",
       "troubleshoot3Title": "Gewisseld maar het volgende antwoord gebruikt nog steeds het verkeerde account",
-      "troubleshoot3Desc": "Bevestig met \"welk Telegram-account is nu actief?\" — de AI roept telegram-accounts-current aan en toont de live status. Als een switch niet aansloeg, kan de identifier het verkeerde account hebben gematcht; probeer het numerieke account_id uit de accountlijst."
+      "troubleshoot3Desc": "Bevestig met \"welk Telegram-account is nu actief?\" — de AI roept telegram-accounts-current aan en toont de live status. Als een switch niet aansloeg, kan de identifier het verkeerde account hebben gematcht; probeer het numerieke account_id uit de accountlijst.",
+      "troubleshoot4Title": "Wat gebeurt er met mijn andere accounts als ik de verbinding verbreek?",
+      "troubleshoot4Desc": "Beëindig de Chatroost-sessie van uw primaire account via Telegram → Instellingen → Apparaten om de verbinding te verbreken. Zodra onze server vaststelt dat deze sessie is beëindigd of bij het verwijderen van de connector op verzoek van uw AI-client de toegang intrekt, worden al uw AI-clients losgekoppeld en worden de extra accounts van onze server verwijderd. Staat Chatroost bij een extra account nog onder Telegram → Instellingen → Apparaten, beëindig die sessie dan daar. Voeg deze accounts opnieuw toe nadat u weer verbinding hebt gemaakt. Het beëindigen van de sessie van een extra account heeft alleen gevolgen voor dat account."
     },
     "stories": {
       "metaTitle": "Lees en plaats Telegram Stories met Claude AI en ChatGPT",
@@ -479,7 +481,7 @@
     "title": "Privacybeleid",
     "metaDescription": "Privacybeleid voor de gehoste Telegram MCP-connector van {brand}.",
     "lastUpdated": "Laatst bijgewerkt: {date}",
-    "updatedDate": "24 december 2026",
+    "updatedDate": "30 december 2026",
     "overview": {
       "heading": "Overzicht",
       "body": "{brand} (<host>{hostLabel}</host>) is een gehoste connector waarmee AI-assistenten (Claude, ChatGPT) via het MCP-protocol toegang krijgen tot je Telegram-account. Je privacy is belangrijk voor ons. Dit beleid legt uit wat de connector kan bereiken, wat we opslaan en welke rechten je hebt."
@@ -515,7 +517,7 @@
       "items": {
         "0": {
           "term": "Telegram-sessiegegevens",
-          "desc": "Een versleuteld sessietoken wordt op onze server opgeslagen, zodat je tussen verzoeken door verbonden blijft. Daarbij slaan we je numerieke Telegram-gebruikers-ID op en de accountidentificatie die bij het verbinden is gekozen (je gebruikersnaam op dat moment, of de numerieke ID), zodat het account van jou blijft als de gebruikersnaam verandert. Het wordt verwijderd wanneer je de verbinding verbreekt. Voor elk extra account dat je verbindt, slaan we ook het versleutelde sessietoken, de Telegram-gebruikersnaam (of de numerieke gebruikers-ID als er geen gebruikersnaam is) en het label dat je eraan geeft op."
+          "desc": "Een versleuteld sessietoken wordt op onze server opgeslagen, zodat je tussen verzoeken door verbonden blijft. Daarbij slaan we je numerieke Telegram-gebruikers-ID op en de accountidentificatie die bij het verbinden is gekozen (je gebruikersnaam op dat moment, of de numerieke ID), zodat het account van jou blijft als de gebruikersnaam verandert. Het wordt verwijderd wanneer je de verbinding verbreekt. Voor elk extra account dat je verbindt, slaan we ook het versleutelde sessietoken, de numerieke Telegram-gebruikers-ID, de Telegram-gebruikersnaam als die er is, en het label dat je eraan geeft op."
         },
         "1": {
           "term": "Gebruikslogboeken",
@@ -620,7 +622,7 @@
       "items": {
         "0": {
           "term": "Altijd de verbinding verbreken",
-          "desc": "Beëindig de sessie via Telegram → Instellingen → Apparaten: de toegang stopt direct, en onze server verwijdert de opgeslagen sessie en de bijbehorende tokens zodra hij de beëindigde sessie de volgende keer ziet. Verwijder je de connector in Claude of ChatGPT, dan worden ze meteen verwijderd als de client onze server op de hoogte brengt, wat niet elke client doet."
+          "desc": "Beëindig de sessie via Telegram → Instellingen → Apparaten: de toegang stopt direct, en onze server verwijdert de opgeslagen sessie en de bijbehorende tokens zodra hij de beëindigde sessie de volgende keer ziet. Verwijder je de connector in Claude of ChatGPT, dan worden ze meteen verwijderd als de client onze server op de hoogte brengt, wat niet elke client doet. Nadat je de sessie van je primaire account hebt beëindigd, kan toegang via een extra account nog ongeveer tien minuten blijven werken, of langer als Telegram niet antwoordt."
         },
         "1": {
           "term": "Gegevensverwijdering",

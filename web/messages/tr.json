@@ -97,7 +97,7 @@
     "protocolQ": "Bot API olmadan nasıl bağlanıyor?",
     "protocolA": "MTProto kullanır — Telegram'ın resmi uygulamalarının kullandığı protokolün aynısı. Yeni bir cihaz bağlar gibi QR kodu ile kimlik doğrulaması yaparsınız. Telegram açısından bu da oturum açmış başka bir istemcidir.",
     "disconnectQ": "Bağlantıyı kesince ne oluyor?",
-    "disconnectA": "Bağlantınız, uzun süre kullanmasanız bile siz sonlandırana kadar etkin kalır. Yapay zeka uygulamasını kapatmak bağlantıyı sonlandırmaz: bir sonraki istek, yeni bir QR taraması gerekmeden aynı oturumla devam eder. Bağlantıyı kesmek için oturumu Telegram → Ayarlar → Cihazlar bölümünden sonlandırın. Erişim hemen durur ve sunucumuz, sonlandırılmış oturumu bir sonraki gördüğünde saklanan oturum anahtarını ve belirteçleri siler. Bağlayıcıyı Claude veya ChatGPT'den kaldırmak, istemci sunucumuzu bilgilendirirse bunları hemen siler; ancak her istemci bunu yapmaz, bu nedenle güvenilir yol Telegram → Ayarlar → Cihazlar'dır.",
+    "disconnectA": "Bağlantınız, uzun süre kullanmasanız bile siz sonlandırana kadar etkin kalır. Yapay zeka uygulamasını kapatmak bağlantıyı sonlandırmaz: bir sonraki istek, yeni bir QR taraması gerekmeden aynı oturumla devam eder. Bağlantıyı kesmek için oturumu Telegram → Ayarlar → Cihazlar bölümünden sonlandırın. Erişim hemen durur ve sunucumuz, sonlandırılmış oturumu bir sonraki gördüğünde saklanan oturum anahtarını ve belirteçleri siler. Bağlayıcıyı Claude veya ChatGPT'den kaldırmak, istemci sunucumuzu bilgilendirirse bunları hemen siler; ancak her istemci bunu yapmaz, bu nedenle güvenilir yol Telegram → Ayarlar → Cihazlar'dır. Sunucumuz birincil hesabınızın oturumunun sona erdiğini algıladığında tüm yapay zeka istemcilerinizin ve ek hesaplarınızın bağlantısı da kesilir. Oturum sonlandırıldıktan sonra ek bir hesap üzerinden erişim yaklaşık on dakika daha, Telegram yanıt vermezse daha uzun sürebilir.",
     "chatgptQ": "ChatGPT ile çalışıyor mu?",
     "chatgptA": "Evet. ChatGPT’de <plugin>Chatroost</plugin> sayfasını açın, “Bağlan”ı seçin ve QR kodunu Telegram ile tarayın. Sunucu adresi girmeniz gerekmez.",
     "openSourceQ": "Kaynak kodu açık mı?",
@@ -241,7 +241,7 @@
     "claudeTroubleshootDisconnectedTitle": "Bağlayıcı \"disconnected\" diyor",
     "claudeTroubleshootDisconnectedDesc": "Bağlayıcıyı Customize → Connectors bölümünde açın ve tekrar bağlayın; yeni bir QR kodu alırsınız. Oturumlar Telegram → Ayarlar → Cihazlar bölümünden de sonlandırılabilir.",
     "claudeTroubleshootChatsTitle": "Boş sohbet listesi",
-    "claudeTroubleshootChatsDesc": "Claude hiç sohbetiniz olmadığını söylüyorsa, Telegram oturumunuzun büyük olasılıkla yeniden etkinleştirilmesi gerekir. Customize → Connectors bölümünde bağlantıyı kesin ve tekrar bağlanın.",
+    "claudeTroubleshootChatsDesc": "Claude'a hangi Telegram hesabının aktif olduğunu sorun ve gerekirse başka bir hesaba geçin. Claude oturum açmanızı isterse Customize → Connectors bölümünü açıp Chatroost'u yeniden bağlayın.",
     "chatgptMetaTitle": "ChatGPT Hızlı başlangıç — Telegram'ı bağlayın",
     "chatgptHeading": "Telegram'ı ChatGPT'ye bağlayın",
     "chatgptIntro": "Telegram’ı Chatroost ile ChatGPT’ye bağlayın ve sohbetleri açmadan bağlantıyı kontrol edin.",
@@ -348,7 +348,7 @@
     "pkceHeading": "PKCE zorunludur",
     "pkceDesc": "code_challenge_method=S256 her authorize isteğinde gereklidir. Plain yöntemi reddedilir. code_challenge'ı tamamen atlarsan, /token değişimi code_verifier doğrulamasında başarısız olur.",
     "tokenLifetimeHeading": "Token ömrü",
-    "tokenLifetimeDesc": "access_token TTL değeri bilinçli olarak uzun tutulmuştur (10 yıl), çünkü bazı MCP istemcileri refresh_token'ı güvenilir şekilde saklamaz. Yine de bir refresh_token verilir ve her yenilemede döndürülür (RFC 6819 §5.2.2.3). İstemci, oturumu sonlandırmak için /oauth/revoke adresine POST isteği gönderebilir (RFC 7009). Kullanıcı oturumu istediği zaman Telegram → Ayarlar → Cihazlar bölümünden sonlandırabilir; sunucu bu durumda oturumu siler ve kullanıcının tüm belirteçlerini geçersiz kılar.",
+    "tokenLifetimeDesc": "access_token TTL değeri bilinçli olarak uzun tutulmuştur (10 yıl), çünkü bazı MCP istemcileri refresh_token'ı güvenilir şekilde saklamaz. Yine de bir refresh_token verilir ve her yenilemede döndürülür (RFC 6819 §5.2.2.3). İstemci, oturumu sonlandırmak için /oauth/revoke adresine POST isteği gönderebilir (RFC 7009). Bu işlem, kullanıcının bağlantısını yalnızca isteği gönderen istemcide değil, tüm istemcilerde keser ve ek hesapların Chatroost ile bağlantısını kaldırır. Kullanıcı oturumu istediği zaman Telegram → Ayarlar → Cihazlar bölümünden sonlandırabilir; sunucu bu durumda oturumu siler ve kullanıcının tüm belirteçlerini geçersiz kılar.",
     "troubleshootHeading": "Yaygın hatalar",
     "troubleshootInvalidRedirectTitle": "/oauth/authorize'da HTTP 400 \"Invalid redirect_uri\"",
     "troubleshootInvalidRedirectDesc": "redirect_uri query parametresi, bu client_id için kayıtlı hiçbir URI ile eşleşmiyor. Loopback istemciler için: scheme + host + path + query'nin birebir eşleştiğini kontrol et (yalnızca port esnektir). HTTPS istemciler için: tam bayt eşitliği gerekir — sondaki eğik çizgilere ve URL kodlama farklarına dikkat et.",
@@ -357,7 +357,7 @@
     "troubleshootUnknownClientTitle": "HTTP 400 \"Unknown client\"",
     "troubleshootUnknownClientDesc": "client_id veritabanımızda mevcut değil. Ya /oauth/register adımını atladınız ya da client_id'yi kaydetmeden önce kayıt yanıtı kayboldu. İstemciyi yeniden kaydedin.",
     "troubleshootNeedsAuthTitle": "İstemci sürekli \"Needs Auth\" gösteriyor",
-    "troubleshootNeedsAuthDesc": "İstemcin access_token'ı saklıyor ama refresh_token'ı saklamıyorsa, access_token'ın süresi dolduğunda bunu görürsün. access token'larımız özellikle bunu hafifletmek için 10 yıllık TTL'e sahiptir; ancak istemcin token'ları daha kısa bir pencerede istemci tarafında süresi dolmuş kabul ediyorsa, ya refresh_token'ı saklamalı ya da gerektiğinde /oauth/revoke + yeniden auth çağırmalısın.",
+    "troubleshootNeedsAuthDesc": "İstemcin access_token'ı saklıyor ama refresh_token'ı saklamıyorsa, access_token'ın süresi dolduğunda bunu görürsün. access token'larımız özellikle bunu hafifletmek için 10 yıllık TTL'e sahiptir; ancak istemcin token'ları daha kısa bir pencerede istemci tarafında süresi dolmuş kabul ediyorsa, ya refresh_token'ı saklamalı ya da yetkilendirme akışını yeniden başlatmalısın. Bunun için /oauth/revoke çağırma: kullanıcının bağlantısını tüm istemcilerde keser.",
     "testedClientsHeading": "Test edilmiş istemciler",
     "testedClientsLead": "Sunucumuzla birlikte çalıştığı doğrulandı. Yeni bir şey geliştirip çalıştığında, bu listeye eklemek için bize PR gönder.",
     "testedClientClaude": "Claude.ai web — yerleşik MCP connector aracılığıyla",
@@ -374,7 +374,7 @@
     "multiAccountStep3Title": "Aktif hesabı değiştirin",
     "multiAccountStep3Desc": "telegram-accounts-switch çağırın; identifier=label, @username, account_id veya 'primary' verin. Sonraki telegram-* çağrısı anında bu hesabı kullanır. Yeniden bağlanma gerekmez.",
     "multiAccountStep4Title": "İkincil hesabı kaldırın",
-    "multiAccountStep4Desc": "Birincil hesabınızla hesap ayarlarında oturum açın, geri alınamaz işlemleri etkinleştirin, ardından ikincil bir hesap için telegram-accounts-remove identifier=… çağrısını yapın. Telegram hesabının kendisinden çıkış YAPILMAZ — yalnızca buradaki bağlantı kaldırılır. Birincil hesap bu yolla kaldırılamaz; tamamen çıkış yapmak için istemcinizin bağlantıyı kesme (Disconnect) akışını kullanın.",
+    "multiAccountStep4Desc": "Birincil hesabınızla hesap ayarlarında oturum açın, geri alınamaz işlemleri etkinleştirin, ardından ikincil bir hesap için telegram-accounts-remove identifier=… çağrısını yapın. Telegram hesabının kendisinden çıkış YAPILMAZ — yalnızca buradaki bağlantı kaldırılır. Birincil hesap bu yolla kaldırılamaz; tüm bağlantıyı sonlandırmak için bu hesabın oturumunu Telegram → Ayarlar → Cihazlar bölümünden sonlandırın.",
     "multiAccountSecurityNote": "Eklenen hesaplar tek bir yapay zeka istemcisine değil, birincil Telegram hesabınıza aittir: liste ve aktif hesap, bu birincil hesapla bağlanan tüm istemciler arasında paylaşılır; dolayısıyla bir istemcide hesap değiştirdiğinizde diğerlerinde de değişir."
   },
   "featureGuides": {
@@ -396,7 +396,7 @@
       "heading": "Tek AI'da birden fazla Telegram hesabı",
       "intro": "Quickstart ile bir kez bağlanın, ardından aynı Claude AI veya ChatGPT bağlantısına ek Telegram hesapları (kişisel, iş, test) ekleyin. Sonraki tool çağrısının hangi hesabı kullanacağını tek komutla değiştirin — Disconnect/Connect döngüsü olmadan.",
       "step1Title": "İlk hesabınızı bağlayın",
-      "step1Desc": "Claude AI veya ChatGPT için Quickstart'ı tamamlayın. QR'ı taradığınız hesap primary hesabınız olur — OAuth bu hesaba bağlıdır ve hesap listesinde ⭐ ile işaretlidir.",
+      "step1Desc": "Claude AI veya ChatGPT için Quickstart'ı tamamlayın. QR'ı taradığınız hesap birincil hesabınız olur: hesap listesinde “primary” olarak görünür. Listedeki ⭐ ise aktif hesabı, yani yapay zekânın o anda kullandığı hesabı gösterir.",
       "step2Title": "AI'dan başka bir hesap eklemesini isteyin",
       "step2Desc": "Şunu söyleyin: \"İkinci bir Telegram hesabı ekle, etiketi 'work' olsun.\" AI, telegram-accounts-add çağırır ve tek kullanımlık bir URL döndürür. URL 10 dakika geçerlidir ve herhangi bir cihazda çalışır — bir tarayıcıda açtığınızda QR kod görünür.",
       "step3Title": "QR'ı yeni hesapla tarayın",
@@ -404,7 +404,7 @@
       "step4Title": "Hesaplar arasında geçiş yapın",
       "step4Desc": "Şunu söyleyin: \"Primary hesabıma geç\" veya \"'work' hesabına geç.\" AI, telegram-accounts-switch çağırır ve sonraki tool çağrısı bu hesabı kullanır. Neyin bağlı olduğunu görmek için \"Telegram hesaplarımı listele\" deyin.",
       "step5Title": "İşin bittiğinde hesabı ayırın",
-      "step5Desc": "Şunu söyleyin: \"'work' Telegram hesabını kaldır.\" Yapay zekâ telegram-accounts-remove aracını çağırır. Yalnızca buradaki bağlantı kaldırılır — Telegram hesabının kendisinden çıkış YAPILMAZ. Birincil hesabınız bu yolla kaldırılamaz; yapay zekâ istemcinizdeki bağlantıyı kesme (Disconnect) akışını kullanın. Ek bir hesabı kaldırma özelliği varsayılan olarak kapalıdır: önce QR kodunu (kaldırdığınız hesapla değil) birincil hesabınızla tarayarak hesap ayarlarında oturum açın ve geri alınamaz işlemleri etkinleştirin. Bu ayar, tüm yapay zekâ istemcileriniz ve bağlı hesaplarınız için geçerlidir.",
+      "step5Desc": "Şunu söyleyin: \"'work' Telegram hesabını kaldır.\" Yapay zekâ telegram-accounts-remove aracını çağırır. Yalnızca buradaki bağlantı kaldırılır — Telegram hesabının kendisinden çıkış YAPILMAZ. Birincil hesabınız bu yolla kaldırılamaz; tüm bağlantıyı sonlandırmak için aşağıdaki bağlantıyı kesme sorusuna bakın. Ek bir hesabı kaldırma özelliği varsayılan olarak kapalıdır: önce QR kodunu (kaldırdığınız hesapla değil) birincil hesabınızla tarayarak hesap ayarlarında oturum açın ve geri alınamaz işlemleri etkinleştirin. Bu ayar, tüm yapay zekâ istemcileriniz ve bağlı hesaplarınız için geçerlidir.",
       "promptsHeading": "Bu promptları deneyin",
       "prompt1": "Telegram hesaplarımı listele ve hangisinin aktif olduğunu söyle",
       "prompt2": "Yeni bir Telegram hesabı ekle, etiketi 'testing' olsun",
@@ -415,7 +415,9 @@
       "troubleshoot2Title": "Primary hesabımı ikincil olarak eklemeye çalıştım",
       "troubleshoot2Desc": "Hesap ekleme akışı, aynı Telegram kimliğini hem primary hem ikincil olarak bağlamayı reddeder — bu bir kopya oluştururdu. Farklı bir Telegram hesabıyla tarayın ya da mevcut primary'yi doğrudan kullanın (her zaman erişilebilir).",
       "troubleshoot3Title": "Geçiş yaptım ama sonraki yanıt hâlâ yanlış hesabı kullanıyor",
-      "troubleshoot3Desc": "\"Şu anda hangi Telegram hesabı aktif?\" diye onaylatın — AI, telegram-accounts-current çağırır ve canlı durumu gösterir. Geçiş tutmadıysa identifier yanlış hesapla eşleşmiş olabilir; hesap listesindeki sayısal account_id'yi deneyin."
+      "troubleshoot3Desc": "\"Şu anda hangi Telegram hesabı aktif?\" diye onaylatın — AI, telegram-accounts-current çağırır ve canlı durumu gösterir. Geçiş tutmadıysa identifier yanlış hesapla eşleşmiş olabilir; hesap listesindeki sayısal account_id'yi deneyin.",
+      "troubleshoot4Title": "Bağlantıyı kestiğimde diğer hesaplarıma ne olur?",
+      "troubleshoot4Desc": "Bağlantıyı kesmek için birincil hesabınızda Telegram → Ayarlar → Cihazlar bölümünden Chatroost oturumunu sonlandırın. Sunucumuz bu oturumun sona erdiğini algıladığında veya bağlayıcıyı kaldırdığınızda yapay zekâ istemcinizin isteği üzerine erişim iznini iptal ettiğinde, tüm yapay zekâ istemcilerinizin bağlantısı kesilir ve ek hesaplar sunucumuzdan silinir. Chatroost, ek bir hesabın Telegram → Ayarlar → Cihazlar bölümünde hâlâ görünüyorsa oturumu oradan sonlandırın. Yeniden bağlandıktan sonra bu hesapları tekrar ekleyin. Ek bir hesabın oturumunu sonlandırmak yalnızca o hesabı etkiler."
     },
     "stories": {
       "metaTitle": "Claude AI ve ChatGPT ile Telegram Hikâyelerini okuyup paylaşın",
@@ -479,7 +481,7 @@
     "title": "Gizlilik Politikası",
     "metaDescription": "{brand} barındırılan Telegram MCP bağlayıcısı için gizlilik politikası.",
     "lastUpdated": "Son güncelleme: {date}",
-    "updatedDate": "24 Aralık 2026",
+    "updatedDate": "30 Aralık 2026",
     "overview": {
       "heading": "Genel bakış",
       "body": "{brand} (<host>{hostLabel}</host>), yapay zeka asistanlarının (Claude, ChatGPT) MCP protokolü üzerinden Telegram hesabınıza erişmesini sağlayan barındırılan bir bağlayıcıdır. Gizliliğiniz bizim için önemlidir. Bu politika, bağlayıcının nelere ulaşabildiğini, neleri sakladığımızı ve haklarınızı açıklar."
@@ -515,7 +517,7 @@
       "items": {
         "0": {
           "term": "Telegram oturum verileri",
-          "desc": "İstekler arasında bağlı kalmanız için sunucumuzda şifrelenmiş bir oturum jetonu saklanır. Bununla birlikte sayısal Telegram kullanıcı kimliğinizi ve bağlandığınız sırada seçilen hesap tanımlayıcısını (o andaki kullanıcı adınız veya sayısal kimlik) saklarız; böylece kullanıcı adı değişse bile hesap sizin olarak kalır. Bağlantıyı kestiğinizde silinir. Bağladığınız her ek hesap için ayrıca o hesabın şifrelenmiş oturum jetonunu, Telegram kullanıcı adını (yoksa sayısal kullanıcı kimliğini) ve ona verdiğiniz etiketi saklarız."
+          "desc": "İstekler arasında bağlı kalmanız için sunucumuzda şifrelenmiş bir oturum jetonu saklanır. Bununla birlikte sayısal Telegram kullanıcı kimliğinizi ve bağlandığınız sırada seçilen hesap tanımlayıcısını (o andaki kullanıcı adınız veya sayısal kimlik) saklarız; böylece kullanıcı adı değişse bile hesap sizin olarak kalır. Bağlantıyı kestiğinizde silinir. Bağladığınız her ek hesap için ayrıca o hesabın şifrelenmiş oturum jetonunu, sayısal Telegram kullanıcı kimliğini, varsa Telegram kullanıcı adını ve ona verdiğiniz etiketi saklarız."
         },
         "1": {
           "term": "Kullanım günlükleri",
@@ -620,7 +622,7 @@
       "items": {
         "0": {
           "term": "İstediğiniz zaman bağlantıyı kesin",
-          "desc": "Oturumu Telegram → Ayarlar → Cihazlar bölümünden sonlandırın: erişim hemen durur ve sunucumuz, sonlandırılmış oturumu bir sonraki gördüğünde saklanan oturumu ve belirteçlerini siler. Bağlayıcıyı Claude veya ChatGPT'den kaldırmak, istemci sunucumuzu bilgilendirirse bunları hemen siler; ancak her istemci bunu yapmaz."
+          "desc": "Oturumu Telegram → Ayarlar → Cihazlar bölümünden sonlandırın: erişim hemen durur ve sunucumuz, sonlandırılmış oturumu bir sonraki gördüğünde saklanan oturumu ve belirteçlerini siler. Bağlayıcıyı Claude veya ChatGPT'den kaldırmak, istemci sunucumuzu bilgilendirirse bunları hemen siler; ancak her istemci bunu yapmaz. Birincil hesabınızın oturumu sonlandırıldıktan sonra ek bir hesap üzerinden erişim yaklaşık on dakika daha, Telegram yanıt vermezse daha uzun sürebilir."
         },
         "1": {
           "term": "Veri silme",

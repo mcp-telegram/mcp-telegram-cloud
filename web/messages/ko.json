@@ -97,7 +97,7 @@
     "protocolQ": "Bot API 없이 어떻게 연결되나요?",
     "protocolA": "MTProto를 사용합니다 — Telegram의 공식 앱이 사용하는 것과 동일한 프로토콜입니다. 새 기기를 연결할 때처럼 QR 코드로 인증합니다. Telegram의 관점에서는 또 하나의 로그인된 클라이언트일 뿐입니다.",
     "disconnectQ": "연결을 해제하면 어떻게 되나요?",
-    "disconnectA": "연결은 오랫동안 사용하지 않더라도 사용자가 종료할 때까지 활성 상태로 유지됩니다. AI 앱을 닫아도 연결은 종료되지 않습니다: 다음 요청 시 새 QR 스캔 없이 같은 세션을 이어서 사용합니다. 연결을 해제하려면 Telegram → 설정 → 기기에서 세션을 종료하세요. 접근은 즉시 중단되며, 당사 서버는 종료된 세션을 다음에 확인할 때 저장된 세션 키와 토큰을 삭제합니다. Claude 또는 ChatGPT에서 커넥터를 제거하면 클라이언트가 당사 서버에 알리는 경우 즉시 삭제되지만, 모든 클라이언트가 알리는 것은 아니므로 Telegram → 설정 → 기기를 이용하는 것이 확실한 방법입니다.",
+    "disconnectA": "연결은 오랫동안 사용하지 않더라도 사용자가 종료할 때까지 활성 상태로 유지됩니다. AI 앱을 닫아도 연결은 종료되지 않습니다: 다음 요청 시 새 QR 스캔 없이 같은 세션을 이어서 사용합니다. 연결을 해제하려면 Telegram → 설정 → 기기에서 세션을 종료하세요. 접근은 즉시 중단되며, 당사 서버는 종료된 세션을 다음에 확인할 때 저장된 세션 키와 토큰을 삭제합니다. Claude 또는 ChatGPT에서 커넥터를 제거하면 클라이언트가 당사 서버에 알리는 경우 즉시 삭제되지만, 모든 클라이언트가 알리는 것은 아니므로 Telegram → 설정 → 기기를 이용하는 것이 확실한 방법입니다. 당사 서버가 기본 계정의 세션 종료를 감지하면 모든 AI 클라이언트와 추가 계정의 연결도 해제됩니다. 세션을 종료한 후에도 추가 계정을 통한 접근은 약 10분 더, Telegram이 응답하지 않으면 그보다 오래 유지될 수 있습니다.",
     "chatgptQ": "ChatGPT에서도 작동하나요?",
     "chatgptA": "네. ChatGPT에서 <plugin>Chatroost</plugin>를 열고 ‘연결’을 선택한 후 Telegram으로 QR 코드를 스캔하세요. 서버 주소는 입력하지 않아도 됩니다.",
     "openSourceQ": "소스 코드가 공개되어 있나요?",
@@ -241,7 +241,7 @@
     "claudeTroubleshootDisconnectedTitle": "커넥터에 \"disconnected\"라고 표시됨",
     "claudeTroubleshootDisconnectedDesc": "Customize → Connectors에서 커넥터를 열고 다시 연결하세요. 새 QR 코드가 표시됩니다. 세션은 Telegram → 설정 → 기기에서도 종료할 수 있습니다.",
     "claudeTroubleshootChatsTitle": "빈 대화방 목록",
-    "claudeTroubleshootChatsDesc": "Claude가 채팅이 없다고 하면 Telegram 세션을 다시 활성화해야 할 가능성이 높습니다. Customize → Connectors에서 연결을 해제한 후 다시 연결하세요.",
+    "claudeTroubleshootChatsDesc": "Claude에게 현재 활성화된 Telegram 계정을 물어보고, 필요하면 다른 계정으로 전환하세요. Claude가 로그인을 요청하면 Customize → Connectors를 열고 Chatroost를 다시 연결하세요.",
     "chatgptMetaTitle": "ChatGPT 빠른 시작 — Telegram 연결",
     "chatgptHeading": "Telegram을 ChatGPT에 연결",
     "chatgptIntro": "Chatroost로 Telegram을 ChatGPT에 연결하고 대화를 열지 않고 연결 상태를 확인하세요.",
@@ -348,7 +348,7 @@
     "pkceHeading": "PKCE는 필수입니다",
     "pkceDesc": "모든 authorize 요청에 code_challenge_method=S256이 필요합니다. Plain method는 거부됩니다. code_challenge를 완전히 건너뛰면 /token 교환이 code_verifier 검증에서 실패합니다.",
     "tokenLifetimeHeading": "토큰 수명",
-    "tokenLifetimeDesc": "일부 MCP 클라이언트가 refresh_token을 안정적으로 보관하지 못하기 때문에 access_token TTL은 의도적으로 길게(10년) 설정되어 있습니다. refresh_token도 발급되며 갱신할 때마다 교체됩니다(RFC 6819 §5.2.2.3). 클라이언트는 /oauth/revoke(RFC 7009)에 POST 요청을 보내 세션을 종료할 수 있습니다. 사용자는 언제든지 Telegram → 설정 → 기기에서 세션을 종료할 수 있으며, 그러면 서버가 세션을 삭제하고 해당 사용자의 모든 토큰을 무효화합니다.",
+    "tokenLifetimeDesc": "일부 MCP 클라이언트가 refresh_token을 안정적으로 보관하지 못하기 때문에 access_token TTL은 의도적으로 길게(10년) 설정되어 있습니다. refresh_token도 발급되며 갱신할 때마다 교체됩니다(RFC 6819 §5.2.2.3). 클라이언트는 /oauth/revoke(RFC 7009)에 POST 요청을 보내 세션을 종료할 수 있습니다. 이렇게 하면 요청을 보낸 클라이언트뿐 아니라 모든 클라이언트에서 사용자의 연결이 해제되고 추가 계정과 Chatroost 간의 연결도 해제됩니다. 사용자는 언제든지 Telegram → 설정 → 기기에서 세션을 종료할 수 있으며, 그러면 서버가 세션을 삭제하고 해당 사용자의 모든 토큰을 무효화합니다.",
     "troubleshootHeading": "일반적인 오류",
     "troubleshootInvalidRedirectTitle": "/oauth/authorize에서 HTTP 400 \"Invalid redirect_uri\"",
     "troubleshootInvalidRedirectDesc": "redirect_uri 쿼리 파라미터가 이 client_id에 등록된 어떤 URI와도 일치하지 않습니다. loopback 클라이언트의 경우: scheme + host + path + query가 정확히 일치하는지 확인하세요 (포트만 유연합니다). HTTPS 클라이언트의 경우: 바이트 단위의 완전한 일치가 필요합니다 — 끝의 슬래시와 URL 인코딩 차이를 주의하세요.",
@@ -357,7 +357,7 @@
     "troubleshootUnknownClientTitle": "HTTP 400 \"Unknown client\"",
     "troubleshootUnknownClientDesc": "client_id가 당사 데이터베이스에 존재하지 않습니다. /oauth/register 단계를 건너뛰었거나 client_id를 저장하기 전에 등록 응답이 유실되었습니다. 클라이언트를 다시 등록하세요.",
     "troubleshootNeedsAuthTitle": "클라이언트가 \"Needs Auth\"를 반복적으로 표시함",
-    "troubleshootNeedsAuthDesc": "클라이언트가 access_token은 유지하지만 refresh_token은 유지하지 않는다면, access_token이 만료될 때 이런 현상을 보게 됩니다. 우리의 access 토큰은 이를 완화하기 위해 특별히 10년 TTL을 갖지만, 클라이언트가 더 짧은 기간에 토큰을 만료시킨다면 refresh_token을 유지하거나 필요할 때 /oauth/revoke + 재인증을 호출해야 합니다.",
+    "troubleshootNeedsAuthDesc": "클라이언트가 access_token은 유지하지만 refresh_token은 유지하지 않는다면, access_token이 만료될 때 이런 현상을 보게 됩니다. 우리의 access 토큰은 이를 완화하기 위해 특별히 10년 TTL을 갖지만, 클라이언트가 더 짧은 기간에 토큰을 만료시킨다면 refresh_token을 유지하거나 OAuth 인가 절차를 다시 진행해야 합니다. 이 용도로 /oauth/revoke를 호출하지 마세요. 모든 클라이언트에서 사용자의 연결이 해제됩니다.",
     "testedClientsHeading": "테스트된 클라이언트",
     "testedClientsLead": "우리 서버와의 상호 운용성이 확인되었습니다. 새로운 것을 만들어서 작동한다면, PR을 보내서 여기에 추가해 주세요.",
     "testedClientClaude": "Claude.ai web — 내장 MCP connector 사용",
@@ -374,7 +374,7 @@
     "multiAccountStep3Title": "활성 계정 전환하기",
     "multiAccountStep3Desc": "telegram-accounts-switch를 identifier=label, @username, account_id 또는 'primary'와 함께 호출합니다. 다음 telegram-* 도구 호출부터 해당 계정이 즉시 사용됩니다. 재연결은 필요하지 않습니다.",
     "multiAccountStep4Title": "세컨더리 계정 분리하기",
-    "multiAccountStep4Desc": "기본 계정으로 계정 설정에 로그인하여 되돌릴 수 없는 작업을 켠 다음, 보조 계정에 대해 telegram-accounts-remove identifier=…를 호출하세요. Telegram 계정 자체는 로그아웃되지 않으며, 이 서비스의 연결만 제거됩니다. 기본 계정은 이 방법으로 제거할 수 없습니다. 완전히 로그아웃하려면 사용 중인 클라이언트의 연결 해제(Disconnect) 절차를 이용하세요.",
+    "multiAccountStep4Desc": "기본 계정으로 계정 설정에 로그인하여 되돌릴 수 없는 작업을 켠 다음, 보조 계정에 대해 telegram-accounts-remove identifier=…를 호출하세요. Telegram 계정 자체는 로그아웃되지 않으며, 이 서비스의 연결만 제거됩니다. 기본 계정은 이 방법으로 제거할 수 없습니다. 전체 연결을 종료하려면 Telegram → 설정 → 기기에서 해당 계정의 세션을 종료하세요.",
     "multiAccountSecurityNote": "추가된 계정은 개별 AI 클라이언트가 아니라 귀하의 기본 Telegram 계정에 속합니다. 계정 목록과 활성 계정은 기본 계정으로 연결된 모든 클라이언트가 공유하므로, 한 클라이언트에서 계정을 전환하면 다른 클라이언트에서도 전환됩니다."
   },
   "featureGuides": {
@@ -396,7 +396,7 @@
       "heading": "하나의 AI에서 여러 Telegram 계정 사용하기",
       "intro": "빠른 시작으로 한 번 연결한 다음, 같은 Claude AI 또는 ChatGPT 커넥터에 추가 Telegram 계정(개인, 업무, 테스트용)을 연결할 수 있습니다. 다음 도구 호출이 사용할 계정을 명령 하나로 전환 가능 — Disconnect/Connect 사이클이 필요하지 않습니다.",
       "step1Title": "첫 번째 계정 연결하기",
-      "step1Desc": "Claude AI 또는 ChatGPT의 빠른 시작을 완료합니다. QR을 스캔한 계정이 프라이머리 계정이 됩니다 — OAuth가 바인딩된 계정이며, 계정 목록에서 ⭐ 표시로 표시됩니다.",
+      "step1Desc": "Claude AI 또는 ChatGPT의 빠른 시작을 완료합니다. QR을 스캔한 계정이 기본 계정이 되며, 계정 목록에 \"primary\"로 표시됩니다. 목록의 ⭐는 활성 계정, 즉 AI가 현재 사용 중인 계정을 나타냅니다.",
       "step2Title": "AI에게 다른 계정을 추가하도록 요청하기",
       "step2Desc": "이렇게 말하세요: \"두 번째 Telegram 계정을 추가하고 라벨을 'work'로 지정해 줘.\" AI가 telegram-accounts-add를 호출하고 일회용 URL을 반환합니다. 이 URL은 10분 동안 유효하며 어떤 디바이스에서도 작동합니다 — 브라우저에서 열면 QR 코드를 볼 수 있습니다.",
       "step3Title": "새 계정으로 QR 스캔하기",
@@ -404,7 +404,7 @@
       "step4Title": "계정 간 전환하기",
       "step4Desc": "이렇게 말하세요: \"프라이머리 계정으로 전환해 줘\" 또는 \"'work' 계정으로 전환해 줘.\" AI가 telegram-accounts-switch를 호출하고 다음 도구 호출은 해당 계정을 사용합니다. \"내 Telegram 계정 목록을 보여 줘\"라고 말해서 연결된 계정을 확인할 수 있습니다.",
       "step5Title": "다 사용한 계정 분리하기",
-      "step5Desc": "이렇게 말하세요: \"'work' Telegram 계정을 제거해 줘.\" AI가 telegram-accounts-remove를 호출합니다. 이 서비스의 연결만 제거되며, Telegram 계정 자체는 로그아웃되지 않습니다. 기본 계정은 이 방법으로 제거할 수 없으므로 AI 클라이언트의 연결 해제(Disconnect) 절차를 이용하세요. 추가 계정 제거는 기본적으로 꺼져 있습니다. 먼저 (제거하려는 계정이 아닌) 기본 계정으로 QR 코드를 스캔하여 계정 설정에 로그인한 후 되돌릴 수 없는 작업을 켜세요. 이 설정은 모든 AI 클라이언트와 연결된 모든 계정에 적용됩니다.",
+      "step5Desc": "이렇게 말하세요: \"'work' Telegram 계정을 제거해 줘.\" AI가 telegram-accounts-remove를 호출합니다. 이 서비스의 연결만 제거되며, Telegram 계정 자체는 로그아웃되지 않습니다. 기본 계정은 이 방법으로 제거할 수 없습니다. 전체 연결을 종료하려면 아래의 연결 해제 관련 질문을 참고하세요. 추가 계정 제거는 기본적으로 꺼져 있습니다. 먼저 (제거하려는 계정이 아닌) 기본 계정으로 QR 코드를 스캔하여 계정 설정에 로그인한 후 되돌릴 수 없는 작업을 켜세요. 이 설정은 모든 AI 클라이언트와 연결된 모든 계정에 적용됩니다.",
       "promptsHeading": "다음 프롬프트를 시도해 보세요",
       "prompt1": "내 Telegram 계정 목록을 보여 주고 어떤 것이 활성 상태인지 알려 줘",
       "prompt2": "새 Telegram 계정을 추가하고 라벨을 'testing'으로 지정해 줘",
@@ -415,7 +415,9 @@
       "troubleshoot2Title": "프라이머리 계정을 세컨더리로 추가하려 했음",
       "troubleshoot2Desc": "계정 추가 흐름은 동일한 Telegram 아이덴티티를 프라이머리와 세컨더리 모두에 바인딩하는 것을 거부합니다 — 중복이 생기기 때문입니다. 다른 Telegram 계정으로 스캔하거나, 기존 프라이머리를 직접 사용하십시오(항상 사용 가능합니다).",
       "troubleshoot3Title": "전환했지만 다음 응답이 여전히 잘못된 계정을 사용함",
-      "troubleshoot3Desc": "\"지금 활성 상태인 Telegram 계정은 어느 것이야?\"라고 확인하십시오 — AI가 telegram-accounts-current를 호출하여 현재 상태를 표시합니다. 전환이 적용되지 않았다면 identifier가 잘못된 계정에 매칭되었을 수 있습니다. 계정 목록의 숫자 account_id를 시도해 보십시오."
+      "troubleshoot3Desc": "\"지금 활성 상태인 Telegram 계정은 어느 것이야?\"라고 확인하십시오 — AI가 telegram-accounts-current를 호출하여 현재 상태를 표시합니다. 전환이 적용되지 않았다면 identifier가 잘못된 계정에 매칭되었을 수 있습니다. 계정 목록의 숫자 account_id를 시도해 보십시오.",
+      "troubleshoot4Title": "연결을 해제하면 다른 계정은 어떻게 되나요?",
+      "troubleshoot4Desc": "연결을 해제하려면 기본 계정의 Telegram → 설정 → 기기에서 Chatroost 세션을 종료하세요. 당사 서버가 이 세션의 종료를 감지하거나 커넥터 제거 시 AI 클라이언트의 요청에 따라 접근 권한을 취소하면, 모든 AI 클라이언트의 연결이 해제되고 추가 계정은 당사 서버에서 삭제됩니다. 추가 계정의 Telegram → 설정 → 기기에 Chatroost가 아직 표시된다면 그곳에서 해당 세션을 종료하세요. 다시 연결한 후 해당 계정을 다시 추가하세요. 추가 계정의 세션을 종료하면 그 계정에만 영향을 줍니다."
     },
     "stories": {
       "metaTitle": "Claude AI와 ChatGPT로 Telegram 스토리 읽고 게시하기",
@@ -479,7 +481,7 @@
     "title": "개인정보 처리방침",
     "metaDescription": "{brand} 호스팅 Telegram MCP 커넥터에 대한 개인정보 처리방침입니다.",
     "lastUpdated": "마지막 업데이트: {date}",
-    "updatedDate": "2026년 12월 24일",
+    "updatedDate": "2026년 12월 30일",
     "overview": {
       "heading": "개요",
       "body": "{brand}(<host>{hostLabel}</host>)는 AI 어시스턴트(Claude, ChatGPT)가 MCP 프로토콜을 통해 사용자의 Telegram 계정에 접근할 수 있도록 하는 호스팅형 커넥터입니다. 저희는 사용자의 개인정보를 중요하게 생각합니다. 이 정책은 커넥터가 접근할 수 있는 항목, 저희가 저장하는 항목, 그리고 사용자의 권리를 설명합니다."
@@ -515,7 +517,7 @@
       "items": {
         "0": {
           "term": "Telegram 세션 데이터",
-          "desc": "요청과 요청 사이에도 연결이 유지되도록 암호화된 세션 토큰이 당사 서버에 저장됩니다. 이와 함께 숫자로 된 Telegram 사용자 ID와 연결 시 정해진 계정 식별자(당시의 사용자명 또는 숫자 ID)를 저장하며, 이는 사용자명이 변경되더라도 계정이 계속 귀하의 것으로 유지되도록 하기 위한 것입니다. 연결을 해제하면 삭제됩니다. 추가로 연결하는 각 계정에 대해서도 암호화된 세션 토큰, Telegram 사용자명(없는 경우 숫자로 된 사용자 ID), 귀하가 지정한 라벨을 저장합니다."
+          "desc": "요청과 요청 사이에도 연결이 유지되도록 암호화된 세션 토큰이 당사 서버에 저장됩니다. 이와 함께 숫자로 된 Telegram 사용자 ID와 연결 시 정해진 계정 식별자(당시의 사용자명 또는 숫자 ID)를 저장하며, 이는 사용자명이 변경되더라도 계정이 계속 귀하의 것으로 유지되도록 하기 위한 것입니다. 연결을 해제하면 삭제됩니다. 추가로 연결하는 각 계정에 대해서도 암호화된 세션 토큰, 숫자로 된 Telegram 사용자 ID, Telegram 사용자명(있는 경우), 귀하가 지정한 라벨을 저장합니다."
         },
         "1": {
           "term": "사용 로그",
@@ -620,7 +622,7 @@
       "items": {
         "0": {
           "term": "언제든지 연결 해제",
-          "desc": "Telegram → 설정 → 기기에서 세션을 종료하세요: 접근은 즉시 중단되며, 당사 서버는 종료된 세션을 다음에 확인할 때 저장된 세션과 해당 토큰을 삭제합니다. Claude 또는 ChatGPT에서 커넥터를 제거하면 클라이언트가 당사 서버에 알리는 경우 즉시 삭제되지만, 모든 클라이언트가 이를 알리는 것은 아닙니다."
+          "desc": "Telegram → 설정 → 기기에서 세션을 종료하세요: 접근은 즉시 중단되며, 당사 서버는 종료된 세션을 다음에 확인할 때 저장된 세션과 해당 토큰을 삭제합니다. Claude 또는 ChatGPT에서 커넥터를 제거하면 클라이언트가 당사 서버에 알리는 경우 즉시 삭제되지만, 모든 클라이언트가 이를 알리는 것은 아닙니다. 기본 계정의 세션을 종료한 후에도 추가 계정을 통한 접근은 약 10분 더, Telegram이 응답하지 않으면 그보다 오래 유지될 수 있습니다."
         },
         "1": {
           "term": "데이터 삭제",

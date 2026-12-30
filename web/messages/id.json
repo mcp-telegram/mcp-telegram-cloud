@@ -97,7 +97,7 @@
     "protocolQ": "Bagaimana cara terhubung tanpa Bot API?",
     "protocolA": "Menggunakan MTProto — protokol yang sama yang digunakan aplikasi resmi Telegram. Anda autentikasi via kode QR, sama seperti menautkan perangkat baru. Dari perspektif Telegram, ini adalah klien lain yang sedang login.",
     "disconnectQ": "Apa yang terjadi saat saya memutuskan koneksi?",
-    "disconnectA": "Koneksi Anda tetap aktif hingga Anda mengakhirinya, meskipun Anda lama tidak menggunakannya. Menutup aplikasi AI tidak mengakhirinya: permintaan berikutnya melanjutkan sesi yang sama tanpa pemindaian QR baru. Untuk memutuskan koneksi, akhiri sesi di Telegram → Pengaturan → Perangkat. Akses langsung berhenti, dan server kami menghapus kunci sesi serta token yang tersimpan saat berikutnya server mendeteksi sesi yang telah diakhiri. Menghapus konektor di Claude atau ChatGPT langsung menghapusnya jika klien memberi tahu server kami, tetapi tidak semua klien melakukannya, jadi Telegram → Pengaturan → Perangkat adalah cara yang andal.",
+    "disconnectA": "Koneksi Anda tetap aktif hingga Anda mengakhirinya, meskipun Anda lama tidak menggunakannya. Menutup aplikasi AI tidak mengakhirinya: permintaan berikutnya melanjutkan sesi yang sama tanpa pemindaian QR baru. Untuk memutuskan koneksi, akhiri sesi di Telegram → Pengaturan → Perangkat. Akses langsung berhenti, dan server kami menghapus kunci sesi serta token yang tersimpan saat berikutnya server mendeteksi sesi yang telah diakhiri. Menghapus konektor di Claude atau ChatGPT langsung menghapusnya jika klien memberi tahu server kami, tetapi tidak semua klien melakukannya, jadi Telegram → Pengaturan → Perangkat adalah cara yang andal. Setelah server kami mendeteksi bahwa sesi akun utama Anda telah berakhir, semua klien AI dan akun tambahan Anda juga terputus. Setelah sesi diakhiri, akses melalui akun tambahan dapat bertahan sekitar sepuluh menit lagi, atau lebih lama jika Telegram tidak merespons.",
     "chatgptQ": "Apakah bekerja dengan ChatGPT?",
     "chatgptA": "Ya. Buka <plugin>Chatroost</plugin> di ChatGPT, pilih “Hubungkan”, lalu pindai kode QR dengan Telegram. Anda tidak perlu memasukkan URL server.",
     "openSourceQ": "Apakah kode sumbernya terbuka?",
@@ -241,7 +241,7 @@
     "claudeTroubleshootDisconnectedTitle": "Konektor menampilkan \"disconnected\"",
     "claudeTroubleshootDisconnectedDesc": "Buka konektor di Customize → Connectors dan hubungkan lagi; Anda akan mendapatkan kode QR baru. Sesi juga dapat diakhiri melalui Telegram → Pengaturan → Perangkat.",
     "claudeTroubleshootChatsTitle": "Daftar obrolan kosong",
-    "claudeTroubleshootChatsDesc": "Jika Claude mengatakan Anda tidak memiliki obrolan, sesi Telegram Anda kemungkinan perlu diaktifkan ulang. Putuskan koneksi, lalu hubungkan lagi di Customize → Connectors.",
+    "claudeTroubleshootChatsDesc": "Tanyakan kepada Claude akun Telegram mana yang aktif, lalu beralih ke akun lain jika perlu. Jika Claude meminta Anda masuk, buka Customize → Connectors dan hubungkan Chatroost lagi.",
     "chatgptMetaTitle": "Quickstart ChatGPT — Hubungkan Telegram",
     "chatgptHeading": "Hubungkan Telegram ke ChatGPT",
     "chatgptIntro": "Hubungkan Telegram ke ChatGPT lewat Chatroost dan periksa koneksi tanpa membuka obrolan.",
@@ -348,7 +348,7 @@
     "pkceHeading": "PKCE wajib",
     "pkceDesc": "code_challenge_method=S256 wajib pada setiap authorize request. Method plain ditolak. Jika Anda melewatkan code_challenge sama sekali, pertukaran /token akan gagal saat validasi code_verifier.",
     "tokenLifetimeHeading": "Masa berlaku token",
-    "tokenLifetimeDesc": "TTL access_token sengaja dibuat panjang (10 tahun) karena beberapa klien MCP tidak menyimpan refresh_token secara andal. refresh_token tetap diterbitkan dan dirotasi pada setiap refresh (RFC 6819 §5.2.2.3). Klien dapat mengirim POST ke /oauth/revoke (RFC 7009) untuk mengakhiri sesi. Pengguna dapat mengakhirinya kapan saja di Telegram → Pengaturan → Perangkat; server kemudian menghapus sesi dan membatalkan semua token milik pengguna tersebut.",
+    "tokenLifetimeDesc": "TTL access_token sengaja dibuat panjang (10 tahun) karena beberapa klien MCP tidak menyimpan refresh_token secara andal. refresh_token tetap diterbitkan dan dirotasi pada setiap refresh (RFC 6819 §5.2.2.3). Klien dapat mengirim POST ke /oauth/revoke (RFC 7009) untuk mengakhiri sesi. Ini memutuskan koneksi pengguna di semua klien, bukan hanya di klien yang mengirim permintaan, dan memutuskan tautan akun tambahan dari Chatroost. Pengguna dapat mengakhirinya kapan saja di Telegram → Pengaturan → Perangkat; server kemudian menghapus sesi dan membatalkan semua token milik pengguna tersebut.",
     "troubleshootHeading": "Error umum",
     "troubleshootInvalidRedirectTitle": "HTTP 400 \"Invalid redirect_uri\" di /oauth/authorize",
     "troubleshootInvalidRedirectDesc": "Parameter query redirect_uri tidak cocok dengan URI mana pun yang terdaftar untuk client_id ini. Untuk klien loopback: pastikan scheme + host + path + query cocok persis (hanya port yang fleksibel). Untuk klien HTTPS: kesetaraan byte penuh diperlukan — perhatikan trailing slash dan perbedaan URL-encoding.",
@@ -357,7 +357,7 @@
     "troubleshootUnknownClientTitle": "HTTP 400 \"Unknown client\"",
     "troubleshootUnknownClientDesc": "client_id tidak ada di database kami. Anda melewatkan langkah /oauth/register, atau respons pendaftaran hilang sebelum Anda menyimpan client_id. Daftarkan klien lagi.",
     "troubleshootNeedsAuthTitle": "Klien terus-menerus menampilkan \"Needs Auth\"",
-    "troubleshootNeedsAuthDesc": "Jika klien Anda menyimpan access_token tetapi tidak refresh_token, Anda akan melihat ini ketika access_token kedaluwarsa. Access token kami memiliki TTL 10 tahun khusus untuk meredam hal ini, tetapi jika klien Anda meng-expire token di sisi klien setelah jendela yang lebih pendek, Anda perlu menyimpan refresh_token atau memanggil /oauth/revoke + re-auth on demand.",
+    "troubleshootNeedsAuthDesc": "Jika klien Anda menyimpan access_token tetapi tidak refresh_token, Anda akan melihat ini ketika access_token kedaluwarsa. Access token kami memiliki TTL 10 tahun khusus untuk meredam hal ini, tetapi jika klien Anda meng-expire token di sisi klien setelah jendela yang lebih pendek, Anda perlu menyimpan refresh_token atau menjalankan alur otorisasi lagi. Jangan memanggil /oauth/revoke untuk ini: itu memutuskan koneksi pengguna di semua klien.",
     "testedClientsHeading": "Klien yang diuji",
     "testedClientsLead": "Dikonfirmasi dapat beroperasi dengan server kami. Jika Anda membangun sesuatu yang baru dan berhasil, kirimkan PR untuk menambahkannya di sini.",
     "testedClientClaude": "Claude.ai web — melalui konektor MCP bawaan",
@@ -374,7 +374,7 @@
     "multiAccountStep3Title": "Beralih akun aktif",
     "multiAccountStep3Desc": "Panggil telegram-accounts-switch dengan identifier=label, @username, account_id, atau 'primary'. Pemanggilan tool telegram-* berikutnya akan langsung menggunakan akun tersebut. Tanpa reconnect.",
     "multiAccountStep4Title": "Lepaskan akun sekunder",
-    "multiAccountStep4Desc": "Masuk ke pengaturan akun dengan akun utama Anda, aktifkan tindakan yang tidak dapat dibatalkan, lalu panggil telegram-accounts-remove identifier=… pada akun sekunder. Akun Telegram itu sendiri TIDAK dikeluarkan — hanya tautannya di sini yang dihapus. Akun utama tidak dapat dihapus dengan cara ini; gunakan alur Disconnect di klien Anda untuk keluar sepenuhnya.",
+    "multiAccountStep4Desc": "Masuk ke pengaturan akun dengan akun utama Anda, aktifkan tindakan yang tidak dapat dibatalkan, lalu panggil telegram-accounts-remove identifier=… pada akun sekunder. Akun Telegram itu sendiri TIDAK dikeluarkan — hanya tautannya di sini yang dihapus. Akun utama tidak dapat dihapus dengan cara ini; untuk mengakhiri seluruh koneksi, akhiri sesinya di Telegram → Pengaturan → Perangkat.",
     "multiAccountSecurityNote": "Akun yang ditautkan adalah milik akun Telegram utama Anda, bukan milik satu klien AI tertentu: daftar akun dan akun aktif digunakan bersama oleh semua klien yang terhubung dengan akun utama tersebut, sehingga beralih akun di satu klien juga mengalihkannya di klien lain."
   },
   "featureGuides": {
@@ -396,7 +396,7 @@
       "heading": "Beberapa akun Telegram dalam satu AI",
       "intro": "Hubungkan sekali melalui Quickstart, lalu pasang akun Telegram tambahan (pribadi, kerja, pengujian) ke konektor Claude AI atau ChatGPT yang sama. Ubah akun yang digunakan pemanggilan tool berikutnya hanya dengan satu perintah — tanpa siklus Disconnect/Connect.",
       "step1Title": "Hubungkan akun pertama Anda",
-      "step1Desc": "Selesaikan Quickstart untuk Claude AI atau ChatGPT. Akun yang Anda gunakan untuk memindai QR menjadi akun primary Anda — itulah akun yang terikat dengan OAuth, ditandai ⭐ pada daftar akun.",
+      "step1Desc": "Selesaikan Quickstart untuk Claude AI atau ChatGPT. Akun yang Anda gunakan untuk memindai QR menjadi akun utama Anda: di daftar akun, akun ini bertuliskan \"primary\". Tanda ⭐ di sana menunjukkan akun aktif, yaitu akun yang sedang digunakan AI.",
       "step2Title": "Minta AI menambahkan akun lain",
       "step2Desc": "Katakan: \"Tambahkan akun Telegram kedua, beri label 'work'.\" AI akan memanggil telegram-accounts-add dan membalas dengan URL sekali pakai. URL berlaku selama 10 menit dan dapat dibuka di perangkat mana pun — buka di browser untuk melihat kode QR.",
       "step3Title": "Pindai QR dengan akun baru",
@@ -404,7 +404,7 @@
       "step4Title": "Beralih antar akun",
       "step4Desc": "Katakan: \"Beralih ke akun primary saya\" atau \"Beralih ke akun 'work'.\" AI memanggil telegram-accounts-switch dan pemanggilan tool berikutnya akan menggunakan akun tersebut. Gunakan \"daftar akun Telegram saya\" untuk melihat apa saja yang terpasang.",
       "step5Title": "Lepaskan akun saat selesai",
-      "step5Desc": "Katakan: \"Hapus akun Telegram 'work'.\" AI memanggil telegram-accounts-remove. Hanya tautannya di sini yang dihapus — akun Telegram itu sendiri TIDAK dikeluarkan. Akun utama Anda tidak dapat dihapus dengan cara ini; gunakan alur Disconnect di klien AI Anda. Penghapusan akun tambahan dinonaktifkan secara default: pertama-tama masuk ke pengaturan akun dengan memindai kode QR menggunakan akun utama Anda (bukan akun yang akan dihapus), lalu aktifkan tindakan yang tidak dapat dibatalkan. Pengaturan ini berlaku untuk semua klien AI dan akun tertaut Anda.",
+      "step5Desc": "Katakan: \"Hapus akun Telegram 'work'.\" AI memanggil telegram-accounts-remove. Hanya tautannya di sini yang dihapus — akun Telegram itu sendiri TIDAK dikeluarkan. Akun utama Anda tidak dapat dihapus dengan cara ini; untuk mengakhiri seluruh koneksi, lihat pertanyaan tentang memutuskan koneksi di bawah. Penghapusan akun tambahan dinonaktifkan secara default: pertama-tama masuk ke pengaturan akun dengan memindai kode QR menggunakan akun utama Anda (bukan akun yang akan dihapus), lalu aktifkan tindakan yang tidak dapat dibatalkan. Pengaturan ini berlaku untuk semua klien AI dan akun tertaut Anda.",
       "promptsHeading": "Coba prompt berikut",
       "prompt1": "Daftar akun Telegram saya dan beri tahu yang mana yang sedang aktif",
       "prompt2": "Tambahkan akun Telegram baru, beri label 'testing'",
@@ -415,7 +415,9 @@
       "troubleshoot2Title": "Mencoba menambahkan akun primary saya sebagai sekunder",
       "troubleshoot2Desc": "Alur penambahan akun menolak mengikat identitas Telegram yang sama sebagai primary sekaligus sekunder — itu akan membuat duplikat. Pindai dengan akun Telegram yang berbeda, atau gunakan primary yang sudah ada secara langsung (selalu tersedia).",
       "troubleshoot3Title": "Sudah beralih tetapi balasan berikutnya masih menggunakan akun yang salah",
-      "troubleshoot3Desc": "Pastikan dengan \"akun Telegram mana yang aktif sekarang?\" — AI memanggil telegram-accounts-current dan menampilkan kondisi terkini. Jika peralihan tidak berlaku, identifier mungkin cocok dengan akun yang salah; coba account_id numerik dari daftar akun."
+      "troubleshoot3Desc": "Pastikan dengan \"akun Telegram mana yang aktif sekarang?\" — AI memanggil telegram-accounts-current dan menampilkan kondisi terkini. Jika peralihan tidak berlaku, identifier mungkin cocok dengan akun yang salah; coba account_id numerik dari daftar akun.",
+      "troubleshoot4Title": "Apa yang terjadi pada akun saya yang lain saat koneksi diputuskan?",
+      "troubleshoot4Desc": "Untuk memutuskan koneksi, akhiri sesi Chatroost akun utama Anda di Telegram → Pengaturan → Perangkat. Saat server kami mendeteksi bahwa sesi tersebut telah berakhir atau mencabut akses atas permintaan klien AI Anda saat Anda menghapus konektor, semua klien AI Anda terputus dan akun tambahan dihapus dari server kami. Jika Chatroost masih tercantum di Telegram → Pengaturan → Perangkat pada akun tambahan, akhiri sesi itu di sana. Setelah terhubung kembali, tambahkan lagi akun-akun tersebut. Mengakhiri sesi akun tambahan hanya memengaruhi akun tersebut."
     },
     "stories": {
       "metaTitle": "Baca dan posting Telegram Stories dengan Claude AI & ChatGPT",
@@ -479,7 +481,7 @@
     "title": "Kebijakan Privasi",
     "metaDescription": "Kebijakan privasi untuk konektor MCP Telegram yang dihosting {brand}.",
     "lastUpdated": "Terakhir diperbarui: {date}",
-    "updatedDate": "24 Desember 2026",
+    "updatedDate": "30 Desember 2026",
     "overview": {
       "heading": "Ikhtisar",
       "body": "{brand} (<host>{hostLabel}</host>) adalah konektor terhosting yang memungkinkan asisten AI (Claude, ChatGPT) mengakses akun Telegram Anda melalui protokol MCP. Privasi Anda penting bagi kami. Kebijakan ini menjelaskan apa yang dapat dijangkau konektor, apa yang kami simpan, dan hak-hak Anda."
@@ -515,7 +517,7 @@
       "items": {
         "0": {
           "term": "Data sesi Telegram",
-          "desc": "Token sesi terenkripsi disimpan di server kami agar Anda tetap terhubung di antara permintaan. Bersama token tersebut, kami menyimpan ID pengguna Telegram numerik Anda dan pengidentifikasi akun yang dipilih saat Anda terhubung (nama pengguna Anda pada saat itu, atau ID numerik), sehingga akun tersebut tetap menjadi milik Anda jika nama pengguna berubah. Token ini dihapus saat Anda memutuskan koneksi. Untuk setiap akun tambahan yang Anda hubungkan, kami juga menyimpan token sesi terenkripsinya, nama pengguna Telegram-nya (atau ID pengguna numerik jika tidak memiliki nama pengguna), dan label yang Anda berikan."
+          "desc": "Token sesi terenkripsi disimpan di server kami agar Anda tetap terhubung di antara permintaan. Bersama token tersebut, kami menyimpan ID pengguna Telegram numerik Anda dan pengidentifikasi akun yang dipilih saat Anda terhubung (nama pengguna Anda pada saat itu, atau ID numerik), sehingga akun tersebut tetap menjadi milik Anda jika nama pengguna berubah. Token ini dihapus saat Anda memutuskan koneksi. Untuk setiap akun tambahan yang Anda hubungkan, kami juga menyimpan token sesi terenkripsinya, ID pengguna Telegram numeriknya, nama pengguna Telegram-nya jika ada, dan label yang Anda berikan."
         },
         "1": {
           "term": "Log penggunaan",
@@ -620,7 +622,7 @@
       "items": {
         "0": {
           "term": "Putuskan koneksi kapan saja",
-          "desc": "Akhiri sesi di Telegram → Pengaturan → Perangkat: akses langsung berhenti, dan server kami menghapus sesi yang tersimpan beserta tokennya saat berikutnya server mendeteksi sesi yang telah diakhiri. Menghapus konektor di Claude atau ChatGPT langsung menghapusnya jika klien memberi tahu server kami, yang tidak dilakukan oleh semua klien."
+          "desc": "Akhiri sesi di Telegram → Pengaturan → Perangkat: akses langsung berhenti, dan server kami menghapus sesi yang tersimpan beserta tokennya saat berikutnya server mendeteksi sesi yang telah diakhiri. Menghapus konektor di Claude atau ChatGPT langsung menghapusnya jika klien memberi tahu server kami, yang tidak dilakukan oleh semua klien. Setelah sesi akun utama Anda diakhiri, akses melalui akun tambahan dapat bertahan sekitar sepuluh menit lagi, atau lebih lama jika Telegram tidak merespons."
         },
         "1": {
           "term": "Penghapusan data",

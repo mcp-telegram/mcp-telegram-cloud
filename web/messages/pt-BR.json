@@ -97,7 +97,7 @@
     "protocolQ": "Como ele se conecta sem a Bot API?",
     "protocolA": "Ele usa MTProto — o mesmo protocolo usado pelos apps oficiais do Telegram. Você se autentica via código QR, igual ao vincular um novo dispositivo. Do ponto de vista do Telegram, é apenas mais um cliente conectado.",
     "disconnectQ": "O que acontece quando eu desconecto?",
-    "disconnectA": "Sua conexão permanece ativa até que você a encerre, mesmo que não a use por muito tempo. Fechar o aplicativo de IA não a encerra: a próxima solicitação retoma a mesma sessão sem um novo escaneamento do QR. Para se desconectar, encerre a sessão em Telegram → Configurações → Dispositivos. O acesso é interrompido imediatamente, e nosso servidor exclui a chave de sessão e os tokens armazenados na próxima vez que detectar a sessão encerrada. Remover o conector no Claude ou no ChatGPT os exclui na hora se o cliente notificar nosso servidor, mas nem todo cliente faz isso, então Telegram → Configurações → Dispositivos é o caminho confiável.",
+    "disconnectA": "Sua conexão permanece ativa até que você a encerre, mesmo que não a use por muito tempo. Fechar o aplicativo de IA não a encerra: a próxima solicitação retoma a mesma sessão sem um novo escaneamento do QR. Para se desconectar, encerre a sessão em Telegram → Configurações → Dispositivos. O acesso é interrompido imediatamente, e nosso servidor exclui a chave de sessão e os tokens armazenados na próxima vez que detectar a sessão encerrada. Remover o conector no Claude ou no ChatGPT os exclui na hora se o cliente notificar nosso servidor, mas nem todo cliente faz isso, então Telegram → Configurações → Dispositivos é o caminho confiável. Quando nosso servidor detecta que a sessão da sua conta principal foi encerrada, todos os seus clientes de IA e as contas adicionais também são desconectados. Depois que a sessão é encerrada, o acesso por uma conta adicional pode durar cerca de dez minutos a mais, ou mais tempo se o Telegram não responder.",
     "chatgptQ": "Funciona com o ChatGPT?",
     "chatgptA": "Sim. Abra o <plugin>Chatroost</plugin> no ChatGPT, clique em “Conectar” e escaneie o código QR pelo Telegram. Não é preciso digitar a URL do servidor.",
     "openSourceQ": "O código-fonte é aberto?",
@@ -241,7 +241,7 @@
     "claudeTroubleshootDisconnectedTitle": "Conector diz \"disconnected\"",
     "claudeTroubleshootDisconnectedDesc": "Abra o conector em Customize → Connectors e conecte-o novamente; você receberá um novo código QR. As sessões também podem ser encerradas em Telegram → Configurações → Dispositivos.",
     "claudeTroubleshootChatsTitle": "Lista de conversas vazia",
-    "claudeTroubleshootChatsDesc": "Se o Claude disser que você não tem conversas, provavelmente sua sessão do Telegram precisa ser reativada. Desconecte e conecte novamente em Customize → Connectors.",
+    "claudeTroubleshootChatsDesc": "Pergunte ao Claude qual conta do Telegram está ativa e troque para outra, se necessário. Se o Claude pedir para você entrar, abra Customize → Connectors e conecte o Chatroost novamente.",
     "chatgptMetaTitle": "Início rápido ChatGPT — Conectar Telegram",
     "chatgptHeading": "Conectar Telegram ao ChatGPT",
     "chatgptIntro": "Conecte o Telegram ao ChatGPT com o Chatroost e verifique a conexão sem abrir conversas.",
@@ -348,7 +348,7 @@
     "pkceHeading": "PKCE é obrigatório",
     "pkceDesc": "code_challenge_method=S256 é obrigatório em toda requisição de authorize. O method plain é rejeitado. Se você pular code_challenge por completo, a troca em /token vai falhar na validação do code_verifier.",
     "tokenLifetimeHeading": "Tempo de vida do token",
-    "tokenLifetimeDesc": "O TTL do access_token é intencionalmente longo (10 anos) porque alguns clientes MCP não persistem o refresh_token de forma confiável. Ainda assim, um refresh_token é emitido e rotacionado a cada renovação (RFC 6819 §5.2.2.3). O cliente pode fazer POST em /oauth/revoke (RFC 7009) para encerrar a sessão. O usuário pode encerrá-la a qualquer momento em Telegram → Configurações → Dispositivos; o servidor então exclui a sessão e invalida todos os tokens do usuário.",
+    "tokenLifetimeDesc": "O TTL do access_token é intencionalmente longo (10 anos) porque alguns clientes MCP não persistem o refresh_token de forma confiável. Ainda assim, um refresh_token é emitido e rotacionado a cada renovação (RFC 6819 §5.2.2.3). O cliente pode fazer POST em /oauth/revoke (RFC 7009) para encerrar a sessão. Isso desconecta o usuário em todos os clientes, não só no que enviou a solicitação, e desvincula as contas adicionais do Chatroost. O usuário pode encerrá-la a qualquer momento em Telegram → Configurações → Dispositivos; o servidor então exclui a sessão e invalida todos os tokens do usuário.",
     "troubleshootHeading": "Erros comuns",
     "troubleshootInvalidRedirectTitle": "HTTP 400 \"Invalid redirect_uri\" em /oauth/authorize",
     "troubleshootInvalidRedirectDesc": "O parâmetro redirect_uri não bate com nenhum URI registrado para esse client_id. Para clientes loopback: confira que scheme + host + path + query batem exatamente (só a porta é flexível). Para clientes HTTPS: igualdade byte-a-byte total é obrigatória — cuidado com barras finais e diferenças de URL-encoding.",
@@ -357,7 +357,7 @@
     "troubleshootUnknownClientTitle": "HTTP 400 \"Unknown client\"",
     "troubleshootUnknownClientDesc": "O client_id não existe em nosso banco de dados. Ou você pulou a etapa /oauth/register, ou a resposta do registro foi perdida antes de você salvar o client_id. Registre o cliente novamente.",
     "troubleshootNeedsAuthTitle": "Cliente fica mostrando \"Needs Auth\" toda hora",
-    "troubleshootNeedsAuthDesc": "Se seu cliente persiste o access_token mas não o refresh_token, você vai ver isso quando o access_token expirar. Nossos access tokens têm TTL de 10 anos justamente para mitigar isso, mas se seu cliente expira tokens do lado dele numa janela menor, você precisa ou persistir o refresh_token ou chamar /oauth/revoke + reautenticar sob demanda.",
+    "troubleshootNeedsAuthDesc": "Se seu cliente persiste o access_token mas não o refresh_token, você vai ver isso quando o access_token expirar. Nossos access tokens têm TTL de 10 anos justamente para mitigar isso, mas se seu cliente expira tokens do lado dele numa janela menor, você precisa ou persistir o refresh_token ou refazer o fluxo de autorização. Não chame /oauth/revoke para isso: ele desconecta o usuário em todos os clientes.",
     "testedClientsHeading": "Clientes testados",
     "testedClientsLead": "Confirmado que interoperam com nosso servidor. Se você construir algo novo e funcionar, manda um PR para a gente adicionar aqui.",
     "testedClientClaude": "Claude.ai web — via conector MCP nativo",
@@ -374,7 +374,7 @@
     "multiAccountStep3Title": "Alternar a conta ativa",
     "multiAccountStep3Desc": "Chame telegram-accounts-switch com identifier=label, @username, account_id ou 'primary'. A próxima chamada telegram-* já usa essa conta imediatamente. Sem reconectar.",
     "multiAccountStep4Title": "Desvincular uma conta secundária",
-    "multiAccountStep4Desc": "Entre nas configurações da conta com sua conta principal, ative as ações irreversíveis e, em seguida, chame telegram-accounts-remove identifier=… em uma conta secundária. A sessão da conta do Telegram em si NÃO é encerrada; apenas o vínculo aqui é removido. A conta principal não pode ser removida dessa forma; use o fluxo Disconnect do seu cliente para sair completamente.",
+    "multiAccountStep4Desc": "Entre nas configurações da conta com sua conta principal, ative as ações irreversíveis e, em seguida, chame telegram-accounts-remove identifier=… em uma conta secundária. A sessão da conta do Telegram em si NÃO é encerrada; apenas o vínculo aqui é removido. A conta principal não pode ser removida dessa forma; para encerrar toda a conexão, encerre a sessão dela em Telegram → Configurações → Dispositivos.",
     "multiAccountSecurityNote": "As contas vinculadas pertencem à sua conta principal do Telegram, não a um único cliente de IA: a lista e a conta ativa são compartilhadas por todos os clientes conectados com ela, portanto, alternar em um cliente também alterna nos demais."
   },
   "featureGuides": {
@@ -396,7 +396,7 @@
       "heading": "Várias contas Telegram em uma IA",
       "intro": "Conecte uma vez pelo Início rápido e depois acople contas Telegram adicionais (pessoal, trabalho, testes) ao mesmo conector do Claude AI ou ChatGPT. Escolha com um comando qual conta a próxima chamada de ferramenta vai usar — sem ciclo de Disconnect/Connect.",
       "step1Title": "Conecte sua primeira conta",
-      "step1Desc": "Conclua o Início rápido para Claude AI ou ChatGPT. A conta com a qual você escaneia o QR vira sua conta primary — é a que está vinculada ao OAuth, marcada com ⭐ na lista de contas.",
+      "step1Desc": "Conclua o Início rápido para Claude AI ou ChatGPT. A conta com a qual você escaneia o QR vira sua conta principal: na lista de contas, ela aparece como “primary”. A estrela ⭐ indica a conta ativa, a que a IA está usando no momento.",
       "step2Title": "Peça à IA para adicionar outra conta",
       "step2Desc": "Diga: \"Adicione uma segunda conta Telegram, rotule como 'work'.\" A IA vai chamar telegram-accounts-add e responder com uma URL de uso único. A URL vale por 10 minutos e funciona em qualquer dispositivo — abra-a em um navegador para ver o QR code.",
       "step3Title": "Escaneie o QR com a nova conta",
@@ -404,7 +404,7 @@
       "step4Title": "Alterne entre contas",
       "step4Desc": "Diga: \"Mude para minha conta primary\" ou \"Mude para a conta 'work'.\" A IA chama telegram-accounts-switch e a próxima chamada de ferramenta usa essa conta. Use \"liste minhas contas Telegram\" para ver quais estão vinculadas.",
       "step5Title": "Desvincule uma conta quando terminar",
-      "step5Desc": "Diga: \"Remova a conta do Telegram 'work'.\" A IA chama telegram-accounts-remove. Somente o vínculo aqui é removido; a sessão da conta do Telegram em si NÃO é encerrada. Sua conta principal não pode ser removida dessa forma; use o fluxo Disconnect no seu cliente de IA. A remoção de uma conta adicional vem desativada por padrão: primeiro, entre nas configurações da conta escaneando o QR code com sua conta principal (não com a que você está removendo) e ative as ações irreversíveis. A configuração se aplica a todos os seus clientes de IA e contas vinculadas.",
+      "step5Desc": "Diga: \"Remova a conta do Telegram 'work'.\" A IA chama telegram-accounts-remove. Somente o vínculo aqui é removido; a sessão da conta do Telegram em si NÃO é encerrada. Sua conta principal não pode ser removida dessa forma; para encerrar toda a conexão, veja abaixo a pergunta sobre desconexão. A remoção de uma conta adicional vem desativada por padrão: primeiro, entre nas configurações da conta escaneando o QR code com sua conta principal (não com a que você está removendo) e ative as ações irreversíveis. A configuração se aplica a todos os seus clientes de IA e contas vinculadas.",
       "promptsHeading": "Experimente estes prompts",
       "prompt1": "Liste minhas contas Telegram e diga qual está ativa",
       "prompt2": "Adicione uma nova conta Telegram, rotule como 'testing'",
@@ -415,7 +415,9 @@
       "troubleshoot2Title": "Tentei adicionar minha conta primary como secundária",
       "troubleshoot2Desc": "O fluxo de adicionar conta se recusa a vincular a mesma identidade Telegram como primary e secundária — isso criaria uma duplicata. Escaneie com uma conta Telegram diferente ou use a primary existente diretamente (ela está sempre disponível).",
       "troubleshoot3Title": "Troquei mas a próxima resposta ainda usa a conta errada",
-      "troubleshoot3Desc": "Confirme com \"qual conta Telegram está ativa agora?\" — a IA chama telegram-accounts-current e mostra o estado atual. Se a troca não pegou, o identifier pode ter correspondido à conta errada; tente o account_id numérico da lista de contas."
+      "troubleshoot3Desc": "Confirme com \"qual conta Telegram está ativa agora?\" — a IA chama telegram-accounts-current e mostra o estado atual. Se a troca não pegou, o identifier pode ter correspondido à conta errada; tente o account_id numérico da lista de contas.",
+      "troubleshoot4Title": "O que acontece com minhas outras contas quando eu me desconecto?",
+      "troubleshoot4Desc": "Para se desconectar, encerre a sessão do Chatroost na sua conta principal em Telegram → Configurações → Dispositivos. Quando nosso servidor detecta que essa sessão foi encerrada ou revoga o acesso a pedido do seu cliente de IA ao remover o conector, todos os seus clientes de IA são desconectados e as contas adicionais são excluídas do nosso servidor. Se o Chatroost ainda aparecer em Telegram → Configurações → Dispositivos de uma conta adicional, encerre essa sessão por lá. Depois de se conectar de novo, adicione essas contas novamente. Encerrar a sessão de uma conta adicional afeta somente essa conta."
     },
     "stories": {
       "metaTitle": "Leia e poste Stories do Telegram com Claude AI e ChatGPT",
@@ -479,7 +481,7 @@
     "title": "Política de Privacidade",
     "metaDescription": "Política de privacidade do conector MCP do Telegram hospedado pela {brand}.",
     "lastUpdated": "Última atualização: {date}",
-    "updatedDate": "24 de dezembro de 2026",
+    "updatedDate": "30 de dezembro de 2026",
     "overview": {
       "heading": "Visão geral",
       "body": "{brand} (<host>{hostLabel}</host>) é um conector hospedado que permite que assistentes de IA (Claude, ChatGPT) acessem sua conta do Telegram por meio do protocolo MCP. Sua privacidade é importante para nós. Esta política explica o que o conector pode alcançar, o que armazenamos e quais são os seus direitos."
@@ -515,7 +517,7 @@
       "items": {
         "0": {
           "term": "Dados de sessão do Telegram",
-          "desc": "Um token de sessão criptografado é armazenado em nosso servidor para que você permaneça conectado entre as solicitações. Junto com ele, armazenamos seu ID de usuário numérico do Telegram e o identificador da conta escolhido quando você se conectou (seu nome de usuário naquele momento ou o ID numérico), para que a conta continue sendo sua caso o nome de usuário mude. Ele é excluído quando você se desconecta. Para cada conta adicional que você conecta, também armazenamos o token de sessão criptografado dela, o nome de usuário do Telegram dela (ou o ID de usuário numérico, se ela não tiver um) e o rótulo que você der a ela."
+          "desc": "Um token de sessão criptografado é armazenado em nosso servidor para que você permaneça conectado entre as solicitações. Junto com ele, armazenamos seu ID de usuário numérico do Telegram e o identificador da conta escolhido quando você se conectou (seu nome de usuário naquele momento ou o ID numérico), para que a conta continue sendo sua caso o nome de usuário mude. Ele é excluído quando você se desconecta. Para cada conta adicional que você conecta, também armazenamos o token de sessão criptografado dela, o ID de usuário numérico do Telegram dela, o nome de usuário do Telegram, se ela tiver um, e o rótulo que você der a ela."
         },
         "1": {
           "term": "Registros de uso",
@@ -620,7 +622,7 @@
       "items": {
         "0": {
           "term": "Desconectar a qualquer momento",
-          "desc": "Encerre a sessão em Telegram → Configurações → Dispositivos: o acesso é interrompido imediatamente, e nosso servidor exclui a sessão armazenada e seus tokens na próxima vez que detectar a sessão encerrada. Remover o conector no Claude ou no ChatGPT os exclui na hora se o cliente notificar nosso servidor, o que nem todo cliente faz."
+          "desc": "Encerre a sessão em Telegram → Configurações → Dispositivos: o acesso é interrompido imediatamente, e nosso servidor exclui a sessão armazenada e seus tokens na próxima vez que detectar a sessão encerrada. Remover o conector no Claude ou no ChatGPT os exclui na hora se o cliente notificar nosso servidor, o que nem todo cliente faz. Depois que a sessão da sua conta principal é encerrada, o acesso por uma conta adicional pode durar cerca de dez minutos a mais, ou mais tempo se o Telegram não responder."
         },
         "1": {
           "term": "Exclusão de dados",
