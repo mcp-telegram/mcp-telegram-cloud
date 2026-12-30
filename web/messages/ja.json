@@ -454,7 +454,7 @@
       "step2Title": "ファイル 1 つやボイスメモを送信する",
       "step2Desc": "「この PDF を @friend に送って」と uploadId または URL を添えて言います。AI が telegram-send-file を呼び出します。ボイスメッセージ（OGG/Opus 推奨、M4A/MP3 も可）には telegram-send-voice を、丸型のビデオメッセージには telegram-send-video-note を使用します。",
       "step3Title": "2～10個のファイルをアルバムとして送信",
-      "step3Desc": "「この5枚の写真を家族のチャットにキャプション付きのアルバムとして送って」と依頼します。AIはtelegram-send-albumを呼び出します。各項目にはそれぞれuploadIdまたはURLと任意のキャプションを指定でき、圧縮された写真ではなくファイルとして届きます。Telegramでは、最初の項目のキャプションがアルバムのキャプションとして表示されます。",
+      "step3Desc": "「この5枚の写真を家族のチャットにキャプション付きのアルバムとして送って」と依頼します。AIはtelegram-send-albumを呼び出します。各項目にはそれぞれuploadIdまたはURLと任意のキャプションを指定できます。Telegramでは、最初の項目のキャプションがアルバムのキャプションとして表示されます。既定では、各項目はファイルとして届きます。通常の写真として送るよう依頼すると、JPEG、PNG、WebPの画像はチャットにそのまま表示されますが、Telegramによって圧縮されます。",
       "step4Title": "新しいプロフィール写真を設定する",
       "step4Desc": "「これを Telegram のプロフィール写真にして」と uploadId または URL を添えて言います。AI が telegram-set-profile-photo を呼び出します。画像と短い MP4 のどちらも使えます。アカウントが非公開の場合に表示される写真を設定したいときは fallback:true を使用します。",
       "promptsHeading": "このようなプロンプトを試してみてください",

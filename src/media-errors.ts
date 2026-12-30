@@ -1,4 +1,5 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { ChatLookupError } from "@overpod/mcp-telegram/service";
 import { isTelegramAuthError } from "./auth-errors.js";
 import type { CallerLogFields } from "./caller-log-fields.js";
 import { logger } from "./logger.js";
@@ -40,6 +41,7 @@ export type MediaCode =
   | "SERVER_MISCONFIGURED"
   | "INVALID_INPUT"
   | "SEND_UNCONFIRMED"
+  | "NOT_A_PHOTO"
   | "TELEGRAM_ERROR";
 
 export class MediaError extends Error {
@@ -75,6 +77,8 @@ const CORE_CODES = new Set<string>([
   "UPLOAD_FAILED",
   "INVALID_RANGE",
   "MEDIA_CHANGED",
+  "NOT_A_PHOTO",
+  "SEND_UNCONFIRMED",
 ]);
 
 const FLOOD = /^Rate limit: Telegram requires (\d+)/;
@@ -86,6 +90,8 @@ export function classifyMediaError(e: unknown): { code: string; message: string;
   }
   const err = e as { name?: unknown; code?: unknown; message?: unknown; retryable?: unknown; retryAfterMs?: unknown };
   const message = typeof err?.message === "string" ? err.message : String(e);
+  // Its text names chats, and a name can hold any words that are looked for below.
+  if (e instanceof ChatLookupError) return { code: "TELEGRAM_ERROR", message };
   // Core TelegramMediaError, matched by shape so a duplicated module instance still counts.
   if (err?.name === "TelegramMediaError" && typeof err.code === "string" && CORE_CODES.has(err.code)) {
     const retry = err.retryable === true ? (typeof err.retryAfterMs === "number" ? err.retryAfterMs : 3000) : undefined;

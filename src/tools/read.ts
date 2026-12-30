@@ -28,9 +28,11 @@ import {
   formatMediaSuffix,
   formatReactions,
   MAX_INLINE_MEDIA,
+  MAX_POLL_OPTIONS,
   messageText,
   OUTBOUND_WRITE,
   oneLine,
+  pollOptionIdField,
   READ_ONLY,
   READ_OPEN,
   renderDialog,
@@ -728,7 +730,7 @@ export const READ_TOOLS: ToolDefinition[] = [
   {
     name: "telegram-get-message-link",
     description:
-      "Get a t.me link to a specific message in a Telegram channel or supergroup. Private chats and basic groups don't expose shareable message links.",
+      "Get a t.me link to a specific message in a Telegram channel or supergroup. Private chats, basic groups, communities and the direct messages of a channel have no message links.",
     inputSchema: {
       chatId: z.string().describe("Chat ID or username (channel or supergroup)"),
       messageId: z.number().int().positive().describe("ID of the message to link to"),
@@ -834,7 +836,8 @@ export const READ_TOOLS: ToolDefinition[] = [
 
   {
     name: "telegram-get-poll-results",
-    description: "Get current results of a poll message (counts, percentages, your chosen options).",
+    description:
+      "Get current results of a poll message: counts, percentages, your chosen options (✓), the right answer of a quiz (★) when it is known, and the ID of each option. Counts that Telegram hides until you vote or until the poll closes are left out, not shown as zeros.",
     inputSchema: {
       chatId: z.string().describe("Chat ID or username"),
       messageId: z.number().int().positive().describe("Message ID of the poll"),
@@ -842,14 +845,21 @@ export const READ_TOOLS: ToolDefinition[] = [
     annotations: READ_OPEN,
     handler: async ({ chatId, messageId }, { telegram }) => {
       const p = await telegram.getPollResults(chatId, messageId);
-      // Core marks counts the server withholds (results hidden until the poll closes); they read 0.
-      const hidden = (p as { resultsHidden?: true }).resultsHidden === true;
-      const header = `${oneLine(p.question)}${p.isQuiz ? " [quiz]" : ""}${p.isMulti ? " [multi]" : ""}${p.isClosed ? " [closed]" : ""} — ${p.totalVoters} voters${hidden ? (p.isClosed ? " (per-option results unavailable)" : " (per-option results hidden until the poll closes)") : ""}`;
+      // Counts the server withholds read 0, so they are not shown.
+      const hidden = p.resultsHidden === true;
+      const why =
+        p.resultsHiddenReason === "until_closed"
+          ? "hidden until the poll closes"
+          : p.resultsHiddenReason === "until_voted"
+            ? "hidden until you vote"
+            : "unavailable";
+      const header = `${oneLine(p.question)}${p.isQuiz ? " [quiz]" : ""}${p.isMulti ? " [multi]" : ""}${p.isClosed ? " [closed]" : ""} — ${p.totalVoters} voters${hidden ? ` (per-option results ${why})` : ""}`;
       const opts = p.options
         .map((o) => {
           const tags = [o.chosen ? "✓" : "", o.correct ? "★" : ""].filter(Boolean).join("");
           const counts = hidden ? "" : ` — ${o.votes} (${o.percent}%)`;
-          return `  [${o.index}] ${oneLine(o.text)}${counts} ${tags}`.trimEnd();
+          // The text is not ours, so it is quoted: it could hold an ID or a mark of its own.
+          return `  [${o.index}] (id ${o.id}) ${tags && `${tags} `}${JSON.stringify(oneLine(o.text))}${counts}`;
         })
         .join("\n");
       return textResult(sanitize(`${header}\n${opts}`));
@@ -858,7 +868,7 @@ export const READ_TOOLS: ToolDefinition[] = [
 
   {
     name: "telegram-get-poll-voters",
-    description: "List users who voted for specific poll options (public polls only, paginated).",
+    description: "List users who voted in a poll and what they chose (public polls only, paginated).",
     inputSchema: {
       chatId: z.string().describe("Chat ID or username"),
       messageId: z.number().int().positive().describe("Message ID of the poll"),
@@ -866,22 +876,28 @@ export const READ_TOOLS: ToolDefinition[] = [
         .number()
         .int()
         .min(0)
-        .max(9)
+        .max(MAX_POLL_OPTIONS - 1)
         .optional()
-        .describe("Zero-based option index to filter by. Omit to get all voters"),
+        .describe("Zero-based option index to filter by. Omit both filters to get all voters"),
+      optionId: pollOptionIdField
+        .optional()
+        .describe(
+          "ID of the option to filter by, from telegram-get-poll-results. When given, it decides instead of optionIndex.",
+        ),
       limit: z.number().int().min(1).max(100).default(20).describe("Max voters to return"),
       offset: z.string().optional().describe("Pagination offset from previous call"),
     },
     annotations: READ_OPEN,
-    handler: async ({ chatId, messageId, optionIndex, limit, offset }, { telegram }) => {
-      const r = await telegram.getPollVoters(chatId, messageId, { optionIndex, limit, offset });
+    handler: async ({ chatId, messageId, optionIndex, optionId, limit, offset }, { telegram }) => {
+      const r = await telegram.getPollVoters(chatId, messageId, { optionIndex, optionId, limit, offset });
       if (r.voters.length === 0) return textResult("No voters yet.");
       const lines: string[] = [
         `${r.total} total voters${r.nextOffset ? ` (more available; nextOffset=${r.nextOffset})` : ""}`,
       ];
       for (const v of r.voters) {
         const id = v.username ? `@${v.username}` : v.peerId;
-        const opts = v.options.length ? ` → [${v.options.join(",")}]` : "";
+        const chosen = v.options.map((id, i) => `(id ${id}) ${JSON.stringify(oneLine(v.optionLabels[i] ?? id))}`);
+        const opts = chosen.length ? ` → ${chosen.join(", ")}` : "";
         lines.push(`${oneLine(v.name ?? id)} (${v.peerId})${opts} at ${v.date}`);
       }
       return textResult(sanitize(lines.join("\n")));

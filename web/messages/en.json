@@ -446,7 +446,7 @@
       "step2Title": "Send a single file or voice note",
       "step2Desc": "Say: \"Send this PDF to @friend\" with the uploadId or URL. The AI calls telegram-send-file. For voice messages (OGG/Opus preferred, M4A/MP3 also work) use telegram-send-voice. For round video messages use telegram-send-video-note.",
       "step3Title": "Send an album of 2-10 files",
-      "step3Desc": "Say: \"Send these 5 photos to my family chat as an album, with captions.\" The AI calls telegram-send-album. Each item gets its own uploadId-or-URL and optional caption, and arrives as a file rather than a compressed photo. The first item's caption appears as the album caption in Telegram.",
+      "step3Desc": "Say: \"Send these 5 photos to my family chat as an album, with captions.\" The AI calls telegram-send-album. Each item gets its own uploadId-or-URL and optional caption. The first item's caption appears as the album caption in Telegram. By default, items arrive as files. If you ask for ordinary photos, JPEG, PNG and WebP images are shown in the chat right away, but Telegram compresses them.",
       "step4Title": "Set a new profile photo",
       "step4Desc": "Say: \"Set this as my Telegram profile photo\" with an uploadId or URL. The AI calls telegram-set-profile-photo. Images and short MP4s both work. Use fallback:true if you want the photo shown when your account is private.",
       "promptsHeading": "Try these prompts",

@@ -454,7 +454,7 @@
       "step2Title": "Gửi một file hoặc voice note đơn lẻ",
       "step2Desc": "Nói: \"Gửi PDF này cho @friend\" kèm uploadId hoặc URL. AI gọi telegram-send-file. Đối với tin nhắn thoại (ưu tiên OGG/Opus, M4A/MP3 cũng được) dùng telegram-send-voice. Đối với video tròn dùng telegram-send-video-note.",
       "step3Title": "Gửi album gồm 2-10 tệp",
-      "step3Desc": "Nói: \"Gửi 5 ảnh này vào cuộc trò chuyện gia đình dưới dạng album, kèm chú thích.\" AI gọi telegram-send-album. Mỗi mục có uploadId hoặc URL riêng và chú thích tùy chọn, và được gửi dưới dạng tệp thay vì ảnh nén. Chú thích của mục đầu tiên hiển thị làm chú thích album trong Telegram.",
+      "step3Desc": "Nói: \"Gửi 5 ảnh này vào cuộc trò chuyện gia đình dưới dạng album, kèm chú thích.\" AI gọi telegram-send-album. Mỗi mục có uploadId hoặc URL riêng và chú thích tùy chọn. Chú thích của mục đầu tiên hiển thị làm chú thích album trong Telegram. Theo mặc định, các mục được gửi dưới dạng tệp. Nếu bạn yêu cầu gửi dưới dạng ảnh thông thường, ảnh JPEG, PNG và WebP sẽ hiển thị ngay trong cuộc trò chuyện, nhưng Telegram sẽ nén chúng.",
       "step4Title": "Đặt ảnh hồ sơ mới",
       "step4Desc": "Nói: \"Đặt cái này làm ảnh hồ sơ Telegram của tôi\" kèm uploadId hoặc URL. AI gọi telegram-set-profile-photo. Ảnh và MP4 ngắn đều hoạt động. Dùng fallback:true nếu bạn muốn ảnh được hiển thị khi tài khoản của bạn ở chế độ riêng tư.",
       "promptsHeading": "Thử các prompt này",

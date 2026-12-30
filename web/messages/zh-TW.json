@@ -454,7 +454,7 @@
       "step2Title": "傳送單一檔案或語音訊息",
       "step2Desc": "對 AI 說：「將此 PDF 傳給 @friend」並附上 uploadId 或 URL。AI 會呼叫 telegram-send-file。語音訊息（建議 OGG/Opus，M4A/MP3 亦可）請使用 telegram-send-voice。圓形視訊訊息請使用 telegram-send-video-note。",
       "step3Title": "傳送包含 2-10 個檔案的相簿",
-      "step3Desc": "說：「將這 5 張照片以相簿形式傳送到我的家人聊天，並附上說明文字。」AI 會呼叫 telegram-send-album。每個項目各有自己的 uploadId 或 URL 以及選填的說明文字，並會以檔案形式送達，而非壓縮後的照片。第一個項目的說明文字會在 Telegram 中顯示為相簿說明文字。",
+      "step3Desc": "說：「將這 5 張照片以相簿形式傳送到我的家人聊天，並附上說明文字。」AI 會呼叫 telegram-send-album。每個項目各有自己的 uploadId 或 URL 以及選填的說明文字。第一個項目的說明文字會在 Telegram 中顯示為相簿說明文字。預設情況下，各項目會以檔案形式送達。如果您要求以一般照片傳送，JPEG、PNG 和 WebP 圖片會直接顯示在聊天中，但 Telegram 會將其壓縮。",
       "step4Title": "設定新的個人檔案相片",
       "step4Desc": "對 AI 說：「將此設為我的 Telegram 個人檔案相片」並附上 uploadId 或 URL。AI 會呼叫 telegram-set-profile-photo。圖片與短 MP4 皆可使用。若希望在帳號為私人時仍顯示相片，請使用 fallback:true。",
       "promptsHeading": "試試這些 prompt",

@@ -454,7 +454,7 @@
       "step2Title": "发送单个文件或语音消息",
       "step2Desc": "对 AI 说：“把这个 PDF 发给 @friend”，并附上 uploadId 或 URL。AI 会调用 telegram-send-file。语音消息（推荐 OGG/Opus，M4A/MP3 也可）请使用 telegram-send-voice；圆形视频消息请使用 telegram-send-video-note。",
       "step3Title": "发送包含 2-10 个文件的相册",
-      "step3Desc": "说：“把这 5 张照片以相册形式发到我的家庭聊天，并附上说明。”AI 会调用 telegram-send-album。每一项都有各自的 uploadId 或 URL 以及可选的说明文字，并以文件形式送达，而非压缩后的照片。在 Telegram 中，第一项的说明文字会显示为相册说明。",
+      "step3Desc": "说：“把这 5 张照片以相册形式发到我的家庭聊天，并附上说明。”AI 会调用 telegram-send-album。每一项都有各自的 uploadId 或 URL 以及可选的说明文字。在 Telegram 中，第一项的说明文字会显示为相册说明。默认情况下，各项以文件形式送达。如果您要求以普通照片发送，JPEG、PNG 和 WebP 图片会直接显示在聊天中，但 Telegram 会对其进行压缩。",
       "step4Title": "设置新的头像",
       "step4Desc": "对 AI 说：“把这个设为我的 Telegram 头像”，并附上 uploadId 或 URL。AI 会调用 telegram-set-profile-photo。图片和短 MP4 均可。如果您希望在账号设为私密时仍展示该头像，请使用 fallback:true。",
       "promptsHeading": "试试这些提示",

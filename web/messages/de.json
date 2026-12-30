@@ -454,7 +454,7 @@
       "step2Title": "Eine einzelne Datei oder Sprachnachricht senden",
       "step2Desc": "Sagen Sie: „Sende dieses PDF an @friend\" mit der uploadId oder URL. Die KI ruft telegram-send-file auf. Für Sprachnachrichten (OGG/Opus bevorzugt, M4A/MP3 funktionieren auch) nutzen Sie telegram-send-voice. Für runde Video-Notizen nutzen Sie telegram-send-video-note.",
       "step3Title": "Ein Album mit 2-10 Dateien senden",
-      "step3Desc": "Sagen Sie: „Sende diese 5 Fotos als Album mit Beschriftungen in meinen Familien-Chat.“ Die KI ruft telegram-send-album auf. Jedes Element erhält eine eigene uploadId oder URL und eine optionale Beschriftung und kommt als Datei an, nicht als komprimiertes Foto. Die Beschriftung des ersten Elements erscheint in Telegram als Beschriftung des Albums.",
+      "step3Desc": "Sagen Sie: „Sende diese 5 Fotos als Album mit Beschriftungen in meinen Familien-Chat.“ Die KI ruft telegram-send-album auf. Jedes Element erhält eine eigene uploadId oder URL und eine optionale Beschriftung. Die Beschriftung des ersten Elements erscheint in Telegram als Beschriftung des Albums. Standardmäßig kommen die Elemente als Dateien an. Wenn Sie normale Fotos verlangen, werden JPEG-, PNG- und WebP-Bilder direkt im Chat angezeigt, aber von Telegram komprimiert.",
       "step4Title": "Ein neues Profilfoto setzen",
       "step4Desc": "Sagen Sie: „Setze dieses als mein Telegram-Profilfoto\" mit einer uploadId oder URL. Die KI ruft telegram-set-profile-photo auf. Bilder und kurze MP4s funktionieren beide. Nutzen Sie fallback:true, wenn das Foto angezeigt werden soll, wenn Ihr Konto privat ist.",
       "promptsHeading": "Probieren Sie diese Prompts",

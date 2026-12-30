@@ -1,10 +1,10 @@
-import type { TelegramService, UploadedFile } from "@overpod/mcp-telegram/service";
+import { ChatLookupError, type TelegramService, type UploadedFile } from "@overpod/mcp-telegram/service";
 import { z } from "zod";
 import { config as appConfig } from "../config.js";
 import { UPLOAD_MAX_BYTES } from "../download-store.js";
 import { fileNameFromUrl, sanitizeFileName } from "../filename.js";
 import { accountBinding, markWedged, requireMediaCore } from "../media-access.js";
-import { MediaError, mediaErrorResult, mediaToolOnError } from "../media-errors.js";
+import { classifyMediaError, MediaError, mediaErrorResult, mediaToolOnError } from "../media-errors.js";
 import {
   bufferedBodyDeadline,
   bufferQueue,
@@ -295,37 +295,62 @@ async function resolveSource(
 
 const parseModeField = z.enum(["md", "html"]).optional().describe("Caption parse mode: 'md' (Markdown) or 'html'");
 
+/**
+ * Certainly nothing was sent, and the answer says how to repeat the call: with the ID of the chat,
+ * or an image as a file. The uploads are kept for that.
+ */
+const isUnsent = (e: unknown): boolean => e instanceof ChatLookupError || classifyMediaError(e).code === "NOT_A_PHOTO";
+
+/** Runs a send and uses up its uploads, whatever the outcome, unless nothing was sent for certain. */
+async function usingUp<T>(uploads: ResolvedSource[], send: () => Promise<T>): Promise<T> {
+  let keep = false;
+  try {
+    return await send();
+  } catch (e) {
+    keep = isUnsent(e);
+    throw e;
+  } finally {
+    if (!keep) for (const upload of uploads) upload.cleanup();
+  }
+}
+
 const captionField = z.string().optional().describe("Optional caption (truncated client-side as needed)");
 
 export const UPLOAD_TOOLS: ToolDefinition[] = [
   {
     name: "telegram-send-file",
     description:
-      "Send a file to a chat as a document. Bytes come from an uploadId (for a local file: telegram-create-upload-link, then curl -T) " +
-      "or an https:// URL the cloud fetches (SSRF-protected). The recipient sees the original upload filename (or the last URL path segment), " +
-      "which also decides the file type shown. Up to Telegram's 2000 MiB limit. After sending, confirm delivery via the chat history " +
+      "Send a file to a chat as a document, or an image as an ordinary photo with asPhoto. Bytes come from an uploadId (for a local file: telegram-create-upload-link, then curl -T) " +
+      "or an https:// URL the cloud fetches (SSRF-protected). The recipient of a document sees the original upload filename (or the last URL path segment), " +
+      "which also decides the file type shown; a name without an extension may get one by the content. Up to Telegram's 2000 MiB limit, a photo up to 10 MiB. After sending, confirm delivery via the chat history " +
       "(telegram-read-messages). Errors start with a code, e.g. [UPLOAD_NOT_FOUND].",
     inputSchema: {
       chatId: z.string().describe("Chat ID or username"),
       source: sourceSchema,
       caption: captionField,
+      asPhoto: z
+        .boolean()
+        .optional()
+        .describe(
+          "Send a JPEG, PNG or WebP of up to 10 MiB as an ordinary photo: shown in the chat, but compressed by Telegram and without its file name. Default false: the file arrives as it is.",
+        ),
     },
     annotations: CONFIRMED_WRITE_PUBLIC,
     onError: mediaToolOnError("telegram-send-file"),
-    handler: async ({ chatId, source, caption }, deps) => {
+    handler: async ({ chatId, source, caption, asPhoto }, deps) => {
       // One time budget for the whole call: the upload of a URL source and the send.
       const budget = new CallBudget();
       const r = await resolveSource(source, deps, budget);
       if (!r.ok) return r.error;
-      try {
+      return usingUp([r.resolved], async () => {
         const fileName = r.resolved.file.fileName;
-        await sendBounded(deps, budget, () => deps.telegram.sendFile(chatId, r.resolved.file, safeOpt(caption)));
+        await sendBounded(deps, budget, () =>
+          deps.telegram.sendFile(chatId, r.resolved.file, safeOpt(caption), asPhoto ? { asPhoto } : {}),
+        );
         // Echo the name back: the only way the caller can tell that the document
         // arrived as `report.md` and not as a nameless octet-stream blob.
-        return textResult(`Sent file "${fileName}" to ${chatId}. ${SENT_CHECK}`);
-      } finally {
-        r.resolved.cleanup();
-      }
+        return textResult(`Sent ${asPhoto ? "photo" : "file"} "${fileName}" to ${chatId}. ${SENT_CHECK}`);
+      });
     },
   },
 
@@ -347,7 +372,7 @@ export const UPLOAD_TOOLS: ToolDefinition[] = [
       const budget = new CallBudget();
       const r = await resolveSource(source, deps, budget);
       if (!r.ok) return r.error;
-      try {
+      return usingUp([r.resolved], async () => {
         const opts: {
           caption?: string;
           parseMode?: "md" | "html";
@@ -361,9 +386,7 @@ export const UPLOAD_TOOLS: ToolDefinition[] = [
         // The upload's name (or sniffed bytes) drives codec detection upstream.
         const { id } = await sendBounded(deps, budget, () => deps.telegram.sendVoice(chatId, r.resolved.file, opts));
         return textResult(`Sent voice to ${chatId} (msg #${id})`);
-      } finally {
-        r.resolved.cleanup();
-      }
+      });
     },
   },
 
@@ -398,7 +421,7 @@ export const UPLOAD_TOOLS: ToolDefinition[] = [
       const budget = new CallBudget();
       const r = await resolveSource(source, deps, budget);
       if (!r.ok) return r.error;
-      try {
+      return usingUp([r.resolved], async () => {
         const opts: { duration?: number; length?: number; replyTo?: number; topicId?: number } = {};
         if (duration !== undefined) opts.duration = duration;
         if (length !== undefined) opts.length = length;
@@ -408,16 +431,14 @@ export const UPLOAD_TOOLS: ToolDefinition[] = [
           deps.telegram.sendVideoNote(chatId, r.resolved.file, opts),
         );
         return textResult(`Sent video note to ${chatId} (msg #${id})`);
-      } finally {
-        r.resolved.cleanup();
-      }
+      });
     },
   },
 
   {
     name: "telegram-send-album",
     description:
-      "Send 2-10 files to a chat as one grouped album message. Each item supplies its own bytes (uploadId or https:// URL) and optional caption. Items arrive as files (documents), not as compressed photos. Confirm delivery via the chat history.",
+      "Send 2-10 files to a chat as one grouped album message. Each item supplies its own bytes (uploadId or https:// URL) and optional caption. Items arrive as files (documents), or as ordinary photos with asPhotos. Confirm delivery via the chat history.",
     inputSchema: {
       chatId: z.string().describe("Chat ID or username"),
       items: z
@@ -435,18 +456,23 @@ export const UPLOAD_TOOLS: ToolDefinition[] = [
       caption: captionField,
       parseMode: parseModeField,
       ...replyTargetFields,
+      asPhotos: z
+        .boolean()
+        .optional()
+        .describe(
+          "Send all items as ordinary photos, compressed by Telegram. Every item must be a JPEG, PNG or WebP of up to 10 MiB, otherwise nothing is sent. Default false: items arrive as files.",
+        ),
     },
     annotations: CONFIRMED_WRITE_PUBLIC,
     onError: mediaToolOnError("telegram-send-album"),
-    handler: async ({ chatId, items, caption, parseMode, replyTo, topicId }, deps) => {
+    handler: async ({ chatId, items, caption, parseMode, replyTo, topicId, asPhotos }, deps) => {
       // One time budget for the whole call: every item's URL upload and the send.
       const budget = new CallBudget();
       const resolved: ResolvedSource[] = [];
-      try {
+      return usingUp(resolved, async () => {
         for (const item of items) {
           const r = await resolveSource(item.source, deps, budget);
-          // Already-resolved items are cleaned up by the `finally` below — no
-          // explicit rollback loop needed (cleanup is idempotent either way).
+          // Items resolved before it are used up as well (see usingUp).
           if (!r.ok) return r.error;
           resolved.push(r.resolved);
         }
@@ -462,16 +488,16 @@ export const UPLOAD_TOOLS: ToolDefinition[] = [
           parseMode?: "md" | "html";
           replyTo?: number;
           topicId?: number;
+          asPhotos?: boolean;
         } = {};
         if (caption !== undefined) opts.caption = sanitize(caption);
         if (parseMode !== undefined) opts.parseMode = parseMode;
         if (replyTo !== undefined) opts.replyTo = replyTo;
         if (topicId !== undefined) opts.topicId = topicId;
+        if (asPhotos) opts.asPhotos = true;
         const { ids } = await sendBounded(deps, budget, () => deps.telegram.sendAlbum(chatId, upstreamItems, opts));
         return textResult(`Sent album of ${ids.length} to ${chatId} (msgs #${ids.join(",")})`);
-      } finally {
-        for (const r of resolved) r.cleanup();
-      }
+      });
     },
   },
 
@@ -525,7 +551,7 @@ export const UPLOAD_TOOLS: ToolDefinition[] = [
       const budget = new CallBudget();
       const r = await resolveSource(source, deps, budget);
       if (!r.ok) return r.error;
-      try {
+      return usingUp([r.resolved], async () => {
         const opts: {
           type?: "photo" | "video";
           caption?: string;
@@ -549,9 +575,7 @@ export const UPLOAD_TOOLS: ToolDefinition[] = [
           deps.telegram.sendStory(chatId, r.resolved.file, opts),
         );
         return textResult(`Sent story to ${chatId} (id=${id ?? "?"}, period=${actualPeriod}s)`);
-      } finally {
-        r.resolved.cleanup();
-      }
+      });
     },
   },
 

@@ -454,7 +454,7 @@
       "step2Title": "Tek bir dosya veya sesli not gönderin",
       "step2Desc": "Şunu söyleyin: \"Bu PDF'i @friend'e gönder\" uploadId veya URL ile. AI, telegram-send-file çağırır. Sesli mesajlar için (tercihen OGG/Opus, M4A/MP3 de çalışır) telegram-send-voice kullanın. Yuvarlak video mesajları için telegram-send-video-note kullanın.",
       "step3Title": "2-10 dosyalık bir albüm gönderin",
-      "step3Desc": "Şunu söyleyin: \"Bu 5 fotoğrafı aile sohbetime açıklamalarıyla birlikte albüm olarak gönder.\" Yapay zeka telegram-send-album'ü çağırır. Her öğenin kendi uploadId'si veya URL'si ve isteğe bağlı açıklaması olur ve sıkıştırılmış fotoğraf olarak değil, dosya olarak ulaşır. İlk öğenin açıklaması Telegram'da albüm açıklaması olarak görünür.",
+      "step3Desc": "Şunu söyleyin: \"Bu 5 fotoğrafı aile sohbetime açıklamalarıyla birlikte albüm olarak gönder.\" Yapay zeka telegram-send-album'ü çağırır. Her öğenin kendi uploadId'si veya URL'si ve isteğe bağlı açıklaması olur. İlk öğenin açıklaması Telegram'da albüm açıklaması olarak görünür. Öğeler varsayılan olarak dosya şeklinde ulaşır. Normal fotoğraf olarak gönderilmesini isterseniz JPEG, PNG ve WebP görseller doğrudan sohbette görünür, ancak Telegram bunları sıkıştırır.",
       "step4Title": "Yeni bir profil fotoğrafı ayarlayın",
       "step4Desc": "Şunu söyleyin: \"Bunu Telegram profil fotoğrafım olarak ayarla\" uploadId veya URL ile. AI, telegram-set-profile-photo çağırır. Hem görseller hem de kısa MP4'ler çalışır. Hesabınız gizli olduğunda fotoğrafın gösterilmesini istiyorsanız fallback:true kullanın.",
       "promptsHeading": "Bu promptları deneyin",

@@ -454,7 +454,7 @@
       "step2Title": "Wyślij pojedynczy plik lub wiadomość głosową",
       "step2Desc": "Powiedz: „Wyślij ten PDF do @friend\" z uploadId lub URL. AI wywoła telegram-send-file. Dla wiadomości głosowych (preferowane OGG/Opus, M4A/MP3 też działają) użyj telegram-send-voice. Dla okrągłych video messages użyj telegram-send-video-note.",
       "step3Title": "Wyślij album z 2-10 plików",
-      "step3Desc": "Powiedz: „Wyślij te 5 zdjęć do czatu rodzinnego jako album, z podpisami”. AI wywoła telegram-send-album. Każdy element ma własny uploadId lub URL i opcjonalny podpis, a dociera jako plik, a nie jako skompresowane zdjęcie. Podpis pierwszego elementu jest wyświetlany w Telegramie jako podpis albumu.",
+      "step3Desc": "Powiedz: „Wyślij te 5 zdjęć do czatu rodzinnego jako album, z podpisami”. AI wywoła telegram-send-album. Każdy element ma własny uploadId lub URL i opcjonalny podpis. Podpis pierwszego elementu jest wyświetlany w Telegramie jako podpis albumu. Domyślnie elementy docierają jako pliki. Jeśli poprosisz o zwykłe zdjęcia, obrazy JPEG, PNG i WebP będą widoczne bezpośrednio na czacie, ale Telegram je skompresuje.",
       "step4Title": "Ustaw nowe zdjęcie profilowe",
       "step4Desc": "Powiedz: „Ustaw to jako moje zdjęcie profilowe w Telegramie\" z uploadId lub URL. AI wywoła telegram-set-profile-photo. Działają zarówno obrazy, jak i krótkie MP4. Użyj fallback:true, jeśli chcesz, aby zdjęcie było widoczne, gdy Twoje konto jest prywatne.",
       "promptsHeading": "Wypróbuj te prompty",

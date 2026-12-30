@@ -1,3 +1,4 @@
+import { ChatLookupError } from "@overpod/mcp-telegram/service";
 import { z } from "zod";
 
 /** Remove unpaired UTF-16 surrogates that break JSON serialization */
@@ -24,6 +25,12 @@ export function deriveTitle(name: string): string {
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
 }
+
+/** Telegram's `poll_answers_max`. */
+export const MAX_POLL_OPTIONS = 12;
+
+/** A poll option's own identifier, as telegram-get-poll-results shows it: the hex of up to 100 bytes. */
+export const pollOptionIdField = z.string().regex(/^(?:[0-9a-fA-F]{2}){1,100}$/);
 
 /** Standard `replyTo` + `topicId` optional zod fields used by every "send-*" tool. */
 export const replyTargetFields = {
@@ -372,6 +379,7 @@ export function checkMessageLength(text: string, parseMode?: string) {
  * Use for tools whose only Telegram-side gating is "needs Premium" (e.g. emoji status, stealth mode).
  */
 export const premiumOnlyOnError = (message: string) => (e: unknown) => {
+  if (e instanceof ChatLookupError) return null; // Its text names chats: "Joanna Premium".
   const msg = (e as Error).message ?? "";
   return /PREMIUM|PAYMENT_REQUIRED/i.test(msg) ? errorResult(message) : null;
 };
@@ -381,6 +389,7 @@ export const premiumOnlyOnError = (message: string) => (e: unknown) => {
  * but the regex also matches BUSINESS to cover Telegram's mixed PREMIUM/BUSINESS error vocabulary.
  */
 export const businessOnlyOnError = (message: string) => (e: unknown) => {
+  if (e instanceof ChatLookupError) return null;
   const msg = (e as Error).message ?? "";
   return /PREMIUM|PAYMENT_REQUIRED|BUSINESS/i.test(msg) ? errorResult(message) : null;
 };

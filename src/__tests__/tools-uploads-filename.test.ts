@@ -5,7 +5,7 @@ process.env.TELEGRAM_API_HASH ??= "stub";
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { UploadedFile } from "@overpod/mcp-telegram/service";
+import { ChatLookupError, type UploadedFile } from "@overpod/mcp-telegram/service";
 
 const { TOOLS } = await import("../tools.js");
 const { UploadStore } = await import("../upload-store.js");
@@ -19,6 +19,8 @@ function tool(name: string) {
 const sendFileTool = tool("telegram-send-file");
 const sendAlbumTool = tool("telegram-send-album");
 const sendVoiceTool = tool("telegram-send-voice");
+const sendVideoNoteTool = tool("telegram-send-video-note");
+const sendStoryTool = tool("telegram-send-story");
 const linkTool = tool("telegram-create-upload-link");
 
 const handle = (fileName: string, size = 10) =>
@@ -39,6 +41,7 @@ function makeHarness(
   let attachment = "attachment";
   const uploads = new UploadStore(15 * 60_000);
   const sendFileCalls: Array<{ chatId: string; file: UploadedFile; caption?: string }> = [];
+  const photoOpts: unknown[] = [];
   const sendVoiceCalls: Array<{ file: UploadedFile }> = [];
   const albumCalls: Array<Array<{ filePath: UploadedFile; caption?: string }>> = [];
   const streamCalls: StreamCall[] = [];
@@ -62,16 +65,32 @@ function makeHarness(
       if (opts.detachDuringUpload) attachment = "replaced";
       return handle(name, size);
     },
-    sendFile: async (chatId: string, file: UploadedFile, caption?: string) => {
+    sendFile: async (chatId: string, file: UploadedFile, caption?: string, sendOpts?: unknown) => {
+      photoOpts.push(sendOpts);
       sendFileCalls.push({ chatId, file, ...(caption !== undefined && { caption }) });
       if (opts.throwOnSend) throw opts.throwOnSend;
     },
     sendVoice: async (_chatId: string, file: UploadedFile) => {
       sendVoiceCalls.push({ file });
+      if (opts.throwOnSend) throw opts.throwOnSend;
       return { id: 7 };
     },
-    sendAlbum: async (_chatId: string, items: Array<{ filePath: UploadedFile; caption?: string }>) => {
+    sendVideoNote: async () => {
+      if (opts.throwOnSend) throw opts.throwOnSend;
+      return { id: 8 };
+    },
+    sendStory: async () => {
+      if (opts.throwOnSend) throw opts.throwOnSend;
+      return { id: 9 };
+    },
+    sendAlbum: async (
+      _chatId: string,
+      items: Array<{ filePath: UploadedFile; caption?: string }>,
+      sendOpts?: unknown,
+    ) => {
+      photoOpts.push(sendOpts);
       albumCalls.push(items);
+      if (opts.throwOnSend) throw opts.throwOnSend;
       return { ids: [1, 2] };
     },
   };
@@ -118,6 +137,7 @@ function makeHarness(
     uploads,
     put,
     sendFileCalls,
+    photoOpts,
     sendVoiceCalls,
     albumCalls,
     streamCalls,
@@ -387,6 +407,85 @@ describe("telegram-send-album / telegram-send-voice — same resolver", () => {
     const id = h.put("note.ogg");
     await sendVoiceTool.handler({ chatId: "@me", source: { kind: "upload", uploadId: id } }, h.deps);
     assert.equal(h.sendVoiceCalls[0]?.file.fileName, "note.ogg");
+  });
+});
+
+describe("images as ordinary photos", () => {
+  const upload = (uploadId: string) => ({ source: { kind: "upload" as const, uploadId } });
+  const coreError = (code: string) => Object.assign(new Error("no"), { name: "TelegramMediaError", code });
+
+  it("asks for a photo only when told to", async () => {
+    const h = makeHarness();
+    const file = (args: object) =>
+      sendFileTool.handler({ chatId: "@me", ...upload(h.put("a.png")), ...args } as never, h.deps);
+    const album = (args: object) =>
+      sendAlbumTool.handler(
+        { chatId: "@me", items: [upload(h.put("a.png")), upload(h.put("b.png"))], ...args } as never,
+        h.deps,
+      );
+    assert.match(text(await file({})), /Sent file/);
+    await file({ asPhoto: false });
+    assert.match(text(await file({ asPhoto: true })), /Sent photo/);
+    await album({});
+    await album({ asPhotos: false });
+    await album({ asPhotos: true });
+    assert.deepEqual(h.photoOpts, [{}, {}, { asPhoto: true }, {}, {}, { asPhotos: true }]);
+  });
+
+  it("uses up the upload of a video note and a story that were sent", async () => {
+    const h = makeHarness();
+    const [note, story] = [h.put("n.mp4"), h.put("s.jpg")];
+    await sendVideoNoteTool.handler({ chatId: "@me", ...upload(note) } as never, h.deps);
+    await sendStoryTool.handler({ chatId: "me", ...upload(story), privacy: "contacts" } as never, h.deps);
+    assert.deepEqual([h.uploads.resolve("u1", note), h.uploads.resolve("u1", story)], [null, null]);
+  });
+
+  it("offers the options in the published schemas, and does not require them", () => {
+    for (const [t, option] of [
+      [sendFileTool, "asPhoto"],
+      [sendAlbumTool, "asPhotos"],
+    ] as const) {
+      const field = t.inputSchema?.[option] as { safeParse: (v: unknown) => { success: boolean } } | undefined;
+      assert.ok(field, option);
+      assert.deepEqual(
+        [true, undefined, "yes"].map((v) => field.safeParse(v).success),
+        [true, true, false],
+        option,
+      );
+    }
+  });
+
+  it("keeps the uploads when nothing was sent for certain, and answers with the code of core's error", async () => {
+    const refusals: Array<[Error, boolean, RegExp]> = [
+      [coreError("NOT_A_PHOTO"), true, /^\[NOT_A_PHOTO\] no$/],
+      [new ChatLookupError('There is no chat "ann"'), true, /^\[TELEGRAM_ERROR\] There is no chat "ann"$/],
+      [coreError("SEND_UNCONFIRMED"), false, /^\[SEND_UNCONFIRMED\] no$/],
+      [new Error("400: CHAT_WRITE_FORBIDDEN"), false, /CHAT_WRITE_FORBIDDEN/],
+    ];
+    for (const [error, kept, answer] of refusals) {
+      const h = makeHarness({ throwOnSend: error });
+      const [a, b, c, d] = [h.put("a.heic"), h.put("b.png"), h.put("c.png"), h.put("d.ogg")];
+      const [note, story] = [h.put("n.mp4"), h.put("s.jpg")];
+      const calls = [
+        [sendFileTool, { chatId: "@me", ...upload(a), asPhoto: true }],
+        [sendAlbumTool, { chatId: "@me", items: [upload(b), upload(c)], asPhotos: true }],
+        [sendVoiceTool, { chatId: "@me", ...upload(d) }],
+        [sendVideoNoteTool, { chatId: "@me", ...upload(note) }],
+        [sendStoryTool, { chatId: "me", ...upload(story), privacy: "contacts" }],
+      ] as const;
+      for (const [sendTool, args] of calls) {
+        const thrown = await sendTool.handler(args as never, h.deps).then(
+          () => assert.fail("it was sent"),
+          (e: unknown) => e,
+        );
+        assert.equal(thrown, error, "the very error of core");
+        const result = await sendTool.onError?.(thrown);
+        const [said] = result?.content ?? [];
+        assert.match(said?.type === "text" ? said.text : "", answer);
+      }
+      for (const id of [a, b, c, d, note, story])
+        assert.equal(h.uploads.resolve("u1", id) !== null, kept, `${error.message} ${id}`);
+    }
   });
 });
 
