@@ -108,8 +108,7 @@ describe("database durability policy", () => {
         disconnect: async () => {},
         logOut: async () => true,
       };
-      await sm.adoptSession("alice", client as unknown as TelegramService);
-      sm.saveSessionString("alice", stored);
+      await sm.completeLogin("alice", "1", stored, client as unknown as TelegramService);
       current = pooled;
       const levels = recordWriteLevels(db, "user_sessions");
       sm.disconnectUser("alice");

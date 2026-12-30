@@ -55,8 +55,8 @@ describe("handleQrLogin persists under the scanned identity", () => {
       "saveSessionString must not be called with the caller-supplied id",
     );
     assert.ok(
-      !/adoptSession\(\s*requestedUserId/.test(body),
-      "adoptSession must not be called with the caller-supplied id",
+      !/completeLogin\(\s*requestedUserId/.test(body),
+      "completeLogin must not be called with the caller-supplied id",
     );
   });
 
@@ -72,8 +72,8 @@ describe("handleQrLogin persists under the scanned identity", () => {
   it("guard is not vacuous — it fails on the pre-fix shape", () => {
     const preFix = body
       .replace(/const userId = await sessions\.resolveAccountKey\(me\);/, "")
-      .replace(/saveSessionString\(userId/, "saveSessionString(requestedUserId");
-    assert.ok(/saveSessionString\(\s*requestedUserId/.test(preFix), "synthetic offender must be detectable");
+      .replace(/completeLogin\(userId/, "completeLogin(requestedUserId");
+    assert.ok(/completeLogin\(\s*requestedUserId/.test(preFix), "synthetic offender must be detectable");
   });
 });
 
@@ -87,6 +87,6 @@ describe("handleOAuthQrLogin persists under a row owned by the scanned account",
     // drove the new account.
     assert.match(body, /const userId = await sessions\.resolveAccountKey\(me\)/);
     assert.ok(!/me\.username \?\? String\(me\.id\)/.test(body), "no raw username key");
-    assert.match(body, /saveSessionString\(userId, outcome\.sessionString, String\(me\.id\)\)/);
+    assert.match(body, /completeLogin\(userId, String\(me\.id\), outcome\.sessionString, telegram\)/);
   });
 });

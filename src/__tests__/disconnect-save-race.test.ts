@@ -3,7 +3,7 @@
  *
  * A QR login saves the new session string without the per-user lock and adopts the new
  * client afterwards. A disconnect queued in between still saw the old client and wrote its
- * string back over the new login; adoptSession then revoked that old key, so after the next
+ * string back over the new login; the adoption then revoked that old key, so after the next
  * restart the stored session was dead and the user (the review demo account too) was signed
  * out. An admin import was overwritten the same way. The disconnect now writes only while
  * the row still holds the string its pooled client was built from.
@@ -41,6 +41,12 @@ class FakeClient {
     return true;
   }
   async disconnect(): Promise<void> {}
+  async connect(): Promise<boolean> {
+    return true;
+  }
+  async getMe() {
+    return { id: 42 };
+  }
   async logOut(): Promise<boolean> {
     this.logouts++;
     return true;
@@ -54,8 +60,7 @@ const asService = (c: FakeClient) => c as unknown as TelegramService;
 async function signedIn(initial: string, dbPath = ":memory:") {
   const sm = new SessionManager(dbPath, () => ({}) as unknown as TelegramService);
   const client = new FakeClient(initial);
-  sm.saveSessionString("alice", initial, "42");
-  await sm.adoptSession("alice", asService(client));
+  await sm.completeLogin("alice", "42", initial, asService(client));
   const stored = () => {
     const row = sm.getDb().prepare("SELECT session_string FROM user_sessions WHERE user_id = 'alice'").get() as
       | { session_string: string }
@@ -66,13 +71,13 @@ async function signedIn(initial: string, dbPath = ":memory:") {
 }
 
 describe("idle disconnect does not undo a newer login", () => {
-  it("a disconnect queued between a QR save and its adoption keeps the new login", async () => {
+  it("a disconnect after another container stored a login keeps that login", async () => {
     const { sm, client: old, stored } = await signedIn("session-A");
-    // The QR route: save first (no lock), then adopt. The disconnect is already queued.
+    // Rolling update: the other container shares the database, but not the lock.
     sm.saveSessionString("alice", "session-B", "42");
     sm.disconnectUser("alice");
     const fresh = new FakeClient("session-B");
-    await sm.adoptSession("alice", asService(fresh));
+    await sm.completeLogin("alice", "42", "session-B", asService(fresh));
     await settle();
 
     assert.equal(stored(), "session-B", "the stale pooled string must not replace the new login");
@@ -172,10 +177,10 @@ describe("idle disconnect does not undo a newer login", () => {
   });
 
   it("a client of unknown origin never replaces a stored session", async () => {
-    const sm = new SessionManager(":memory:", () => ({}) as unknown as TelegramService);
     // Pooled with no string (no fingerprint), then it got an unauthorised key of its own.
     const client = new FakeClient("");
-    await sm.adoptSession("alice", asService(client));
+    const sm = new SessionManager(":memory:", () => asService(client));
+    await sm.getOrCreateSession("alice");
     sm.saveSessionString("alice", "session-B", "42");
     client.session = "unauthorised-key";
     sm.disconnectUser("alice");
@@ -188,15 +193,15 @@ describe("idle disconnect does not undo a newer login", () => {
   });
 });
 
-describe("adopting a login does not revoke its own key", () => {
+describe("a login does not revoke its own key", () => {
   it("a second client already built from the new string is disconnected, not logged out", async () => {
     const { sm } = await signedIn("session-A");
     // QR saved B; a request in between rebuilt the pool entry from the row.
     sm.saveSessionString("alice", "session-B", "42");
     const duplicate = new FakeClient("session-B");
-    await sm.adoptSession("alice", asService(duplicate));
+    await sm.completeLogin("alice", "42", "session-B", asService(duplicate));
     const fresh = new FakeClient("session-B");
-    await sm.adoptSession("alice", asService(fresh));
+    await sm.completeLogin("alice", "42", "session-B", asService(fresh));
     await settle();
     assert.equal(duplicate.logouts, 0, "logOut would revoke the login just made");
     assert.equal(sm.getSession("alice"), asService(fresh));

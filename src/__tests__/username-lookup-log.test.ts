@@ -45,7 +45,7 @@ describe("username lookups in the log", () => {
     sm.setActiveAccount("alice", accountId);
     await sm.ensureActiveSession("alice");
     const imported = sm.createTempTelegram();
-    await sm.adoptSession("bob", imported);
+    await sm.completeLogin("bob", "9", "s3", imported);
 
     expect(built).toHaveLength(3);
     for (const stub of built) stub.onUsernameLookup?.("telegram");

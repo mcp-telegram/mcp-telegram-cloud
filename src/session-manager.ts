@@ -2,7 +2,7 @@ import { Database } from "bun:sqlite";
 import { createHash, randomBytes } from "node:crypto";
 import { TelegramService } from "@overpod/mcp-telegram/service";
 import { StringSession } from "teleproto/sessions/index.js";
-import { isAuthErrorMessage } from "./auth-errors.js";
+import { isAuthErrorMessage, isTelegramAuthError } from "./auth-errors.js";
 import { CLOUD_CLIENT_INFO } from "./cloud-client-info.js";
 import { config } from "./config.js";
 import { decryptSecret, encryptionEnabled, encryptSecret, hashToken, isEncrypted, isHashedToken } from "./crypto.js";
@@ -17,7 +17,7 @@ interface UserSession {
   telegram: TelegramService;
   connectedAt: Date;
   lastActivity: Date;
-  /** Fingerprint of the session string this client was built from (primary entries). */
+  /** Fingerprint of the session string this client was built from. */
   sessionFp?: string;
   /** Background disconnect started by an idle disconnect, for a later replacement to await. */
   closing?: Promise<void>;
@@ -65,10 +65,10 @@ export async function isImportableSessionString(sessionString: string): Promise<
   }
 }
 
-/** The stored session changed while an import waited for the user's lock (a QR login). */
+/** An import that would undo a login: the stored session changed while it waited, or this one was ended. */
 export class ImportConflictError extends Error {
-  constructor() {
-    super("The stored session changed while the import was waiting; import again");
+  constructor(message = "The stored session changed while the import was waiting; import again") {
+    super(message);
   }
 }
 
@@ -91,6 +91,29 @@ export interface AccountSummary {
   isActive: boolean;
   addedAt: string | null;
   lastUsedAt: string | null;
+}
+
+/** Whose a stored secondary session is, or why that is not known (see identifyAccount). */
+type AccountOwner = { id: string; username?: string } | "dead" | "unusable" | "silent";
+
+interface SecondaryRow {
+  account_id: number;
+  telegram_user_id: string;
+  label: string | null;
+  telegram_id: string | null;
+  session_string: string;
+  last_used_at: string;
+}
+
+/** With what is known of its account: `id` as stored or as its session said. */
+type KnownRow = SecondaryRow & { id: string | null; username?: string; answer?: AccountOwner };
+
+/** Several accounts go by the name that was given: which one is meant is up to the user. */
+export class AmbiguousAccountError extends Error {
+  constructor(identifier: string, accounts: AccountSummary[]) {
+    const list = accounts.map((a) => (a.isPrimary ? "primary" : String(a.accountId))).join(", ");
+    super(`Several accounts match "${identifier}". Use one of these instead: ${list}. See telegram-accounts-list.`);
+  }
 }
 
 /** Pool key for non-primary accounts. Two accounts of the same owner must NOT collide
@@ -121,7 +144,7 @@ export class SessionManager {
    *   2. Destroy/adopt vs pending create: a `getOrCreateSession` connect that resolves AFTER a
    *      concurrent `destroyUserSession` would leave a live, unreferenced TelegramService.
    *   3. Adopt vs concurrent tool dispatch: `getSession` is called on every MCP tool dispatch
-   *      and must NOT hand out a TelegramService that is mid-logOut. `adoptSession` therefore
+   *      and must NOT hand out a TelegramService that is mid-logOut. `completeLogin` therefore
    *      installs the new entry FIRST and tears down the old instance fire-and-forget after.
    *
    * `disconnectUser` is also wrapped, but its actual `disconnect()` call is fire-and-forget
@@ -255,6 +278,26 @@ export class SessionManager {
       CREATE INDEX IF NOT EXISTS idx_review_tokens_expires ON review_tokens(expires_at);
     `);
 
+    // The same pin as in user_sessions: `telegram_user_id` is the username, only a name to
+    // show. NULL = legacy row, verified the next time its owner adds an account. The id counts
+    // only for the session it was read from (`telegram_id_session`): the version before this one,
+    // after a rollback or during a rolling update, replaces the session and leaves the id as it is.
+    const accountColumns = this.db.prepare("PRAGMA table_info(telegram_accounts)").all() as { name: string }[];
+    for (const column of ["telegram_id", "telegram_id_session"]) {
+      if (accountColumns.some((c) => c.name === column)) continue;
+      this.db.exec(`ALTER TABLE telegram_accounts ADD COLUMN ${column} TEXT`);
+    }
+    this.db.exec(
+      "CREATE UNIQUE INDEX IF NOT EXISTS idx_telegram_accounts_telegram_id ON telegram_accounts(owner_user_id, telegram_id) WHERE telegram_id IS NOT NULL",
+    );
+
+    // Auth keys (hashed) this service has decided to sign out: an import must not bring one back.
+    // In the database, because another container may be the one that imports, and for good,
+    // because a sign-out that was not confirmed in time may still go through.
+    this.db.exec(
+      "CREATE TABLE IF NOT EXISTS ended_sessions (key_id TEXT PRIMARY KEY, ended_at TEXT NOT NULL DEFAULT (datetime('now')))",
+    );
+
     this.migrateReviewTokensToHashes();
   }
 
@@ -341,6 +384,11 @@ export class SessionManager {
   }
 
   private async getOrCreateSessionImpl(userId: string): Promise<TelegramService> {
+    // It is the same account, so only when the client has to connect anew: the login has ended its
+    // session, and it would fail for good.
+    if (!this.sessions.get(userId)?.telegram.isConnected()) {
+      this.dropOutdatedClient(userId, () => this.storedFingerprint("user_sessions", userId));
+    }
     const existing = this.sessions.get(userId);
     if (existing) {
       existing.lastActivity = new Date();
@@ -425,6 +473,34 @@ export class SessionManager {
     }
 
     return telegram;
+  }
+
+  /** Let a pooled client go when another session is stored by now: another container took a login. */
+  private dropOutdatedClient(key: string, storedFp: () => string | undefined): void {
+    const entry = this.sessions.get(key);
+    if (!entry?.sessionFp) return;
+    const stored = storedFp();
+    if (!stored || stored === entry.sessionFp) return;
+    this.sessions.delete(key);
+    this.closeReplacedClient(key, entry);
+    console.log("[sessions] A pooled client gave way to a session stored since");
+  }
+
+  /** Fingerprint of a stored session, or undefined when there is none or it cannot be read. */
+  private storedFingerprint(table: "user_sessions" | "telegram_accounts", id: string | number): string | undefined {
+    const column = table === "user_sessions" ? "user_id" : "account_id";
+    const row = this.db.prepare(`SELECT session_string FROM ${table} WHERE ${column} = ?`).get(id) as {
+      session_string: string;
+    } | null;
+    return row ? this.fingerprintOf(row.session_string) : undefined;
+  }
+
+  private fingerprintOf(encrypted: string): string | undefined {
+    try {
+      return sessionFingerprint(decryptSecret(encrypted));
+    } catch {
+      return undefined;
+    }
   }
 
   /**
@@ -612,9 +688,9 @@ export class SessionManager {
 
     const candidate = me.username ?? telegramId;
     if (candidate === telegramId) return candidate;
-    const row = this.db.prepare("SELECT telegram_id FROM user_sessions WHERE user_id = ?").get(candidate) as
-      | { telegram_id: string | null }
-      | undefined;
+    const row = this.db
+      .prepare("SELECT telegram_id, session_string FROM user_sessions WHERE user_id = ?")
+      .get(candidate) as { telegram_id: string | null; session_string: string } | undefined;
     if (!row) return this.keyHasLiveAccess(candidate) ? telegramId : candidate;
     if (row.telegram_id !== null) return row.telegram_id === telegramId ? candidate : telegramId;
 
@@ -635,9 +711,13 @@ export class SessionManager {
     } catch {
       return null;
     }
+    // Only for the session that was asked: an import may have stored another one meanwhile.
     this.db
-      .prepare("UPDATE OR IGNORE user_sessions SET telegram_id = ? WHERE user_id = ? AND telegram_id IS NULL")
-      .run(ownerId, candidate);
+      .prepare(
+        "UPDATE OR IGNORE user_sessions SET telegram_id = ? WHERE user_id = ? AND telegram_id IS NULL AND session_string = ?",
+      )
+      .run(ownerId, candidate, row.session_string);
+    if (ownerId === telegramId && this.getPrimaryTelegramId(candidate) !== telegramId) return null;
     return ownerId === telegramId ? candidate : telegramId;
   }
 
@@ -678,7 +758,7 @@ export class SessionManager {
    * The lock-protected portion only saves the session_string; the actual `disconnect()` is
    * launched inside the lock but not awaited, so a stuck network teardown does NOT block
    * subsequent ops on this userId. Compared to wrapping the whole thing, this gives us
-   * Map-read serialisation against `destroyUserSession` / `adoptSession` without trading
+   * Map-read serialisation against `destroyUserSession` / `completeLogin` without trading
    * latency for safety.
    */
   disconnectUser(userId: string): void {
@@ -697,7 +777,7 @@ export class SessionManager {
         console.error(`[sessions] disconnect failed for ${logUser(userId)}:`, err);
       });
       session.closing = session.closing ? Promise.all([session.closing, closing]).then(() => undefined) : closing;
-      // Keep in pool! So adoptSession can logOut, and getOrCreateSession can reuse same auth key
+      // Keep in pool! So completeLogin can logOut, and getOrCreateSession can reuse same auth key
       console.log(`[sessions] Disconnected ${logUser(userId)} (kept in pool, session string preserved in SQLite)`);
     }).catch((err: unknown) => {
       console.error(`[sessions] disconnectUser lock-handler failed for ${logUser(userId)}:`, err);
@@ -707,9 +787,9 @@ export class SessionManager {
   /**
    * Store a pooled client's session string on idle disconnect, unless the row moved on.
    *
-   * A QR login or an import saves new credentials WITHOUT the per-user lock and adopts the
-   * new client only afterwards, so a disconnect queued in between still sees the old client.
-   * Writing its string back would replace the new login with the old key, which adoptSession
+   * Another container sharing the database during a rolling update may have stored a new login,
+   * so a disconnect here can still see the old client.
+   * Writing its string back would replace the new login with the old key, which completeLogin
    * then revokes: on the next restart the stored session is dead and the user is signed out.
    * The pool entry remembers the stored string its client was built from (`sessionFp`), so
    * the row is replaced only while it still holds that string. A client with no known origin
@@ -779,7 +859,7 @@ export class SessionManager {
    * save fresh credentials and adopt a new client. Comparing fingerprints makes the cleanup a
    * no-op then, instead of deleting the session the user just created.
    *
-   * QR login saves credentials WITHOUT this lock, so nothing may be awaited between the check
+   * A QR login in another container does not know this lock, so nothing may be awaited between the check
    * and the local teardown: the row is deleted and `onDestroyed` (OAuth revocation) runs in the
    * same synchronous stretch. The DELETE is also fenced by the row value, for another container
    * sharing the database during a rolling update. No `logOut`: Telegram already rejected the
@@ -815,6 +895,11 @@ export class SessionManager {
         .immediate();
       if (!destroyed) {
         console.log(`[sessions] dead-session cleanup skipped for ${logUser(userId)}: credentials changed since`);
+        if (pooled) {
+          // Stored by another container: the next request connects with it.
+          this.sessions.delete(userId);
+          void this.disconnectBounded(pooled.telegram);
+        }
         return false;
       }
 
@@ -863,6 +948,9 @@ export class SessionManager {
             session_string: string;
           } | null;
           if ((row?.session_string ?? null) !== arrived) throw new ImportConflictError();
+          if (this.db.prepare("SELECT 1 FROM ended_sessions WHERE key_id = ?").get(authKeyId(sessionString))) {
+            throw new ImportConflictError("This session was signed out when its account signed in anew");
+          }
           let previous: string | undefined;
           try {
             previous = row ? decryptSecret(row.session_string) : undefined;
@@ -1007,88 +1095,136 @@ export class SessionManager {
     return this.telegramFactory(this.apiId, this.apiHash);
   }
 
-  /** Decrypted primary session string stored for `userId`, or undefined (missing or unreadable). */
-  private storedSessionString(userId: string): string | undefined {
-    const row = this.db.prepare("SELECT session_string FROM user_sessions WHERE user_id = ?").get(userId) as {
-      session_string: string;
-    } | null;
-    if (!row) return undefined;
+  /**
+   * A QR login of the primary account: store its session and put its client to work in one
+   * step under the user's lock, so an import or another login runs before it or after it. Apart,
+   * an import in between left one session in the database and another one in use.
+   *
+   * The session this replaces is ended in Telegram, or it would stay among the devices with
+   * access to the chats. Only one of the same account: a row whose owner is not known is just
+   * overwritten. False if the row was taken by another account meanwhile; nothing is stored then.
+   */
+  async completeLogin(
+    userId: string,
+    telegramId: string,
+    sessionString: string,
+    telegram: TelegramService,
+  ): Promise<boolean> {
+    return this.withLock(userId, async () => {
+      // IMMEDIATE: during a rolling update another container shares the database.
+      const previous = this.db
+        .transaction(() => {
+          const row = this.db
+            .prepare("SELECT session_string, telegram_id FROM user_sessions WHERE user_id = ?")
+            .get(userId) as { session_string: string; telegram_id: string | null } | null;
+          if (row?.telegram_id && row.telegram_id !== telegramId) return false;
+          this.saveSessionString(userId, sessionString, telegramId);
+          return row?.telegram_id ? row.session_string : null;
+        })
+        .immediate();
+      if (previous === false) return false;
+      // The new entry goes in FIRST, so that `getSession` (called on every tool dispatch) never
+      // returns a client that is being signed out. The rest runs in the background, bounded.
+      const pooled = this.sessions.get(userId)?.telegram;
+      this.addToPool(userId, userId, {
+        telegram,
+        connectedAt: new Date(),
+        lastActivity: new Date(),
+        sessionFp: sessionFingerprint(sessionString),
+      });
+      if (pooled && pooled !== telegram) {
+        if (previous) this.replaceClient(userId, telegramId, pooled, telegram);
+        else void this.disconnectBounded(pooled);
+      }
+      if (previous) this.endStoredSession(userId, telegramId, previous, [telegram, pooled]);
+      console.log(`[sessions] Stored a login of ${logUser(userId)}`);
+      return true;
+    });
+  }
+
+  /** End a session that is no longer stored, unless one of `clients` runs on its key. In the background. */
+  private endStoredSession(
+    userId: string,
+    telegramId: string,
+    encrypted: string,
+    clients: Array<TelegramService | undefined>,
+  ): void {
+    let sessionString: string;
     try {
-      return decryptSecret(row.session_string);
+      sessionString = decryptSecret(encrypted);
     } catch {
-      return undefined;
+      return; // Unreadable: nobody can use it from here either.
     }
+    const key = authKeyId(sessionString);
+    if (clients.some((c) => c && authKeyId(c.getSessionString() ?? "") === key)) return;
+    void (async () => {
+      const telegram = this.createTempTelegram();
+      telegram.setSessionString(sessionString);
+      if ((await this.connectBounded(telegram, userId)) === "connected") {
+        await this.endSession(userId, telegramId, telegram);
+      }
+    })().catch((err: unknown) => {
+      console.error(`[sessions] could not end a replaced session of ${logUser(userId)}:`, err);
+    });
+  }
+
+  /** Let go of a client that left the pool: sign it out, unless `next` runs on the same key. */
+  private replaceClient(userId: string, telegramId: string, old: TelegramService, next: TelegramService): void {
+    const isSameKey = authKeyId(old.getSessionString() ?? "") === authKeyId(next.getSessionString() ?? "");
+    void (isSameKey ? this.disconnectBounded(old) : this.endSession(userId, telegramId, old));
   }
 
   /**
-   * Adopt an already-connected TelegramService into the session pool.
-   * Only disconnect() the old instance (stops GramJS) — does NOT logOut().
-   * This preserves the auth key so session_string in SQLite stays valid for reconnect.
-   * logOut() is only called on explicit revoke (OAuth disconnect).
+   * Sign a replaced client out of Telegram, if it is really the account that signed in anew and
+   * its session is not stored again (an import has brought it back meanwhile).
    */
-  async adoptSession(userId: string, telegram: TelegramService): Promise<void> {
-    return this.withLock(userId, () => this.adoptSessionImpl(userId, telegram));
+  private async endSession(userId: string, telegramId: string, telegram: TelegramService): Promise<void> {
+    const key = authKeyId(telegram.getSessionString() ?? "");
+    let ended = false;
+    try {
+      const isMine = await withDeadline("getMe", config.telegramConnectTimeoutMs, async () => {
+        reconnectAfresh(telegram);
+        if (!(await telegram.ensureConnected())) return false;
+        return String((await telegram.getMe()).id) === telegramId;
+      });
+      if (isMine && this.claimForSignOut(key)) {
+        ended = await withDeadline("logOut", config.telegramConnectTimeoutMs, () => telegram.logOut());
+      }
+    } catch (err) {
+      console.error(`[sessions] logOut of a replaced session failed for ${logUser(userId)}:`, err);
+    }
+    console.log(`[sessions] Replaced session of ${logUser(userId)} ended: ${ended}`);
+    if (!ended) await this.disconnectBounded(telegram);
   }
 
-  private async adoptSessionImpl(userId: string, telegram: TelegramService): Promise<void> {
-    const existing = this.sessions.get(userId);
-    // Install the new entry FIRST so concurrent `getSession(userId)` (called on every MCP
-    // tool dispatch via mcp-handler.ts:140) immediately sees the live, connected instance —
-    // never a TelegramService that is mid-logOut. The teardown of the old auth key happens
-    // fire-and-forget after the swap.
-    const adoptedSession = telegram.getSessionString();
-    this.addToPool(userId, userId, {
-      telegram,
-      connectedAt: new Date(),
-      lastActivity: new Date(),
-      ...(adoptedSession && { sessionFp: sessionFingerprint(adoptedSession) }),
-    });
-    // A request that ran between the QR save and this adoption may have pooled a second
-    // client built from the same new string. Logging that one out would revoke the login
-    // just made, so a client on the same key is only disconnected. The same goes for a
-    // client on the key stored right now (an admin import that ran in between): logOut
-    // would leave a revoked session in the database.
-    const existingString = existing?.telegram.getSessionString();
-    const sameKey =
-      existing !== undefined &&
-      ((adoptedSession !== undefined &&
-        adoptedSession !== "" &&
-        (existing.sessionFp === sessionFingerprint(adoptedSession) || existingString === adoptedSession)) ||
-        (existingString !== undefined && existingString !== "" && existingString === this.storedSessionString(userId)));
-    if (existing && existing.telegram !== telegram && sameKey) {
-      void withDeadline("disconnect", config.telegramConnectTimeoutMs, () => existing.telegram.disconnect()).catch(
-        (err: unknown) => {
-          console.error(`[sessions] disconnect of duplicate client for ${logUser(userId)}:`, err);
-        },
-      );
-    } else if (existing && existing.telegram !== telegram) {
-      // QR login created a NEW auth key on Telegram's side → the old one must be revoked.
-      // Fire-and-forget so callers (notably routes/oauth.tsx after a fresh QR flow) get a
-      // fast response. logOut failures fall back to a best-effort disconnect.
-      void (async () => {
-        try {
-          // Bounded (issue #19): fire-and-forget, so it cannot block a caller, but an
-          // unbounded version leaks a live client plus a promise that never settles for the
-          // lifetime of the process.
-          const loggedOut = await withDeadline("logOut", config.telegramConnectTimeoutMs, async () => {
-            reconnectAfresh(existing.telegram);
-            await existing.telegram.ensureConnected();
-            return existing.telegram.logOut();
-          });
-          console.log(`[sessions] Old session logOut for ${logUser(userId)}: ${loggedOut}`);
-        } catch (err: unknown) {
-          console.error(`[sessions] Old session logOut failed for ${logUser(userId)}:`, err);
+  /**
+   * Mark an auth key as signed out, unless some account is stored with it, whoever owns it. In one
+   * transaction, as an import checks the mark in its own: only one of the two gets the key.
+   */
+  private claimForSignOut(key: string): boolean {
+    return this.db
+      .transaction(() => {
+        const rows = this.db
+          .prepare("SELECT session_string FROM user_sessions UNION ALL SELECT session_string FROM telegram_accounts")
+          .all() as Array<{ session_string: string }>;
+        const isStored = rows.some((row) => {
           try {
-            // Bounded for the same reason as the logOut above: an unbounded teardown of a
-            // half-open socket never settles and leaks this task forever.
-            await withDeadline("disconnect", config.telegramConnectTimeoutMs, () => existing.telegram.disconnect());
-          } catch (disconnectError) {
-            console.error(`[sessions] disconnect of replaced session for ${logUser(userId)}:`, disconnectError);
+            return authKeyId(decryptSecret(row.session_string)) === key;
+          } catch {
+            return false;
           }
-        }
-      })();
-    }
-    console.log(`[sessions] Adopted session for ${logUser(userId)}`);
+        });
+        if (isStored) return false;
+        // Long dead by then; an import of such a session just fails to connect.
+        this.db.prepare("DELETE FROM ended_sessions WHERE ended_at < datetime('now', '-30 days')").run();
+        this.db.prepare("INSERT OR IGNORE INTO ended_sessions (key_id) VALUES (?)").run(key);
+        return true;
+      })
+      .immediate();
+  }
+
+  private async disconnectBounded(telegram: TelegramService): Promise<void> {
+    await withDeadline("disconnect", config.telegramConnectTimeoutMs, () => telegram.disconnect()).catch(() => {});
   }
 
   getActiveCount(): number {
@@ -1296,21 +1432,21 @@ export class SessionManager {
    * Resolve a user-supplied identifier (label, telegram username with/without `@`,
    * numeric account_id, or the literal "primary") to an account row this owner can
    * switch to. Returns `null` if no match. Match is case-insensitive on label and
-   * username. Numeric must be exact.
+   * username. Numeric must be exact; with an `@` it is the name of an account without a username.
+   * Throws {@link AmbiguousAccountError} when several accounts match: the first one is a guess,
+   * and messages would go out from the wrong account.
    */
   resolveAccount(ownerUserId: string, identifier: string): AccountSummary | null {
     const accounts = this.listAccounts(ownerUserId);
     const norm = identifier.trim().replace(/^@/, "").toLowerCase();
     if (norm === "primary" || norm === "0") return accounts.find((a) => a.isPrimary) ?? null;
-    const asNum = Number.parseInt(norm, 10);
-    if (Number.isInteger(asNum) && asNum > 0) {
-      return accounts.find((a) => a.accountId === asNum) ?? null;
-    }
-    return (
-      accounts.find(
-        (a) => (a.label !== null && a.label.toLowerCase() === norm) || a.telegramUserId.toLowerCase() === norm,
-      ) ?? null
+    const byId = accounts.find((a) => String(a.accountId) === identifier.trim());
+    if (byId) return byId;
+    const matches = accounts.filter(
+      (a) => (a.label !== null && a.label.toLowerCase() === norm) || a.telegramUserId.toLowerCase() === norm,
     );
+    if (matches.length > 1) throw new AmbiguousAccountError(identifier, matches);
+    return matches[0] ?? null;
   }
 
   /** Switch the owner's active account. account_id=0 means "back to primary". */
@@ -1336,10 +1472,194 @@ export class SessionManager {
   }
 
   /**
-   * Add a secondary Telegram account for this owner. Called from the add-account
-   * QR-flow after a successful login. Idempotent on `(owner_user_id, telegram_user_id)`
-   * — re-adding the same Telegram identity updates the session_string and label.
-   * Returns the resulting account_id (new or existing).
+   * Account behind a stored secondary session. "dead": Telegram refused it. "unusable": it cannot
+   * be used, but may be valid. "silent": no answer, so ask again later.
+   */
+  private async identifyAccount(ownerUserId: string, accountId: number): Promise<AccountOwner> {
+    // An RPC code is an answer ("Connection error: AUTH_KEY_DUPLICATED"), the rest is the network.
+    const isAnswer = (text: string) => /\b[A-Z]+_[A-Z_]+/.test(text) && !/FLOOD|TIMEOUT/i.test(text);
+    try {
+      const telegram = await this.ensureAccountSession(ownerUserId, accountId);
+      if (!telegram.isConnected()) {
+        if (isAuthErrorMessage(telegram.lastError)) return "dead";
+        return telegram.lastError.startsWith("Connection error:") && isAnswer(telegram.lastError)
+          ? "unusable"
+          : "silent";
+      }
+      const me = await withDeadline("getMe", config.telegramConnectTimeoutMs, () => telegram.getMe());
+      return { id: String(me.id), username: me.username ?? undefined };
+    } catch (err) {
+      if (isTelegramAuthError(err)) return "dead";
+      return isAnswer(String((err as { errorMessage?: unknown }).errorMessage ?? "")) ? "unusable" : "silent";
+    }
+  }
+
+  /** The owner's secondary accounts. An id that was read from another session than the stored one is left out. */
+  private secondaryRows(ownerUserId: string): SecondaryRow[] {
+    const rows = this.db
+      .prepare(
+        `SELECT account_id, telegram_user_id, label, telegram_id, telegram_id_session, session_string, last_used_at
+         FROM telegram_accounts WHERE owner_user_id = ? ORDER BY account_id`,
+      )
+      .all(ownerUserId) as Array<SecondaryRow & { telegram_id_session: string | null }>;
+    return rows.map(({ telegram_id_session, ...row }) => ({
+      ...row,
+      telegram_id:
+        telegram_id_session && telegram_id_session === this.fingerprintOf(row.session_string) ? row.telegram_id : null,
+    }));
+  }
+
+  /**
+   * A QR login of a secondary account: attach it to the owner, make it the active one and put its
+   * client to work. Returns its account_id, or why nothing was stored:
+   * - "already_primary": it is the owner's primary account;
+   * - "unclear": a stored account did not say whose it is, or the owner disconnected or changed
+   *   the primary account meanwhile. The user is asked to try again.
+   *
+   * The account is known by its Telegram id. By username, a new holder of the name took over the
+   * row of the previous one, and, while that one was connected, messages meant for the new
+   * account went out from the old one. An account that signs in again keeps its row under its
+   * present name, and the session it had is ended in Telegram.
+   *
+   * `ownerAttachment`: getAccountAttachmentId(owner, 0) from before the scan. The owner's key may
+   * belong to another person by the time this login has its turn.
+   */
+  async attachAccount(
+    ownerUserId: string,
+    me: { username?: string | null; id: unknown },
+    sessionString: string,
+    telegram: TelegramService,
+    label: string | null,
+    ownerAttachment: string | null,
+  ): Promise<number | "already_primary" | "unclear"> {
+    const telegramId = String(me.id);
+    const name = me.username ?? telegramId;
+    // By id when it is known: the owner's key is a username, and its holder may be another account.
+    const isPrimary = () => {
+      const primaryId = this.getPrimaryTelegramId(ownerUserId);
+      return primaryId === null ? name === ownerUserId : primaryId === telegramId;
+    };
+    // One at a time for an owner: each looks at all of the owner's accounts.
+    return this.withLock(`${ownerUserId}#accounts`, async () => {
+      // Legacy rows do not say whose they are: ask their sessions.
+      const answers = new Map<string, AccountOwner>();
+      await Promise.all(
+        this.secondaryRows(ownerUserId)
+          .filter((row) => row.telegram_id === null)
+          .map(async (row) => answers.set(row.session_string, await this.identifyAccount(ownerUserId, row.account_id))),
+      );
+
+      // Under the owner's lock: no import, login or disconnect in the middle.
+      return this.withLock(ownerUserId, async () => {
+        const stored = this.db
+          .transaction(() => {
+            if (!ownerAttachment || this.getAccountAttachmentId(ownerUserId, 0) !== ownerAttachment) return "unclear";
+            if (isPrimary()) return "already_primary";
+            const rows = this.secondaryRows(ownerUserId).map((row): KnownRow => {
+              const answer = answers.get(row.session_string);
+              const known = typeof answer === "object" ? answer : undefined;
+              return { ...row, id: row.telegram_id ?? known?.id ?? null, username: known?.username, answer };
+            });
+            // No answer from a row that is still there, or a row stored while the others were asked.
+            if (rows.some((row) => row.id === null && (!row.answer || row.answer === "silent"))) return "unclear";
+            return this.storeAttached(ownerUserId, { telegramId, name, sessionString, label }, rows);
+          })
+          .immediate();
+        if (typeof stored === "string") return stored;
+
+        // No await since the write: a call sees either the old session with its client or the new one.
+        const replaced = stored.replaced.map((row) => {
+          const key = secondaryKey(ownerUserId, row.account_id);
+          const client = this.sessions.get(key)?.telegram;
+          this.sessions.delete(key);
+          return { row, client };
+        });
+        this.addToPool(secondaryKey(ownerUserId, stored.accountId), ownerUserId, {
+          telegram,
+          connectedAt: new Date(),
+          lastActivity: new Date(),
+          sessionFp: sessionFingerprint(sessionString),
+        });
+        for (const { row, client } of replaced) {
+          if (client && client !== telegram) this.replaceClient(ownerUserId, telegramId, client, telegram);
+          this.endStoredSession(ownerUserId, telegramId, row.session_string, [telegram, client]);
+        }
+        return stored.accountId;
+      });
+    });
+  }
+
+  /** The database part of {@link attachAccount}, in its transaction. `replaced`: rows whose session is of no use now. */
+  private storeAttached(
+    ownerUserId: string,
+    login: { telegramId: string; name: string; sessionString: string; label: string | null },
+    rows: KnownRow[],
+  ): { accountId: number; replaced: KnownRow[] } {
+    const lower = login.name.toLowerCase();
+    // One row for the account that signs in: its new session works for sure. Two rows of another
+    // account stay until it signs in itself, as it is not known which of their sessions is the
+    // last one that works, and either does for that account.
+    const mine = rows.filter((row) => row.id === login.telegramId);
+    const [kept] = mine;
+    // Of a refused session, the name belongs to somebody who can prove it.
+    const isRefused = (row: KnownRow) =>
+      row.id === null && row.answer === "dead" && row.telegram_user_id.toLowerCase() === lower;
+    const useless = rows.filter((row) => (mine.includes(row) && row !== kept) || isRefused(row));
+    for (const row of useless) {
+      this.db.prepare("DELETE FROM telegram_accounts WHERE account_id = ?").run(row.account_id);
+    }
+
+    // Names and ids are set anew, as accounts may have swapped them: free them all first.
+    this.db
+      .prepare(
+        "UPDATE telegram_accounts SET telegram_id = NULL, telegram_user_id = '#' || account_id WHERE owner_user_id = ?",
+      )
+      .run(ownerUserId);
+    const others = rows.filter((row) => row !== kept && !useless.includes(row));
+    const taken = new Set([lower, ...others.map((row) => row.telegram_user_id.toLowerCase())]);
+    for (const row of others) {
+      let shown = row.telegram_user_id;
+      if (shown.toLowerCase() === lower) {
+        // Another account, which had this name before.
+        const id = row.id ?? `account-${row.account_id}`;
+        const names = [row.username, id, `${id}-${row.account_id}`];
+        shown = names.find((n) => n && !taken.has(n.toLowerCase())) as string;
+        taken.add(shown.toLowerCase());
+      }
+      const isFirst = others.find((other) => other.id === row.id) === row;
+      const id = isFirst ? row.id : null;
+      this.db
+        .prepare(
+          "UPDATE telegram_accounts SET telegram_user_id = ?, telegram_id = ?, telegram_id_session = ? WHERE account_id = ?",
+        )
+        .run(shown, id, id && (this.fingerprintOf(row.session_string) ?? null), row.account_id);
+    }
+
+    const labelled = mine
+      .filter((row) => row.label !== null)
+      .sort((a, b) => (a.last_used_at < b.last_used_at ? 1 : -1));
+    const label = login.label ?? labelled[0]?.label ?? null;
+    const accountId = kept?.account_id ?? this.addAccount(ownerUserId, login.name, login.sessionString, label);
+    this.db
+      .prepare(
+        `UPDATE telegram_accounts SET telegram_user_id = ?, telegram_id = ?, telegram_id_session = ?, session_string = ?,
+           label = ?, last_used_at = datetime('now') WHERE account_id = ?`,
+      )
+      .run(
+        login.name,
+        login.telegramId,
+        sessionFingerprint(login.sessionString),
+        encryptSecret(login.sessionString),
+        label,
+        accountId,
+      );
+    this.setActiveAccount(ownerUserId, accountId);
+    return { accountId, replaced: kept ? [...useless, kept] : useless };
+  }
+
+  /**
+   * Store a secondary account under its name; a row with that very name is overwritten. The QR
+   * login goes through {@link attachAccount}, which first sorts out whose name it is.
    */
   addAccount(ownerUserId: string, telegramUserId: string, sessionString: string, label: string | null): number {
     const existing = this.db
@@ -1415,6 +1735,8 @@ export class SessionManager {
     if (accountId === 0) return this.getOrCreateSession(ownerUserId);
     const key = secondaryKey(ownerUserId, accountId);
     const connected = await this.withLock(key, async () => {
+      // Even a connected one: the version before this one gave the row to another account.
+      this.dropOutdatedClient(key, () => this.storedFingerprint("telegram_accounts", accountId));
       const pooled = this.sessions.get(key);
       if (pooled) {
         pooled.lastActivity = new Date();
@@ -1433,7 +1755,9 @@ export class SessionManager {
             );
           }
         }
-        return pooled.telegram;
+        // A login may have replaced it meanwhile, here or in another container.
+        this.dropOutdatedClient(key, () => this.storedFingerprint("telegram_accounts", accountId));
+        return this.sessions.get(key) === pooled ? pooled.telegram : "changed";
       }
       const row = this.db
         .prepare("SELECT session_string FROM telegram_accounts WHERE owner_user_id = ? AND account_id = ?")
@@ -1451,21 +1775,23 @@ export class SessionManager {
         return null;
       }
       const telegram = this.telegramFactory(this.apiId, this.apiHash);
-      telegram.setSessionString(decryptSecret(row.session_string));
+      const sessionString = decryptSecret(row.session_string);
+      const sessionFp = sessionFingerprint(sessionString);
+      telegram.setSessionString(sessionString);
       const connected = (await this.connectBounded(telegram, ownerUserId)) === "connected";
-      // The owner's accounts may have been wiped while this connect waited (dead-session
-      // cleanup runs under the owner's lock, not this one): don't resurrect a removed account.
-      const stillThere = this.db
-        .prepare("SELECT 1 FROM telegram_accounts WHERE owner_user_id = ? AND account_id = ?")
-        .get(ownerUserId, accountId);
-      if (connected && stillThere) {
-        this.addToPool(key, ownerUserId, { telegram, connectedAt: new Date(), lastActivity: new Date() });
+      // While this connect waited, the owner's accounts may have been wiped (dead-session cleanup
+      // runs under the owner's lock, not this one), or the account may have signed in anew: a
+      // removed account does not come back, and a session replaced by then does not either.
+      const storedFp = this.storedFingerprint("telegram_accounts", accountId);
+      if (connected && storedFp === sessionFp) {
+        this.addToPool(key, ownerUserId, { telegram, connectedAt: new Date(), lastActivity: new Date(), sessionFp });
       } else if (connected) {
-        void withDeadline("disconnect", config.telegramConnectTimeoutMs, () => telegram.disconnect()).catch(() => {});
+        void this.disconnectBounded(telegram);
       }
-      return telegram;
+      return storedFp && storedFp !== sessionFp ? "changed" : telegram;
     });
     // Outside the lock: whatever is active now may need this very lock.
+    if (connected === "changed") return this.connectAccount(ownerUserId, accountId, orActive);
     return connected ?? this.ensureActiveSession(ownerUserId);
   }
 

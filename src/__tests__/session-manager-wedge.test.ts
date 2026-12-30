@@ -264,10 +264,10 @@ describe("SessionManager.markUnhealthy (issue #19)", () => {
     const first = new HealthyTelegramService();
     const second = new HealthyTelegramService();
     const { sm } = makeManager([]);
-    sm.saveSessionString("user-G", "session-G");
-
-    await sm.adoptSession("user-G", first as unknown as TelegramService);
-    await sm.adoptSession("user-G", second as unknown as TelegramService);
+    first.setSessionString("session-G1");
+    second.setSessionString("session-G2");
+    await sm.completeLogin("user-G", "7", "session-G1", first as unknown as TelegramService);
+    await sm.completeLogin("user-G", "7", "session-G2", second as unknown as TelegramService);
     assert.equal(sm.getSession("user-G"), second as unknown as TelegramService, "precondition: pool moved on");
 
     // The late report names the OLD client — it must be ignored.
@@ -421,6 +421,9 @@ describe("destroyUserSession stays bounded (issue #19 review finding)", () => {
 describe("sign-out does not wait for someone else's hung connect", () => {
   /** The core shares one attempt between callers; markUnhealthy() lets the next one start anew. */
   class SharedAttempt extends HealthyTelegramService {
+    async getMe() {
+      return { id: 7 };
+    }
     attempt: Promise<never> | undefined;
     signedOut = 0;
     override isConnected(): boolean {
@@ -444,7 +447,7 @@ describe("sign-out does not wait for someone else's hung connect", () => {
   async function withHungAttempt(userId: string) {
     const client = new SharedAttempt();
     const { sm } = makeManager([client]);
-    sm.saveSessionString(userId, `session-${userId}`);
+    sm.saveSessionString(userId, `session-${userId}`, "7");
     await sm.getOrCreateSession(userId);
     client.attempt = never();
     return { sm, client };
@@ -456,13 +459,12 @@ describe("sign-out does not wait for someone else's hung connect", () => {
     assert.equal(client.signedOut, 1);
   });
 
-  it("adoptSession revokes the key of the replaced login", async () => {
+  it("a new login revokes the key of the replaced one", async () => {
     const { sm, client } = await withHungAttempt("user-T");
     const fresh = new HealthyTelegramService();
     fresh.setSessionString("session-new");
     await fresh.connect();
-    sm.saveSessionString("user-T", "session-new");
-    await sm.adoptSession("user-T", fresh as unknown as TelegramService);
+    await sm.completeLogin("user-T", "7", "session-new", fresh as unknown as TelegramService);
     await new Promise((resolve) => setTimeout(resolve, 100));
     assert.equal(client.signedOut, 1);
     assert.deepEqual(fresh.unhealthyReasons, [], "the new login is left alone");
