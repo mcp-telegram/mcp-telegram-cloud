@@ -1449,7 +1449,11 @@ export class SessionManager {
     return matches[0] ?? null;
   }
 
-  /** Switch the owner's active account. account_id=0 means "back to primary". */
+  /**
+   * Switch the owner's active account. account_id=0 means "back to primary".
+   * Every commit here waits for the disk on the event loop, so choosing the account that is
+   * already active writes nothing, and a switch is a single commit.
+   */
   setActiveAccount(ownerUserId: string, accountId: number): void {
     if (accountId !== 0) {
       const exists = this.db
@@ -1457,18 +1461,21 @@ export class SessionManager {
         .get(ownerUserId, accountId);
       if (!exists) throw new Error(`Account ${accountId} not found for owner ${logUser(ownerUserId)}`);
     }
-    this.db
-      .prepare(
-        `INSERT INTO active_account (owner_user_id, account_id, switched_at)
-         VALUES (?, ?, datetime('now'))
-         ON CONFLICT(owner_user_id) DO UPDATE SET account_id = excluded.account_id, switched_at = excluded.switched_at`,
-      )
-      .run(ownerUserId, accountId);
-    if (accountId > 0) {
+    if (this.getActiveAccountId(ownerUserId) === accountId) return;
+    this.db.transaction(() => {
       this.db
-        .prepare("UPDATE telegram_accounts SET last_used_at = datetime('now') WHERE account_id = ?")
-        .run(accountId);
-    }
+        .prepare(
+          `INSERT INTO active_account (owner_user_id, account_id, switched_at)
+           VALUES (?, ?, datetime('now'))
+           ON CONFLICT(owner_user_id) DO UPDATE SET account_id = excluded.account_id, switched_at = excluded.switched_at`,
+        )
+        .run(ownerUserId, accountId);
+      if (accountId > 0) {
+        this.db
+          .prepare("UPDATE telegram_accounts SET last_used_at = datetime('now') WHERE account_id = ?")
+          .run(accountId);
+      }
+    })();
   }
 
   /**

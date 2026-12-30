@@ -1,5 +1,10 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { ShapeOutput, ZodRawShapeCompat } from "@modelcontextprotocol/sdk/server/zod-compat.js";
+import {
+  type AnyObjectSchema,
+  objectFromShape,
+  type ShapeOutput,
+  type ZodRawShapeCompat,
+} from "@modelcontextprotocol/sdk/server/zod-compat.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { TelegramService } from "@overpod/mcp-telegram/service";
 import { isTelegramAuthError } from "./auth-errors.js";
@@ -373,6 +378,24 @@ function activeAccount(sessions: SessionManager | undefined, userId: string | un
 const sameAccount = (a: CallAccount, b: CallAccount): boolean =>
   a.accountId === b.accountId && a.attachmentId === b.attachmentId;
 
+/** Object schemas built from the tools' raw shapes, shared by every MCP session. */
+const objectSchemas = new WeakMap<ZodRawShapeCompat, AnyObjectSchema>();
+
+/**
+ * The SDK builds a new object schema from a raw shape on every registration, and registration
+ * runs once per MCP session: a third to a half of a session's memory went to identical copies
+ * (measured 29.12.2026). A ready schema is taken as is, so each one is built once, by the same
+ * SDK function.
+ */
+function sharedObjectSchema(shape: ZodRawShapeCompat): AnyObjectSchema {
+  let schema = objectSchemas.get(shape);
+  if (!schema) {
+    schema = objectFromShape(shape);
+    objectSchemas.set(shape, schema);
+  }
+  return schema;
+}
+
 /**
  * Wire a list of ToolDefinition entries onto an MCP server, applying common cross-cutting concerns
  * (rate-limit check → onToolCall logging → connection check → handler invocation → duration logging
@@ -410,7 +433,7 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
       title: string;
       description: string;
       annotations: ToolAnnotations & { title?: string };
-      inputSchema?: ZodRawShapeCompat;
+      inputSchema?: AnyObjectSchema;
     } = {
       title: tool.title ?? deriveTitle(tool.name),
       description: tool.description,
@@ -421,7 +444,7 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
     // and flagged all 174 tools without it. Additive only: the value is identical and no
     // hint changes, so the tool contract under OpenAI review is untouched.
     config.annotations = { ...tool.annotations, title: config.title };
-    if (tool.inputSchema) config.inputSchema = tool.inputSchema;
+    if (tool.inputSchema) config.inputSchema = sharedObjectSchema(tool.inputSchema);
 
     // Gated set, not the raw hint: CONFIRMED_WRITE tools carry destructiveHint for the
     // host's confirmation prompt but must not require the destructive opt-in.
