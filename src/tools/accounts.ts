@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AccountSignedOutError } from "../account-signed-out.js";
 import { type AccountSummary, AmbiguousAccountError, type SessionManager } from "../session-manager.js";
 import type { ToolDefinition } from "../tool-registry.js";
 import { CONFIRMED_WRITE_LOCAL, errorResult, SERVER_DESTRUCTIVE, SERVER_READ, textResult } from "./helpers.js";
@@ -38,12 +39,14 @@ const fmt = (a: {
   label: string | null;
   isPrimary: boolean;
   isActive: boolean;
+  signedOut?: boolean;
 }): string => {
   const tag = a.isActive ? "⭐ " : "   ";
   const id = a.isPrimary ? "primary" : String(a.accountId);
   const labelPart = a.label ? ` — ${a.label}` : "";
   const primaryNote = a.isPrimary ? " (primary, OAuth-bound)" : "";
-  return `${tag}[${id}] @${a.telegramUserId}${labelPart}${primaryNote}`;
+  const signedOut = a.signedOut ? " (signed out by Telegram: add it again with telegram-accounts-add)" : "";
+  return `${tag}[${id}] @${a.telegramUserId}${labelPart}${primaryNote}${signedOut}`;
 };
 
 export const ACCOUNTS_TOOLS: ToolDefinition[] = [
@@ -88,7 +91,10 @@ export const ACCOUNTS_TOOLS: ToolDefinition[] = [
       }
       const id = active.isPrimary ? "primary" : String(active.accountId);
       const labelPart = active.label ? ` — ${active.label}` : "";
-      return textResult(`Active: [${id}] @${active.telegramUserId}${labelPart}`);
+      const signedOut = sessions.signedOutError(userId, active.accountId);
+      return textResult(
+        `Active: [${id}] @${active.telegramUserId}${labelPart}${signedOut ? `\n${signedOut.message}` : ""}`,
+      );
     },
   },
 
@@ -111,10 +117,20 @@ export const ACCOUNTS_TOOLS: ToolDefinition[] = [
         );
       }
       const accountId = target.isPrimary ? 0 : target.accountId;
+      // Before any await: a switch that waits for Telegram must not undo a later one. So an account
+      // that turns out to be signed out is active too, and nothing goes out from the previous one.
       sessions.setActiveAccount(userId, accountId);
       // Materialise the new account's TelegramService eagerly so the next tool
       // call doesn't pay the connect cost itself.
-      await sessions.ensureActiveSession(userId);
+      try {
+        await sessions.ensureActiveSession(userId, accountId);
+      } catch (err) {
+        if (!(err instanceof AccountSignedOutError)) throw err;
+        const isActive = sessions.getActiveAccountId(userId) === accountId;
+        return errorResult(
+          `${err.message}${isActive ? " Until then calls fail: it was made the active account, as you asked." : ""}`,
+        );
+      }
       const labelPart = target.label ? ` (${target.label})` : "";
       return textResult(`Switched to @${target.telegramUserId}${labelPart}. The next tool call will use this account.`);
     },

@@ -39,7 +39,12 @@ import type { openUrlStream } from "./url-fetcher.js";
 /** Without `accountId`, the active account is checked. */
 export type RequireConnection = (accountId?: number) => Promise<string | null>;
 /** `client` is the instance whose call failed, so only that session is judged dead (cloud#42). */
-export type OnSessionRevoked = (client?: TelegramService) => Promise<void>;
+/**
+ * Telegram refused the session of `client`, of the account `accountId`. Returns what to tell the
+ * user when it is not the usual {@link SESSION_REVOKED_MSG}: a secondary account is added again,
+ * the connector stays connected.
+ */
+export type OnSessionRevoked = (client?: TelegramService, accountId?: number) => Promise<string | undefined>;
 /**
  * issue #19 — invoked when a tool call or its connection check breached its deadline.
  * The implementation (mcp-handler) drops the user's in-memory TelegramService so the next
@@ -265,6 +270,7 @@ async function handleToolError(
   toolName: string,
   caller: CallerLogFields = {},
   client?: TelegramService,
+  accountId?: number,
 ): Promise<CallToolResult> {
   const msg = (e as Error).message ?? String(e);
   // Only a real Telegram RPC error counts: text matching let a chat title or a remote URL
@@ -292,8 +298,8 @@ async function handleToolError(
         isError: true,
       };
     }
-    onRevoked(client).catch(() => {});
-    return { content: [{ type: "text", text: SESSION_REVOKED_MSG }], isError: true };
+    const text = await onRevoked(client, accountId).catch(() => undefined);
+    return { content: [{ type: "text", text: text ?? SESSION_REVOKED_MSG }], isError: true };
   }
   const logged = loggableToolError(msg);
   logger.error(`Tool error in ${toolName}: ${logged}`, {
@@ -402,7 +408,7 @@ function sharedObjectSchema(shape: ZodRawShapeCompat): AnyObjectSchema {
  * → centralized error mapping).
  */
 export function registerAllTools(server: McpServer, tools: readonly ToolDefinition[], opts: RegisterAllOptions): void {
-  const onRevoked = opts.onSessionRevoked ?? (async () => {});
+  const onRevoked = opts.onSessionRevoked ?? (async () => undefined);
   // Who made the call, in the same form `tool.call` logs it. Without it slow or failing calls
   // cannot be told apart as "one heavy user" vs "everyone": a single user whose calls queue
   // behind their own per-user lock routinely pushes 20-35% of all calls over 5s.
@@ -606,7 +612,7 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
             ...caller,
           });
           if (isDestructive) opts.recordDestructive?.(tool.name, args, "error");
-          return { content: [{ type: "text", text: connErr }] };
+          return { content: [{ type: "text", text: connErr }], isError: true };
         }
       }
 
@@ -725,7 +731,7 @@ export function registerAllTools(server: McpServer, tools: readonly ToolDefiniti
             }
             const custom = await tool.onError?.(e, caller);
             if (custom) return custom;
-            return await handleToolError(e, onRevoked, tool.name, caller, handlerClient);
+            return await handleToolError(e, onRevoked, tool.name, caller, handlerClient, account.accountId);
           }
         },
       );

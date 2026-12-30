@@ -28,6 +28,8 @@ export function loggableToolError(msg: string): string {
  * or invite link. Each pattern is one template, matched across lines up to its fixed tail.
  */
 const QUOTED_INPUT: ReadonlyArray<readonly [RegExp, string]> = [
+  // Ours (AccountSignedOutError): the username and the label of the account.
+  [/(Telegram signed this account out: \[\d+\] )[\s\S]*(?=\. Your other accounts are not affected)/, "$1…"],
   [/(No user has )"[\s\S]*"(?= as username)/, '$1"…"'],
   [/(Cannot find any entity corresponding to )"[\s\S]*"/, '$1"…"'],
   [/(Cannot cast )[\s\S]*(?= to any kind of )/, "$1…"],
