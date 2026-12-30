@@ -172,6 +172,39 @@ describe("SessionManager multi-account — switch & active routing", () => {
     assert.equal(accounts.find((a) => a.accountId === id)?.isActive, true);
   });
 
+  it("choosing the account that is already active writes nothing", () => {
+    const sm = makeManager();
+    sm.saveSessionString("alex", "primary");
+    const id = sm.addAccount("alex", "test1", "ss1", null);
+    const written = () => (sm.getDb().prepare("SELECT total_changes() AS n").get() as { n: number }).n;
+
+    let before = written();
+    sm.setActiveAccount("alex", 0);
+    assert.equal(written() - before, 0, "primary is active by default");
+
+    sm.setActiveAccount("alex", id);
+    assert.equal(written() - before, 2, "a real switch is written");
+
+    before = written();
+    sm.setActiveAccount("alex", id);
+    assert.equal(written() - before, 0, "repeated switch");
+    assert.equal(sm.getActiveAccountId("alex"), id);
+
+    sm.setActiveAccount("alex", 0);
+    assert.equal(sm.getActiveAccountId("alex"), 0);
+  });
+
+  it("a switch is one commit: when its second write fails, the first is undone", () => {
+    const sm = makeManager();
+    sm.saveSessionString("alex", "primary");
+    const id = sm.addAccount("alex", "test1", "ss1", null);
+    sm.getDb().exec(
+      "CREATE TRIGGER fail_last_used BEFORE UPDATE OF last_used_at ON telegram_accounts BEGIN SELECT RAISE(ABORT, 'disk'); END",
+    );
+    assert.throws(() => sm.setActiveAccount("alex", id), /disk/);
+    assert.equal(sm.getActiveAccountId("alex"), 0);
+  });
+
   it("getSession routes through active_account: returns secondary's instance after switch", async () => {
     const sm = makeManager();
     sm.saveSessionString("alex", "primary-session");

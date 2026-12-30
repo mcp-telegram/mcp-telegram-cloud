@@ -7,6 +7,14 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.77.3] - 2026-12-30
+
+### Changed
+
+- The service needs less memory for each connected client, and choosing the
+  account that is already active no longer waits for the database. Tools and their
+  answers are the same.
+
 ## [2.77.2] - 2026-12-30
 
 ### Fixed
