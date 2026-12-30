@@ -6,7 +6,7 @@ import {
   type ZodRawShapeCompat,
 } from "@modelcontextprotocol/sdk/server/zod-compat.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import type { TelegramService } from "@overpod/mcp-telegram/service";
+import { ChatLookupError, type TelegramService } from "@overpod/mcp-telegram/service";
 import { SESSION_REVOKED_MSG } from "./account-signed-out.js";
 import { isTelegramAuthError } from "./auth-errors.js";
 import { type CallerLogFields, callerLogFields } from "./caller-log-fields.js";
@@ -310,7 +310,11 @@ async function handleToolError(
     ...tlParseErrorFields(e),
     ...caller,
   });
-  return { content: [{ type: "text", text: toolErrorText(msg) }], isError: true };
+  // A refusal that names chats goes out as it is: a name can hold any words toolErrorText looks for.
+  return {
+    content: [{ type: "text", text: e instanceof ChatLookupError ? `Error: ${msg}` : toolErrorText(msg) }],
+    isError: true,
+  };
 }
 
 /**

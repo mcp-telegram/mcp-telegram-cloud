@@ -1,4 +1,9 @@
-import { BOT_RESPONSE_TIMEOUT_TEXT, deleteMessagesText, NOT_A_VOICE_TEXT } from "@overpod/mcp-telegram/service";
+import {
+  BOT_RESPONSE_TIMEOUT_TEXT,
+  ChatLookupError,
+  deleteMessagesText,
+  NOT_A_VOICE_TEXT,
+} from "@overpod/mcp-telegram/service";
 import { z } from "zod";
 import type { ToolDefinition } from "../tool-registry.js";
 import {
@@ -10,9 +15,11 @@ import {
   errorResult,
   exactValue,
   formatMarkAsReadResult,
+  MAX_POLL_OPTIONS,
   messageText,
   OUTBOUND_WRITE,
   oneLine,
+  pollOptionIdField,
   premiumOnlyOnError,
   READ_OPEN,
   renderMessage,
@@ -203,26 +210,42 @@ export const MESSAGING_TOOLS: ToolDefinition[] = [
 
   {
     name: "telegram-vote-poll",
-    description: "Vote in a poll by option index (single or multi-choice). Empty array retracts vote.",
+    description:
+      "Vote in a poll by option index, or by option ID with optionIds (single or multi-choice). Empty optionIndexes retracts the vote.",
     inputSchema: {
       chatId: z.string().describe("Chat ID or username"),
       messageId: z.number().int().positive().describe("Message ID of the poll"),
       optionIndexes: z
-        .array(z.number().int().min(0).max(9))
+        .array(
+          z
+            .number()
+            .int()
+            .min(0)
+            .max(MAX_POLL_OPTIONS - 1),
+        )
         .min(0)
-        .max(10)
+        .max(MAX_POLL_OPTIONS)
         .describe("Zero-based option indexes. Empty [] retracts vote."),
+      optionIds: z
+        .array(pollOptionIdField)
+        .max(MAX_POLL_OPTIONS)
+        .optional()
+        .describe(
+          "IDs of the same options from telegram-get-poll-results: as many as optionIndexes, in the same order. When given, the vote goes by ID and cannot land on another answer if options were added or removed meanwhile.",
+        ),
     },
     annotations: CONFIRMED_WRITE_PUBLIC,
-    handler: async ({ chatId, messageId, optionIndexes }, { telegram }) => {
-      const result = await telegram.sendPollVote(chatId, messageId, optionIndexes);
+    handler: async ({ chatId, messageId, optionIndexes, optionIds }, { telegram }) => {
+      const result = await telegram.sendPollVote(chatId, messageId, optionIndexes, optionIds);
       if (optionIndexes.length === 0) {
         return textResult(`Retracted vote from poll #${messageId}`);
       }
+      const chosen = result.chosenLabels.map((l, i) => {
+        const id = optionIds?.[i];
+        return `${id === undefined ? "" : `(id ${id}) `}${JSON.stringify(oneLine(l))}`;
+      });
       return textResult(
-        sanitize(
-          `Voted in poll #${messageId}: option(s) ${result.chosenLabels.map((l) => JSON.stringify(oneLine(l))).join(", ")} | Total: ${result.totalVoters} voters`,
-        ),
+        sanitize(`Voted in poll #${messageId}: option(s) ${chosen.join(", ")} | Total: ${result.totalVoters} voters`),
       );
     },
   },
@@ -506,6 +529,7 @@ export const MESSAGING_TOOLS: ToolDefinition[] = [
       return textResult(sanitize(text) || "No translations");
     },
     onError: (e) => {
+      if (e instanceof ChatLookupError) return null; // Its text names chats: "Joanna Premium".
       const msg = e instanceof Error ? e.message : String(e);
       if (/PREMIUM|PAYMENT_REQUIRED|TRANSLATE_REQ/i.test(msg)) {
         return {

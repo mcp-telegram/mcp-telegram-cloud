@@ -454,7 +454,7 @@
       "step2Title": "Verstuur een enkel bestand of spraakbericht",
       "step2Desc": "Zeg: \"Stuur deze PDF naar @friend\" met de uploadId of URL. De AI roept telegram-send-file aan. Voor spraakberichten (OGG/Opus heeft voorkeur, M4A/MP3 werken ook) gebruik telegram-send-voice. Voor ronde video-notities gebruik telegram-send-video-note.",
       "step3Title": "Verstuur een album van 2-10 bestanden",
-      "step3Desc": "Zeg: \"Stuur deze 5 foto's als album naar mijn familiechat, met bijschriften.\" De AI roept telegram-send-album aan. Elk item krijgt een eigen uploadId of URL en een optioneel bijschrift, en komt aan als bestand in plaats van als gecomprimeerde foto. Het bijschrift van het eerste item verschijnt in Telegram als bijschrift van het album.",
+      "step3Desc": "Zeg: \"Stuur deze 5 foto's als album naar mijn familiechat, met bijschriften.\" De AI roept telegram-send-album aan. Elk item krijgt een eigen uploadId of URL en een optioneel bijschrift. Het bijschrift van het eerste item verschijnt in Telegram als bijschrift van het album. Standaard komen items aan als bestanden. Vraag je om gewone foto's, dan zijn JPEG-, PNG- en WebP-afbeeldingen direct in de chat te zien, maar Telegram comprimeert ze.",
       "step4Title": "Stel een nieuwe profielfoto in",
       "step4Desc": "Zeg: \"Stel dit in als mijn Telegram-profielfoto\" met een uploadId of URL. De AI roept telegram-set-profile-photo aan. Zowel afbeeldingen als korte MP4's werken. Gebruik fallback:true als u wilt dat de foto getoond wordt wanneer uw account privé is.",
       "promptsHeading": "Probeer deze prompts",

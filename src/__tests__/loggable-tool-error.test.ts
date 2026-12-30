@@ -23,10 +23,31 @@ describe("loggableToolError", () => {
       "Not a channel: secretname",
       'No user has "https://t.me/+secretname" as username',
       "allowUsers entries are not valid users: secretname, other",
+      '"secret \\" is 5 bytes; Telegram.heic" is not a JPEG, PNG or WebP image, so it cannot go as a photo. Nothing was sent. Send it as a file.',
+      '"secretname.png" is 11000000 bytes; Telegram takes photos of up to 10485760 bytes. Nothing was sent. Send it as a file.',
       "Rate limit: Telegram requires a 100s wait for getMegagroupStats secretname. Try again in 2 minute(s).",
       'Network error after 3 retries: No user has "secretname" as username. Check your connection.',
     ]) {
       assert.doesNotMatch(loggableToolError(msg), /secret|\+1000/, msg);
+    }
+  });
+
+  it("does not show the bytes of a poll option, which may spell a text", () => {
+    const msg = "The poll has no option with ID 416e737765722041: read its results again to see the current options";
+    assert.equal(loggableToolError(msg), msg.replace("416e737765722041", "…"));
+  });
+
+  it("drops the names of similar chats, also with a quote and a period in them", () => {
+    const refusal = (names: string) =>
+      `There is no chat "ann". Nothing was done: only a part of a name matches, and that may be somebody else. Ask the user which chat is meant, then repeat with its ID:\n${names}`;
+    for (const names of [
+      "  Joanna secret (10)",
+      '  Joanna". Secret (10)\n  Hanna". (11)',
+      '  Joanna network"."secret (10)',
+    ]) {
+      for (const prefix of ["", "Error: "]) {
+        assert.equal(loggableToolError(prefix + refusal(names)), 'There is no chat "…".');
+      }
     }
   });
 

@@ -25,10 +25,10 @@ const poll = (resultsHidden: boolean) => ({
   isQuiz: false,
   isMulti: false,
   totalVoters: 3,
-  ...(resultsHidden && { resultsHidden: true }),
+  ...(resultsHidden && { resultsHidden: true, resultsHiddenReason: "until_closed" }),
   options: [
-    { index: 0, text: "A", votes: 0, percent: 0, chosen: true },
-    { index: 1, text: "B", votes: 0, percent: 0, chosen: false },
+    { index: 0, id: "30", text: "A", votes: 0, percent: 0, chosen: true },
+    { index: 1, id: "31", text: "B", votes: 0, percent: 0, chosen: false },
   ],
 });
 
@@ -37,7 +37,25 @@ describe("outputs that follow the teleproto-based core", () => {
     const hidden = text(
       await run("telegram-get-poll-results", { chatId: "1", messageId: 2 }, { getPollResults: async () => poll(true) }),
     );
-    assert.equal(hidden, "Pick one — 3 voters (per-option results hidden until the poll closes)\n  [0] A ✓\n  [1] B");
+    assert.equal(
+      hidden,
+      'Pick one — 3 voters (per-option results hidden until the poll closes)\n  [0] (id 30) ✓ "A"\n  [1] (id 31) "B"',
+    );
+    const beforeVote = text(
+      await run(
+        "telegram-get-poll-results",
+        { chatId: "1", messageId: 2 },
+        {
+          getPollResults: async () => ({
+            ...poll(true),
+            resultsHiddenReason: "until_voted",
+            options: poll(true).options.map((o) => ({ ...o, chosen: false })),
+          }),
+        },
+      ),
+    );
+    assert.match(beforeVote, /— 3 voters \(per-option results hidden until you vote\)\n/);
+    assert.doesNotMatch(beforeVote, /[✓★]/);
     const real = text(
       await run(
         "telegram-get-poll-results",
@@ -45,12 +63,12 @@ describe("outputs that follow the teleproto-based core", () => {
         { getPollResults: async () => poll(false) },
       ),
     );
-    assert.equal(real, "Pick one — 3 voters\n  [0] A — 0 (0%) ✓\n  [1] B — 0 (0%)");
+    assert.equal(real, 'Pick one — 3 voters\n  [0] (id 30) ✓ "A" — 0 (0%)\n  [1] (id 31) "B" — 0 (0%)');
     const closed = text(
       await run(
         "telegram-get-poll-results",
         { chatId: "1", messageId: 2 },
-        { getPollResults: async () => ({ ...poll(true), isClosed: true }) },
+        { getPollResults: async () => ({ ...poll(true), isClosed: true, resultsHiddenReason: undefined }) },
       ),
     );
     assert.match(closed, /\[closed\] — 3 voters \(per-option results unavailable\)/);

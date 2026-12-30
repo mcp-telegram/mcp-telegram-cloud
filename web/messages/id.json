@@ -454,7 +454,7 @@
       "step2Title": "Kirim satu file atau voice note",
       "step2Desc": "Katakan: \"Kirim PDF ini ke @friend\" dengan uploadId atau URL. AI memanggil telegram-send-file. Untuk pesan suara (OGG/Opus lebih disarankan, M4A/MP3 juga bisa) gunakan telegram-send-voice. Untuk pesan video bulat gunakan telegram-send-video-note.",
       "step3Title": "Kirim album berisi 2-10 file",
-      "step3Desc": "Katakan: \"Kirim 5 foto ini ke obrolan keluarga saya sebagai album, dengan keterangan.\" AI memanggil telegram-send-album. Setiap item mendapatkan uploadId atau URL-nya sendiri serta keterangan opsional, dan tiba sebagai file, bukan sebagai foto yang dikompresi. Keterangan item pertama muncul sebagai keterangan album di Telegram.",
+      "step3Desc": "Katakan: \"Kirim 5 foto ini ke obrolan keluarga saya sebagai album, dengan keterangan.\" AI memanggil telegram-send-album. Setiap item mendapatkan uploadId atau URL-nya sendiri serta keterangan opsional. Keterangan item pertama muncul sebagai keterangan album di Telegram. Secara default, item tiba sebagai file. Jika Anda meminta foto biasa, gambar JPEG, PNG, dan WebP langsung terlihat di obrolan, tetapi Telegram mengompresinya.",
       "step4Title": "Tetapkan foto profil baru",
       "step4Desc": "Katakan: \"Jadikan ini foto profil Telegram saya\" dengan uploadId atau URL. AI memanggil telegram-set-profile-photo. Gambar maupun MP4 pendek sama-sama berfungsi. Gunakan fallback:true bila Anda ingin foto ditampilkan saat akun Anda dalam mode privat.",
       "promptsHeading": "Coba prompt berikut",

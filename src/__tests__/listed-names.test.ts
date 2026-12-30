@@ -130,14 +130,17 @@ const LISTS: Array<{ tool: string; args?: Record<string, unknown>; answers: (mak
         getPollResults: {
           question: name("question"),
           totalVoters: 1,
-          options: [{ index: 0, text: name("option"), votes: 1, percent: 100 }],
+          options: [{ index: 0, id: "30", text: name("option"), votes: 1, percent: 100 }],
         },
       }),
     },
     {
       tool: "telegram-get-poll-voters",
       answers: ({ name }) => ({
-        getPollVoters: { total: 1, voters: [{ peerId: "7", name: name("voter"), options: [0], date: "d" }] },
+        getPollVoters: {
+          total: 1,
+          voters: [{ peerId: "7", name: name("voter"), options: ["30"], optionLabels: [name("option")], date: "d" }],
+        },
       }),
     },
     {
@@ -394,6 +397,15 @@ describe("somebody else's names and text in lists", () => {
     const vote = (chosenLabels: string[]) =>
       call("telegram-vote-poll", { sendPollVote: { chosenLabels, totalVoters: 1 } }, args);
     assert.notEqual(await vote(["Yes, No"]), await vote(["Yes", "No"]));
+    const voters = (optionLabels: string[]) =>
+      call("telegram-get-poll-voters", {
+        getPollVoters: {
+          total: 1,
+          voters: [{ peerId: "7", options: ["30", "31"].slice(0, optionLabels.length), optionLabels, date: 1 }],
+        },
+      });
+    assert.match(await voters(["Yes, No"]), / → \(id 30\) "Yes, No" at 1$/);
+    assert.match(await voters(["Yes", "No"]), / → \(id 30\) "Yes", \(id 31\) "No" at 1$/);
   });
 
   it("a cut preview does not end in half of a character", async () => {

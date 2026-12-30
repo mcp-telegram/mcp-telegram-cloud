@@ -7,6 +7,44 @@ records what you can notice or need to act on.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are the ones tagged on this repository.
 
+## [2.78.0] - 2026-12-30
+
+### Added
+
+- `telegram-send-file` can send a JPEG, PNG or WebP image as an ordinary photo, shown
+  in the chat: pass `asPhoto`. `telegram-send-album` does so with `asPhotos`. Without
+  them files arrive as they are, as before. An image refused as a photo
+  (`NOT_A_PHOTO`) is not sent, and its upload can still be used to send it as a file.
+  So can an upload that was not sent because the name of the chat was not clear.
+- Poll options have IDs: `telegram-get-poll-results` shows them,
+  `telegram-vote-poll` takes them in `optionIds`, next to `optionIndexes`, and
+  `telegram-get-poll-voters` in `optionId`. A vote by ID cannot land on another answer
+  if the options have changed.
+
+### Changed
+
+- Messages are sent, and chats are changed, only by the full name of a chat, its
+  @username or its ID. A part of a name used to be enough if one chat matched, and a
+  message could go to somebody else. Now the answer lists the similar chats and asks
+  which one is meant. The same goes for translating and transcribing messages, reading
+  unread mentions and reactions, viewing stories and asking inline bots, as these spend
+  a quota or leave a trace. Other reading and searching still accept a part of a name.
+- If you have read a chat by a part of its name, and another chat or person goes by the
+  same words by now, nothing is sent there: the answer lists both and asks.
+- `telegram-get-poll-voters` names the answers people chose, next to their IDs.
+- Texts of poll options are shown in quotes, after the marks ✓ and ★, so that a text
+  cannot pass for a mark.
+
+### Fixed
+
+- Poll results that Telegram hides until you vote are no longer said to be hidden
+  until the poll closes.
+- `telegram-get-poll-voters` says that a poll is anonymous. It used to answer as if
+  the message did not exist.
+- Polls with 11 and 12 options can be voted in and read in full.
+- `telegram-get-message-link` says that the direct messages of a channel and
+  communities have no links, and names the reason when you have lost access.
+
 ## [2.77.6] - 2026-12-30
 
 ### Changed

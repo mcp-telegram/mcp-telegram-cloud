@@ -10,8 +10,11 @@ export function loggableToolError(msg: string): string {
   // end the greedy match below on its own line, so nothing after the header is kept. Only at
   // the start (after core's retry wrapper, whose prefix is ours): the same words inside a typed
   // reference must not keep the text before them.
-  const multi = /^(?:Error: )?((?:Network|Temporary) error after \d+ retries: )?Multiple chats match "/i.exec(msg);
-  if (multi) return `${multi[1] ?? ""}Multiple chats match "…".`;
+  const listed =
+    /^(?:Error: )?((?:Network|Temporary) error after \d+ retries: )?(Multiple chats match|There is no chat) "/i.exec(
+      msg,
+    );
+  if (listed) return `${listed[1] ?? ""}${listed[2]} "…".`;
   // The whole text is core's template, so nothing else the user typed or owns is in it.
   const notFound = /^(?:Error: )?Cannot find chat "(-?\d{1,20})"([\s\S]*)$/.exec(msg);
   if (notFound?.[1] && notFound[2] === NOT_FOUND_TAIL) {
@@ -31,6 +34,10 @@ const QUOTED_INPUT: ReadonlyArray<readonly [RegExp, string]> = [
   // Ours (AccountSignedOutError): the username and the label of the account.
   [/(Telegram signed this account out: \[\d+\] )[\s\S]*(?=\. Your other accounts are not affected)/, "$1…"],
   [/(No user has )"[\s\S]*"(?= as username)/, '$1"…"'],
+  // Any bytes, so they may spell a text.
+  [/(The poll has no option with ID )[\s\S]*(?=: read its results again)/, "$1…"],
+  // The name of a file that cannot go as a photo.
+  [/^((?:Error: )?)"[\s\S]*"(?= is (?:not a JPEG, PNG or WebP image|\d+ bytes; Telegram takes photos))/, '$1"…"'],
   [/(Cannot find any entity corresponding to )"[\s\S]*"/, '$1"…"'],
   [/(Cannot cast )[\s\S]*(?= to any kind of )/, "$1…"],
   [/((?:Not a user|Not a channel|entries are not valid users): )[\s\S]*$/, "$1…"],

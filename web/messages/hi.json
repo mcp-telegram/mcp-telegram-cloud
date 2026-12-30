@@ -454,7 +454,7 @@
       "step2Title": "एक file या voice note भेजें",
       "step2Desc": "कहें: \"यह PDF @friend को भेजो\" uploadId या URL के साथ। AI telegram-send-file को कॉल करता है। Voice messages के लिए (OGG/Opus बेहतर, M4A/MP3 भी काम करते हैं) telegram-send-voice का उपयोग करें। Round video messages के लिए telegram-send-video-note का उपयोग करें।",
       "step3Title": "2-10 फ़ाइलों का एल्बम भेजें",
-      "step3Desc": "कहें: \"ये 5 फ़ोटो कैप्शन के साथ एल्बम के रूप में मेरी फ़ैमिली चैट में भेजो।\" AI telegram-send-album को कॉल करता है। हर आइटम का अपना uploadId या URL और वैकल्पिक कैप्शन होता है, और वह कंप्रेस की गई फ़ोटो के बजाय फ़ाइल के रूप में पहुँचता है। पहले आइटम का कैप्शन Telegram में एल्बम के कैप्शन के रूप में दिखता है।",
+      "step3Desc": "कहें: \"ये 5 फ़ोटो कैप्शन के साथ एल्बम के रूप में मेरी फ़ैमिली चैट में भेजो।\" AI telegram-send-album को कॉल करता है। हर आइटम का अपना uploadId या URL और वैकल्पिक कैप्शन होता है। पहले आइटम का कैप्शन Telegram में एल्बम के कैप्शन के रूप में दिखता है। डिफ़ॉल्ट रूप से आइटम फ़ाइलों के रूप में पहुँचते हैं। अगर आप सामान्य फ़ोटो के रूप में भेजने को कहें, तो JPEG, PNG और WebP इमेज सीधे चैट में दिखती हैं, लेकिन Telegram उन्हें कंप्रेस कर देता है।",
       "step4Title": "नया profile photo सेट करें",
       "step4Desc": "कहें: \"इसे मेरा Telegram profile photo बनाओ\" uploadId या URL के साथ। AI telegram-set-profile-photo को कॉल करता है। Images और छोटे MP4s दोनों काम करते हैं। अगर आप चाहते हैं कि photo तब भी दिखे जब आपका account private हो तो fallback:true का उपयोग करें।",
       "promptsHeading": "ये prompts आज़माएँ",

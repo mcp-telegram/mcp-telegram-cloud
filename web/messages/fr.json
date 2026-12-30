@@ -454,7 +454,7 @@
       "step2Title": "Envoyez un fichier seul ou un message vocal",
       "step2Desc": "Dites : « Envoie ce PDF à @friend » avec l'uploadId ou l'URL. L'IA appelle telegram-send-file. Pour les messages vocaux (OGG/Opus de préférence, M4A/MP3 fonctionnent aussi), utilisez telegram-send-voice. Pour les video notes (vidéos rondes), utilisez telegram-send-video-note.",
       "step3Title": "Envoyer un album de 2 à 10 fichiers",
-      "step3Desc": "Dites : « Envoie ces 5 photos dans ma discussion familiale sous forme d'album, avec des légendes. » L'IA appelle telegram-send-album. Chaque élément a son propre uploadId ou sa propre URL et une légende facultative, et arrive sous forme de fichier plutôt que de photo compressée. La légende du premier élément s'affiche comme légende de l'album dans Telegram.",
+      "step3Desc": "Dites : « Envoie ces 5 photos dans ma discussion familiale sous forme d'album, avec des légendes. » L'IA appelle telegram-send-album. Chaque élément a son propre uploadId ou sa propre URL et une légende facultative. La légende du premier élément s'affiche comme légende de l'album dans Telegram. Par défaut, les éléments arrivent sous forme de fichiers. Si vous demandez des photos ordinaires, les images JPEG, PNG et WebP s'affichent directement dans la discussion, mais Telegram les compresse.",
       "step4Title": "Définissez une nouvelle photo de profil",
       "step4Desc": "Dites : « Mets ceci comme ma photo de profil Telegram » avec une uploadId ou une URL. L'IA appelle telegram-set-profile-photo. Les images et les MP4 courts fonctionnent tous les deux. Utilisez fallback:true si vous voulez que la photo soit visible quand votre compte est privé.",
       "promptsHeading": "Essayez ces prompts",
